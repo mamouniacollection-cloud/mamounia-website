@@ -263,7 +263,9 @@ var MM = {
           f.addEventListener("input", calc);
           f.addEventListener("submit", function(e){ e.preventDefault(); if (!pickSize) return;
             var hit = null; pp.querySelectorAll(".sizes button").forEach(function(b){ if (b.textContent === pickSize) hit = b; });
-            if (hit && !hit.disabled) hit.click(); else if (hit) pp.querySelector("[data-size-msg]").textContent = "Size " + pickSize + " is sold out right now.";
+            var msgEl = pp.querySelector("[data-size-msg]");
+            if (hit && !hit.disabled) hit.click(); else if (hit) { if (msgEl) msgEl.textContent = "Size " + pickSize + " is sold out right now."; }
+            else if (msgEl) msgEl.textContent = "This piece doesn't come in " + pickSize + ". Pick the closest size, or have it made to measure.";
             closeFit(); });
           fp.addEventListener("click", function(e){ if (e.target === fp || e.target.closest(".fitp-x")) closeFit(); });
           document.addEventListener("keydown", function(e){ if (e.key === "Escape" && fp.classList.contains("open")) closeFit(); });
@@ -389,7 +391,13 @@ var MM = {
       r.querySelector(".mm-none").textContent = any ? "" : "No " + (st === "men" ? "men's" : "women's") + " piece in " + fc + " yet. Pick another color, or choose \"No, each chooses\".";
       fillColors(r);
     }
+    function fillSizes(r){
+      var sz = r.querySelector("[name=size]"), pc = findAny(r.querySelector("[name=piece]").value), cur = sz.value;
+      var list = (pc && pc.sizes) || ["S", "M", "L", "XL", "XXL"];
+      sz.innerHTML = '<option value="">Size</option>' + list.map(function(z){ return '<option' + (z === cur ? " selected" : "") + '>' + esc(z) + '</option>'; }).join("") + '<option value="Not sure">Not sure</option>';
+    }
     function fillColors(r){
+      fillSizes(r);
       var col = r.querySelector("[name=pcolor]"), pc = findAny(r.querySelector("[name=piece]").value), m = matching();
       col.hidden = m; if (m) return;
       var vs = (pc && pc.variants) || [], cur = col.value;

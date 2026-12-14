@@ -356,6 +356,9 @@
       if (!(p.colors || []).length) colBox.hidden = true;
     }
     var size = null;
+    // The sizes this piece comes in (set per product in the admin). Without a list, the page keeps S to XXL.
+    if (p.sizes) { var szBox = pp.querySelector(".sizes"); if (szBox) szBox.innerHTML = p.sizes.map(function(z){ return '<button type="button" aria-pressed="false">' + esc(z) + '</button>'; }).join("");
+      if (p.sizes.length === 1) setTimeout(function(){ var b1 = pp.querySelector(".sizes button"); if (b1 && !b1.disabled) b1.click(); }, 0); }
     // Sizes that are sold out (from the admin's stock) can't be picked; with stock split by color, it follows the chosen color
     function stockUI(){
       var left = (curV && curV.sizesLeft) || p.sizesLeft, out = p.soldOut || (curV && curV.soldOut), ab = pp.querySelector("[data-add]");
@@ -550,7 +553,7 @@
       '<div class="bag-body qv-body"><div class="qv-main" data-qmain></div><div class="qv-thumbs" data-qthumbs></div>' +
       '<div class="qv-price">' + money(p.price) + '</div>' +
       (vs ? '<div class="qv-opt"><span class="opt-label">Color: <b data-qcn></b></span><div class="sw-pick">' + vs.map(function(v, i){ return '<button type="button" class="swp" data-qc="' + i + '" title="' + esc(v.name) + '" style="' + swStyle(v) + '"><span class="sr">' + esc(v.name) + '</span></button>'; }).join("") + '</div></div>' : '') +
-      '<div class="qv-opt"><span class="opt-label">Size</span><div class="sizes" role="group" aria-label="Size">' + QSIZES.map(function(z){ var gone = false; return '<button type="button" aria-pressed="false" data-qs="' + z + '"' + (gone ? ' disabled title="Sold out"' : '') + '>' + z + '</button>'; }).join("") + '</div><p class="qv-msg" role="alert" data-qmsg></p></div></div>' +
+      '<div class="qv-opt"><span class="opt-label">Size</span><div class="sizes" role="group" aria-label="Size">' + (p.sizes || QSIZES).map(function(z){ var gone = false; return '<button type="button" aria-pressed="false" data-qs="' + z + '"' + (gone ? ' disabled title="Sold out"' : '') + '>' + z + '</button>'; }).join("") + '</div><p class="qv-msg" role="alert" data-qmsg></p></div></div>' +
       '<div class="bag-foot"><button type="button" class="btn bag-go" data-qadd>Add to bag</button><a class="bag-view" data-qfull href="#">View full details</a></div>';
     function paint(){
       shown = vph(p, cur);

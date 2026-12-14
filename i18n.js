@@ -2,6 +2,7 @@
    Each row is [English, Arabic, Urdu]. To change wording, edit the row.
    Text that is not in this list stays in English. Legal pages stay in English (see note). */
 var MM_ROWS = [
+  ["One size", "مقاس واحد", "ایک سائز"],
  // Added: season banner, collection pages, quick view, size finder, made to order, family sets, our story
   ["Djellaba season in DFW. Ramadan begins in about", "موسم الجلابة في دالاس. يبدأ رمضان بعد حوالي", "ڈی ایف ڈبلیو میں جلابہ کا موسم۔ رمضان تقریباً"],
   ["days.", "يومًا.", "دن میں شروع ہو رہا ہے۔"],
