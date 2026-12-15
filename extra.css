@@ -778,3 +778,13 @@ html{overflow-x:clip}
 body.fitp-open,body.bag-open,body.qv-open{overflow:visible;overflow-x:clip}
 html:has(body.fitp-open),html:has(body.bag-open),html:has(body.qv-open){overflow:hidden}
 @media (max-width:640px){.hv-ph>span{display:none}}
+
+/* Page banner photo (set in the admin: "Made to order: banner photo at the top") */
+.page-head.mm-has-img{background-size:cover;background-position:center;background-repeat:no-repeat;border-bottom:0;color:inherit!important;font-size:inherit}
+.page-head.mm-has-img>*{opacity:1}
+.page-head.mm-has-img::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(24,14,16,.74) 0%,rgba(24,14,16,.5) 45%,rgba(24,14,16,.18) 100%)}
+.page-head.mm-has-img>.wrap{padding-top:clamp(70px,9vw,120px);padding-bottom:clamp(70px,9vw,120px)}
+.page-head.mm-has-img h1,.page-head.mm-has-img p,.page-head.mm-has-img .muted,.page-head.mm-has-img .crumbs,.page-head.mm-has-img .crumbs a{color:#fff}
+.page-head.mm-has-img p{max-width:560px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.page-head.mm-has-img h1{text-shadow:0 2px 14px rgba(0,0,0,.3)}
+@media (max-width:600px){.page-head.mm-has-img::before{background:linear-gradient(180deg,rgba(24,14,16,.35),rgba(24,14,16,.7))}}
