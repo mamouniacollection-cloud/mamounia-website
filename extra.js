@@ -324,7 +324,33 @@ var MM = {
       '<input class="field" name="address" placeholder="Shipping address, or write: pickup in Allen" aria-label="Address"><input class="field" name="height" placeholder="Your height and weight (optional, helps us check the size)" aria-label="Height and weight">' +
       '<button class="btn" type="submit">Send my order</button><p class="mm-err" role="alert"></p>';
     sum.insertBefore(of, btn.nextSibling);
-    btn.addEventListener("click", function(e){ e.stopImmediatePropagation(); of.hidden = false; btn.hidden = true; var m = $("[data-checkout-msg]"); if (m) m.textContent = ""; of.querySelector("input").focus(); }, true);
+    function openForm(){ of.hidden = false; btn.hidden = true; if (alt) alt.hidden = true; var m = $("[data-checkout-msg]"); if (m) m.textContent = ""; of.querySelector("input").focus(); }
+    // Card payments (Stripe) when they're switched on in the admin; otherwise an order request
+    var card = !!(window.MM_PAY && window.MM_PAY.card) && !!MM.API, alt = null;
+    if (card) {
+      btn.textContent = "Checkout · pay by card";
+      alt = document.createElement("button"); alt.type = "button"; alt.className = "mm-alt-pay"; alt.textContent = "Or send an order request and pay later";
+      btn.parentNode.insertBefore(alt, btn.nextSibling); alt.addEventListener("click", openForm);
+    }
+    btn.addEventListener("click", function(e){
+      e.stopImmediatePropagation();
+      if (!card) return openForm();
+      var cart = []; try { cart = JSON.parse(localStorage.getItem("mamounia-cart-" + store)) || []; } catch(x){ cart = window.__cart || []; }
+      if (!cart.length) return;
+      var msg = $("[data-checkout-msg]"), old = btn.textContent; btn.disabled = true; btn.textContent = "Opening secure payment…"; if (msg) msg.textContent = "";
+      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({store: store, items: cart})})
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, j: j}; }); })
+        .then(function(r){ if (r.ok && r.j.url) { location.href = r.j.url; return; } throw new Error(r.j.error || ""); })
+        .catch(function(err){ btn.disabled = false; btn.textContent = old; if (msg) msg.textContent = (err && err.message) || "Card payment couldn't start. Try again, or send an order request below."; });
+    }, true);
+    // back from Stripe after paying
+    var paidId = new URLSearchParams(location.search).get("paid");
+    if (paidId) {
+      try { localStorage.removeItem("mamounia-cart-" + store); } catch(x){} window.__cart = [];
+      $("[data-cart]").innerHTML = '<div class="done" style="display:block"><h2>Thank you, your order is paid</h2><p class="muted">A receipt is on its way to your email. We will message you when your order ships.</p></div>';
+      document.querySelectorAll(".cart-count").forEach(function(el){ el.textContent = "0"; el.setAttribute("data-n", "0"); });
+      if (sum) sum.hidden = true;
+    }
     // coming from the side bag's Checkout button: open the order form straight away
     if (/[?&]checkout/.test(location.search)) setTimeout(function(){ if (!btn.disabled) { btn.click(); of.scrollIntoView({block: "center", behavior: "smooth"}); } }, 300);
     of.addEventListener("submit", function(e){

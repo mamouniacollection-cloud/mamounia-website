@@ -35,8 +35,11 @@ var PRODUCTS = {
 };
 var CATS = {
   men: {djellaba:"Djellaba", gandoura:"Gandoura", jabador:"Jabador", jacket:"Djellaba Jacket"},
-  women: {djellaba:"Djellaba", kaftan:"Kaftan", kimono:"Two-Piece Kimono", abaya:"Abaya", jabador:"Jabador"}
+  women: {djellaba:"Djellaba", kaftan:"Kaftan", kimono:"Kimono", abaya:"Abaya & Dress", jabador:"Jabador"}
 };
+// Plural names where adding "s" is wrong
+var CATS_PL = {men: {}, women: {abaya: "Abayas & Dresses"}};
+function catPl(st, k){ return (CATS_PL[st] || {})[k] || (CATS[st] || {})[k] + "s"; }
 // Fabric names and a one-line note shown on the product page (leave note empty if unsure)
 var FABRICS = {
   gabardine: {name:"Gabardine", note:"A smooth, sturdy woven fabric that holds its shape and resists wrinkles."},
@@ -48,7 +51,8 @@ var FABRICS = {
   bouclette: {name:"Bouclette", note:"A textured, looped fabric that keeps you warm."},
   suede:     {name:"Faux suede", note:"Soft, brushed suede feel without real leather."},
   crepe:     {name:"Crepe",     note:"Light with a fluid drape that moves well."},
-  mobra:     {name:"Mobra",     note:""}
+  mobra:     {name:"Mobra",     note:"A soft, lightly textured fabric that is comfortable for long days."},
+  velvet:    {name:"Velvet",    note:"A rich, soft pile with a deep sheen, made for winter evenings and celebrations."}
 };
 var SEASONS = {summer:"Summer", winter:"Winter", all:"All seasons"};
 // A photo id from the admin, or a full image address

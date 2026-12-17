@@ -2,7 +2,7 @@
 /* One-folder version: page links get the store's name in front (men-shop.html, women-cart.html). */
 (function(){
   var st = document.body.getAttribute("data-store"); if (!st) return;
-  var re = /^(index|shop|product|custom|story|cart|terms|privacy|family|events|gift|piece)\.html/;
+  var re = /^(index|shop|product|custom|story|cart|terms|privacy|family|events|gift|piece|fabrics|care)\.html/;
   function one(a){ var h = a.getAttribute("href"); if (h && re.test(h)) a.setAttribute("href", st + "-" + h); }
   function all(r){ if (r.nodeType !== 1) return; if (r.tagName === "A") one(r); r.querySelectorAll && r.querySelectorAll("a[href]").forEach(one); }
   all(document.body);
@@ -22,6 +22,21 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
   window.MM_IMG = function(id){ return /^(https?:|\.|\/|data:)/.test(id) ? id : API + "/api/public/img/" + id; };
   var CK = "mamounia-site-cache-v1", started = false;
 
+  // A store can be closed from the admin (Edit website > "Men's website: Open/Closed").
+  // Its pages then show a "coming soon" screen instead of the shop.
+  function lockPage(st, set){
+    if (!st || document.getElementById("mm-locked")) return;
+    var other = st === "men" ? "women" : "men", otherOpen = !(set || {})["locked_" + other];
+    var d = document.createElement("div"); d.id = "mm-locked"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Coming soon");
+    d.innerHTML = '<div class="mm-lk-in"><img src="' + st + '-logo.png" alt="Mamounia" width="1100" height="388"><p class="mm-lk-eye">Coming soon</p>' +
+      '<h1>Our ' + (st === "men" ? "men\u2019s" : "women\u2019s") + ' collection is on its way</h1>' +
+      '<p>Follow <a href="https://instagram.com/mamouniacollection" target="_blank" rel="noopener">@mamouniacollection</a> to hear the moment it opens.</p>' +
+      (otherOpen ? '<a class="btn primary mm-lk-go" href="' + other + '-index.html">Visit the ' + (other === "men" ? "men\u2019s" : "women\u2019s") + ' collection \u2192</a>' : '') + '</div>';
+    document.body.appendChild(d); document.documentElement.classList.add("mm-is-locked");
+  }
+  function unlockPage(){ var d = document.getElementById("mm-locked"); if (d) d.remove(); document.documentElement.classList.remove("mm-is-locked"); }
+  try { var c0 = JSON.parse(localStorage.getItem(CK)); if (store && c0 && c0.data && (c0.data.settings || {})["locked_" + store]) lockPage(store, c0.data.settings); } catch(e){}
+
   function boot(){
     ["store.js", "extra.js", "i18n.js"].forEach(function(f){
       var s = document.createElement("script"); s.src = "" + f + (window.MM_VER ? "?v=" + window.MM_VER : ""); s.async = false; document.body.appendChild(s);
@@ -40,10 +55,12 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
         return {id: p.id, name: p.name || "", cat: p.cat, season: p.season || "all", fabric: p.fabric || "", note: p.note || "",
                 price: p.price === "" || p.price == null ? null : +p.price, colors: p.colors || [], photos: p.photos || [],
                 hidden: !!p.hidden, badge: p.badge || "", soldOut: !!p.soldOut, sizesLeft: p.sizesLeft || null, origin: p.origin || "", sizes: Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(String) : null,
-                variants: (p.variants || []).filter(function(v){ return v && v.name; }).map(function(v){ return {name: v.name, hex: v.hex || "", hex2: v.hex2 || "", photos: v.photos || [], soldOut: !!v.soldOut, sizesLeft: v.sizesLeft || null}; })};
+                variants: (p.variants || []).filter(function(v){ return v && v.name; }).map(function(v){ return {name: v.name, hex: v.hex || "", hex2: v.hex2 || "", photos: v.photos || [], soldOut: !!v.soldOut || v.status === "soldout", sizesLeft: v.sizesLeft || null, status: v.status || "", left: v.left === "" || v.left == null ? null : +v.left}; })};
       });
     });
     window.MM_SETTINGS = c.settings || {};
+    window.MM_PAY = c.pay || {};
+    if (store) { if (window.MM_SETTINGS["locked_" + store]) lockPage(store, window.MM_SETTINGS); else unlockPage(); }
     var tokens = {};
     Object.keys(c.tokens || {}).forEach(function(t){ if (c.tokens[t]) tokens[t] = c.tokens[t]; });
     if (window.MM_SETTINGS.offer_code) tokens["[YOUR CODE]"] = window.MM_SETTINGS.offer_code;

@@ -82,6 +82,22 @@ html[dir="rtl"] .brand .tag,html[dir="rtl"] .door-go{letter-spacing:0;text-trans
 <script>
 (function(){var D=document.querySelector(".doors");document.querySelectorAll(".side").forEach(function(d){var s=d.getAttribute("data-store");function on(){D.classList.remove("pick-men","pick-women");D.classList.add("pick-"+s);}function off(){D.classList.remove("pick-"+s);}d.addEventListener("mouseenter",on);d.addEventListener("focus",on);d.addEventListener("mouseleave",off);d.addEventListener("blur",off);d.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();var href=d.href;try{sessionStorage.setItem("mm-switch",s)}catch(x){}if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=href;return;}var w=document.createElement("div");w.className="switcher";w.style.background=s==="men"?"#0E4A36":"#8C3B5A";w.style.setProperty("--x",(e.clientX||innerWidth/2)+"px");w.style.setProperty("--y",(e.clientY||innerHeight/2)+"px");w.innerHTML='<img src="'+s+'-logo-light.png" alt="">';document.body.appendChild(w);requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("in");});});setTimeout(function(){location.href=href;},780);});});window.addEventListener("pageshow",function(ev){if(ev.persisted){document.querySelectorAll(".switcher").forEach(function(x){x.remove();});}});})();
 </script>
-<script src="i18n.js?v=202612141700"></script>
+<script>
+/* If a store is closed in the admin, its door says "Coming soon". Same admin address as in site.js. */
+(function(){
+  var API = "https://mamounia-admin.onrender.com", CK = "mamounia-site-cache-v1";
+  function mark(set){ set = set || {}; ["men", "women"].forEach(function(s){
+    var d = document.querySelector('.side[data-store="' + s + '"]'); if (!d) return;
+    var on = !!set["locked_" + s]; d.classList.toggle("is-locked", on);
+    var g = d.querySelector(".door-go"); if (!g) return;
+    if (!g.getAttribute("data-open")) g.setAttribute("data-open", g.innerHTML);
+    g.innerHTML = on ? "Coming soon" : g.getAttribute("data-open");
+  }); }
+  try { var c = JSON.parse(localStorage.getItem(CK)); if (c && c.data) mark(c.data.settings); } catch(e){}
+  fetch(API + "/api/public/site", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(c){ mark(c.settings); try { localStorage.setItem(CK, JSON.stringify({at: Date.now(), data: c})); } catch(e){} }).catch(function(){});
+})();
+</script>
+<style>.side.is-locked .door-go{opacity:.85;letter-spacing:.2em;text-transform:uppercase;font-size:12px}.side.is-locked .door-go i{display:none}</style>
+<script src="i18n.js?v=202612171200"></script>
 </body>
 </html>

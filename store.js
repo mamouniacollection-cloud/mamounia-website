@@ -15,7 +15,9 @@
     return '<span class="sw-row" aria-label="Colors">' + vs.map(function(v, i){ return '<span class="sw' + ((cur ? v === cur : i === 0) ? " on" : "") + '" data-sw="' + i + '" title="' + esc(v.name) + '" style="' + swStyle(v) + '"></span>'; }).join("") + (vs.length > 1 ? '<span class="sw-n">' + vs.length + ' colors</span>' : '<span class="sw-n">' + esc(vs[0].name) + '</span>') + '</span>';
   }
   window.mmVariant = {list: vlist, find: vfind, photos: vph};
-  function badge(p, v){ if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Sold out</span>'; return p.soldOut ? '<span class="badge sold">Sold out</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
+  function stockTag(v){ if (!v || v.soldOut) return ""; if (v.status === "left" && v.left > 0) return "Only " + v.left + " left"; if (v.status === "left" || v.status === "limited") return "Limited stock"; return ""; }
+  window.mmStockTag = stockTag;
+  function badge(p, v){ if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Sold out</span>'; if (v && !p.soldOut && stockTag(v)) return '<span class="badge hot">' + stockTag(v) + '</span>'; return p.soldOut ? '<span class="badge sold">Sold out</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
   var KEY = "mamounia-cart-" + store;
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -263,13 +265,13 @@
       dds.forEach(function(d){ var k = d.querySelectorAll("input:checked").length; d.querySelector("[data-dd-n]").textContent = k ? k : ""; d.classList.toggle("has", k > 0); });
       // the heading follows what you picked
       var head = "Shop All", eb = baseEyebrow, it = baseIntro, layer = "all";
-      if (c.length === 1) { head = cats[c[0]] + "s"; it = INTRO[c[0]] || baseIntro; layer = "cat-" + c[0]; }
+      if (c.length === 1) { head = catPl(store, c[0]); it = INTRO[c[0]] || baseIntro; layer = "cat-" + c[0]; }
       var sub = c.length === 1 && t.length === 1 && FABRICS[t[0]];
-      if (sub) { head = FABRICS[t[0]].name + " " + cats[c[0]] + "s"; it = FABRICS[t[0]].note || it; }
+      if (sub) { head = FABRICS[t[0]].name + " " + catPl(store, c[0]); it = FABRICS[t[0]].note || it; }
       var cr = document.querySelector(".coll-head .crumbs");
-      if (cr) cr.innerHTML = '<a href="index.html">Home</a> / ' + (c.length === 1 ? '<a href="shop.html">Shop</a> / ' + (sub ? '<a href="shop.html?cat=' + c[0] + '">' + esc(cats[c[0]]) + 's</a> / ' + esc(FABRICS[t[0]].name) : esc(cats[c[0]]) + 's') : 'Shop');
+      if (cr) cr.innerHTML = '<a href="index.html">Home</a> / ' + (c.length === 1 ? '<a href="shop.html">Shop</a> / ' + (sub ? '<a href="shop.html?cat=' + c[0] + '">' + esc(catPl(store, c[0])) + '</a> / ' + esc(FABRICS[t[0]].name) : esc(catPl(store, c[0]))) : 'Shop');
       var back = document.querySelector("[data-back]");
-      if (back) { back.hidden = !sub; if (sub) { back.href = "shop.html?cat=" + c[0]; back.textContent = "← All " + cats[c[0]] + "s"; } }
+      if (back) { back.hidden = !sub; if (sub) { back.href = "shop.html?cat=" + c[0]; back.textContent = "← All " + catPl(store, c[0]); } }
       if (s.length === 1) { if (c.length === 1) eb = SEASONS[s[0]] + " · " + baseEyebrow; else { head = SEASONS[s[0]] + " Collection"; it = INTRO[s[0]]; layer = "season-" + s[0]; } }
       if (!c.length && !s.length && t.length === 1 && FABRICS[t[0]]) { head = FABRICS[t[0]].name; it = FABRICS[t[0]].note || baseIntro; }
       if (q) { head = "Results for “" + params.get("q").trim() + "”"; }
@@ -302,7 +304,7 @@
       if (k === "kind") el.textContent = cats[p.cat] + " · " + SEASONS[p.season];
       if (k === "price") el.textContent = money(p.price);
       if (k === "photo") el.setAttribute("data-photo-slot", "");
-      if (k === "cat") { el.textContent = cats[p.cat] + "s"; el.href = "shop.html?cat=" + p.cat; }
+      if (k === "cat") { el.textContent = catPl(store, p.cat); el.href = "shop.html?cat=" + p.cat; }
       if (k === "badge") { if (p.soldOut) { el.textContent = "Sold out"; el.className = "badge sold"; } else if (p.badge) { el.textContent = p.badge; el.className = "badge hot"; } else if (p.fabric) { el.textContent = FABRICS[p.fabric].name; el.className = "badge ready"; } else el.hidden = true; }
     });
     // Gallery: shows the photos of the chosen color
@@ -365,6 +367,8 @@
       pp.querySelectorAll(".sizes button").forEach(function(b){ var n = left ? (left[b.textContent] || 0) : null, gone = out || (n != null && n <= 0);
         b.disabled = gone; b.title = gone ? "Sold out" : ""; if (gone && b.getAttribute("aria-pressed") === "true") { b.setAttribute("aria-pressed", "false"); size = null; } });
       ab.disabled = !!out; ab.textContent = out ? (curV && curV.soldOut && !p.soldOut ? "Sold out in " + curV.name : "Sold out") : "Add to bag";
+      var note = pp.querySelector(".mm-stock-note"); if (!note) { note = document.createElement("p"); note.className = "mm-stock-note"; ab.parentNode.insertBefore(note, ab); }
+      var tg = out ? "" : stockTag(curV); note.textContent = tg ? tg + (curV && vsP ? " in " + curV.name : "") : ""; note.hidden = !tg;
     }
     window.__mmStockUI = stockUI; stockUI();
     pp.querySelectorAll(".sizes button").forEach(function(b){
@@ -564,6 +568,8 @@
       var left = (cur && cur.sizesLeft) || p.sizesLeft, out = p.soldOut || (cur && cur.soldOut), qa = qv.querySelector("[data-qadd]");
       qv.querySelectorAll("[data-qs]").forEach(function(b){ var n = left ? (left[b.getAttribute("data-qs")] || 0) : null, g = out || (n != null && n <= 0); b.disabled = g; b.title = g ? "Sold out" : ""; if (g && size === b.getAttribute("data-qs")) { size = null; b.setAttribute("aria-pressed", "false"); } });
       qa.disabled = !!out; qa.textContent = out ? (cur && cur.soldOut && !p.soldOut ? "Sold out in " + cur.name : "Sold out") : "Add to bag";
+      var qn = qv.querySelector(".mm-stock-note"); if (!qn) { qn = document.createElement("p"); qn.className = "mm-stock-note"; qa.parentNode.insertBefore(qn, qa); }
+      var qt = out ? "" : stockTag(cur); qn.textContent = qt ? qt + (cur ? " in " + cur.name : "") : ""; qn.hidden = !qt;
       qv.querySelector("[data-qfull]").href = "product.html?id=" + encodeURIComponent(p.id) + (cur ? "&color=" + encodeURIComponent(cur.name) : "");
     }
     qv.onclick = function(e){
