@@ -875,3 +875,15 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 /* bag page: simple title instead of the banner */
 .cart-head{padding-top:clamp(28px,4vw,48px);padding-bottom:4px}
 .cart-head h1{margin:0;font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(30px,3.6vw,42px);color:var(--primary)}
+
+/* bag: shipping check by ZIP code */
+.mm-shipq{display:flex;flex-direction:column;gap:6px;margin:-2px 0 12px}
+.mm-shipq-row{display:grid;grid-template-columns:86px 1fr auto;gap:6px}
+.mm-shipq .field{padding:9px 10px;font-size:14px;min-width:0}
+.mm-shipq-go{border:1px solid var(--primary);background:var(--surface);color:var(--primary);border-radius:var(--field-radius,12px);padding:0 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.mm-shipq-go:hover{background:var(--primary);color:var(--on-primary,#fff)}
+.mm-shipq-msg{margin:0;font-size:13px;color:var(--muted);min-height:0}
+.mm-shipq-msg:empty{display:none}
+.mm-shipq-msg.ok{color:#2f6b3a;font-weight:600}
+.mm-shipq-msg.err{color:#B3261E}
+.mm-shipq-note{margin:0;font-size:12px;color:var(--accent-ink)}

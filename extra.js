@@ -337,12 +337,47 @@ var MM = {
       if (!card) return openForm();
       var cart = []; try { cart = JSON.parse(localStorage.getItem("mamounia-cart-" + store)) || []; } catch(x){ cart = window.__cart || []; }
       if (!cart.length) return;
+      var sh = window.__mmShipQ && window.__mmShipQ();
+      if (!sh) { if (window.__mmShipFocus) window.__mmShipFocus(); return; }
       var msg = $("[data-checkout-msg]"), old = btn.textContent; btn.disabled = true; btn.textContent = "Opening secure payment…"; if (msg) msg.textContent = "";
-      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({store: store, items: cart})})
+      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({store: store, items: cart, country: sh.country, zip: sh.zip})})
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, j: j}; }); })
         .then(function(r){ if (r.ok && r.j.url) { location.href = r.j.url; return; } throw new Error(r.j.error || ""); })
         .catch(function(err){ btn.disabled = false; btn.textContent = old; if (msg) msg.textContent = (err && err.message) || "Card payment couldn't start. Try again, or send an order request below."; });
     }, true);
+    // ---- shipping quote: the customer's ZIP decides it (free when the order qualifies) ----
+    var SK = "mm-ship-" + store, shipLine = sum.querySelector(".line.muted span:last-child"), shipQ = null;
+    var sq = document.createElement("div"); sq.className = "mm-shipq";
+    sq.innerHTML = '<div class="mm-shipq-row"><select class="field" aria-label="Country"><option value="US">US</option><option value="CA">Canada</option></select>' +
+      '<input class="field" inputmode="text" autocomplete="postal-code" placeholder="ZIP code" aria-label="ZIP or postal code" maxlength="7"><button type="button" class="mm-shipq-go">Check</button></div>' +
+      '<p class="mm-shipq-msg" aria-live="polite"></p><p class="mm-shipq-note">Free US shipping over $' + (String((window.MM_SETTINGS || {}).free_ship_over || "99").replace(/[^\d.]/g, "") || "99") + ', or on qualifying orders.</p>';
+    if (shipLine && shipLine.parentNode) shipLine.parentNode.parentNode.insertBefore(sq, shipLine.parentNode.nextSibling);
+    var qSel = sq.querySelector("select"), qZip = sq.querySelector("input"), qMsg = sq.querySelector(".mm-shipq-msg");
+    try { var saved = JSON.parse(sessionStorage.getItem(SK)); if (saved) { qSel.value = saved.country; qZip.value = saved.zip; } } catch(x){}
+    qSel.addEventListener("change", function(){ qZip.placeholder = qSel.value === "CA" ? "Postal code" : "ZIP code"; shipQ = null; if (qZip.value) quote(); });
+    function cartNow(){ try { return JSON.parse(localStorage.getItem("mamounia-cart-" + store)) || []; } catch(x){ return window.__cart || []; } }
+    function quote(){
+      var c = cartNow(), zip = qZip.value.trim(); if (!c.length || !zip || !MM.API) return;
+      qMsg.textContent = "Checking…"; qMsg.className = "mm-shipq-msg";
+      fetch(MM.API.replace(/\/$/, "") + "/api/public/ship-quote", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({store: store, items: c, country: qSel.value, zip: zip})})
+        .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
+        .then(function(r){
+          if (!r.ok) { shipQ = null; qMsg.textContent = r.j.error || "Couldn't check that code."; qMsg.className = "mm-shipq-msg err"; if (shipLine) shipLine.textContent = "At checkout"; return; }
+          shipQ = r.j; try { sessionStorage.setItem(SK, JSON.stringify({country: r.j.country, zip: qZip.value.trim()})); } catch(x){}
+          if (shipLine) shipLine.textContent = r.j.free ? "Free" : "$" + r.j.charge.toFixed(2);
+          qMsg.className = "mm-shipq-msg " + (r.j.free ? "ok" : "");
+          qMsg.textContent = r.j.free ? (r.j.why === "over" ? "Free shipping: your order is over the free shipping amount." : "Good news: your order qualifies for free shipping.") : "Shipping to " + r.j.zip + ": $" + r.j.charge.toFixed(2) + (r.j.helped ? ". We already covered part of it for you." : ".");
+        })
+        .catch(function(){ qMsg.textContent = "Couldn't check right now. Shipping is shown at checkout."; });
+    }
+    sq.querySelector(".mm-shipq-go").addEventListener("click", quote);
+    qZip.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); quote(); } });
+    var subEl = sum.querySelector("[data-subtotal]");
+    if (subEl) new MutationObserver(function(){ if (qZip.value) quote(); }).observe(subEl, {childList: true, characterData: true, subtree: true});
+    if (qZip.value) setTimeout(quote, 400);
+    window.__mmShipQ = function(){ return shipQ ? {country: shipQ.country, zip: qZip.value.trim()} : null; };
+    window.__mmShipFocus = function(){ qZip.focus(); qMsg.textContent = "Enter your ZIP code to see your shipping price first."; qMsg.className = "mm-shipq-msg err"; };
+
     // back from Stripe after paying
     var paidId = new URLSearchParams(location.search).get("paid");
     if (paidId) {
