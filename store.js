@@ -382,11 +382,17 @@
     var size = null;
     // The sizes this piece comes in (set per product in the admin). Without a list, the page keeps S to XXL.
     if (p.sizes) { var szBox = pp.querySelector(".sizes"); if (szBox) szBox.innerHTML = p.sizes.map(function(z){ return '<button type="button" aria-pressed="false">' + esc(z) + '</button>'; }).join("");
-      if (p.sizes.length === 1) setTimeout(function(){ var b1 = pp.querySelector(".sizes button"); if (b1 && !b1.disabled) b1.click(); }, 0); }
+      if (p.sizes.length === 1) setTimeout(function(){ var b1 = pp.querySelector(".sizes button"); if (b1 && !b1.disabled) b1.click(); }, 0);
+      if (p.sizes.length === 1 && /^one size$/i.test(p.sizes[0]) && szBox) {
+        var os = document.createElement("p"); os.className = "mm-onesize"; os.textContent = "One size: cut loose to fit most women, from about US S to XL.";
+        if (store === "men") os.textContent = "One size: cut loose to fit most men, from about US S to XL.";
+        szBox.parentNode.insertBefore(os, szBox.nextSibling);
+        var fo = pp.querySelector("[data-fit-open]"); if (fo) fo.hidden = true;
+      } }
     // Sizes that are sold out (from the admin's stock) can't be picked; with stock split by color, it follows the chosen color
     function stockUI(){
       var left = (curV && curV.sizesLeft) || p.sizesLeft, out = p.soldOut || (curV && curV.soldOut), ab = pp.querySelector("[data-add]");
-      pp.querySelectorAll(".sizes button").forEach(function(b){ var n = left ? (left[b.textContent] || 0) : null, gone = out || (n != null && n <= 0);
+      pp.querySelectorAll(".sizes button").forEach(function(b){ var n = left ? (/^one size$/i.test(b.textContent) ? leftOf({sizesLeft: left}) : (left[b.textContent] || 0)) : null, gone = out || (n != null && n <= 0);
         b.disabled = gone; b.title = gone ? "Sold out" : ""; if (gone && b.getAttribute("aria-pressed") === "true") { b.setAttribute("aria-pressed", "false"); size = null; } });
       ab.disabled = !!out; ab.textContent = out ? (curV && curV.soldOut && !p.soldOut ? "Sold out in " + curV.name : "Sold out") : "Add to bag";
       var note = pp.querySelector(".mm-stock-note"); if (!note) { note = document.createElement("p"); note.className = "mm-stock-note"; ab.parentNode.insertBefore(note, ab); }
@@ -627,7 +633,7 @@
       t.innerHTML = shown.length > 1 ? shown.slice(0, 5).map(function(id, i){ return '<button type="button" class="thumb' + (i === 0 ? " on" : "") + '" data-qt="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + MM_IMG(id) + '" alt=""></button>'; }).join("") : "";
       if (vs) { qv.querySelector("[data-qcn]").textContent = cur.name; qv.querySelectorAll("[data-qc]").forEach(function(b){ b.classList.toggle("on", vs[+b.getAttribute("data-qc")] === cur); }); }
       var left = (cur && cur.sizesLeft) || p.sizesLeft, out = p.soldOut || (cur && cur.soldOut), qa = qv.querySelector("[data-qadd]");
-      qv.querySelectorAll("[data-qs]").forEach(function(b){ var n = left ? (left[b.getAttribute("data-qs")] || 0) : null, g = out || (n != null && n <= 0); b.disabled = g; b.title = g ? "Sold out" : ""; if (g && size === b.getAttribute("data-qs")) { size = null; b.setAttribute("aria-pressed", "false"); } });
+      qv.querySelectorAll("[data-qs]").forEach(function(b){ var n = left ? (/^one size$/i.test(b.getAttribute("data-qs")) ? leftOf({sizesLeft: left}) : (left[b.getAttribute("data-qs")] || 0)) : null, g = out || (n != null && n <= 0); b.disabled = g; b.title = g ? "Sold out" : ""; if (g && size === b.getAttribute("data-qs")) { size = null; b.setAttribute("aria-pressed", "false"); } });
       qa.disabled = !!out; qa.textContent = out ? (cur && cur.soldOut && !p.soldOut ? "Sold out in " + cur.name : "Sold out") : "Add to bag";
       var qn = qv.querySelector(".mm-stock-note"); if (!qn) { qn = document.createElement("p"); qn.className = "mm-stock-note"; qa.parentNode.insertBefore(qn, qa); }
       var qt = out ? "" : stockTag(cur, p); qn.textContent = qt ? qt + (cur && leftOf(cur) != null ? " in " + cur.name : "") : ""; qn.hidden = !qt;

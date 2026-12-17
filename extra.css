@@ -979,3 +979,6 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
   .nl-tab{font-size:0!important;width:46px;height:46px;padding:0!important;border-radius:50%!important;justify-content:center;left:12px!important;bottom:12px!important}
   .nl-tab svg{width:20px;height:20px}
 }
+
+.mm-onesize{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.fit-open[hidden]{display:none}
