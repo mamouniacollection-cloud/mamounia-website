@@ -887,3 +887,5 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 .mm-shipq-msg.ok{color:#2f6b3a;font-weight:600}
 .mm-shipq-msg.err{color:#B3261E}
 .mm-shipq-note{margin:0;font-size:12px;color:var(--accent-ink)}
+
+.mm-ship-ann{font-weight:600;letter-spacing:.02em}

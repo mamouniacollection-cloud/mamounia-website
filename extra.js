@@ -147,9 +147,12 @@ var MM = {
   if (season) {
     document.body.classList.add("season-" + season.key);
     var ann = $(".announce .ann-row > span");
-    if (ann) ann.innerHTML = '<span class="mm-season">' + fill(season.text) + '</span> <a class="mm-season-cta" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '<span aria-hidden="true"> →</span></a>';
+    if (ann && !/-(shop|product|piece)\.html/.test(location.pathname)) ann.innerHTML = '<span class="mm-season">' + fill(season.text) + '</span> <a class="mm-season-cta" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '<span aria-hidden="true"> →</span></a>';
     tick(); setInterval(tick, 30000);
   }
+  // product pages: the top bar shows the shipping offer
+  var annS = $(".announce .ann-row > span");
+  if (annS && /-(shop|product|piece)\.html/.test(location.pathname)) annS.innerHTML = '<span class="mm-ship-ann">Free US shipping over $' + (String((window.MM_SETTINGS || {}).free_ship_over || "99").replace(/[^\d.]/g, "") || "99") + ', or on qualifying orders.</span>';
   // A "this season" edit on the home page
   var slot = $("[data-season-slot]");
   if (slot && season) {
