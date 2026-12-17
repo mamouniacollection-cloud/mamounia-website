@@ -889,3 +889,93 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 .mm-shipq-note{margin:0;font-size:12px;color:var(--accent-ink)}
 
 .mm-ship-ann{font-weight:600;letter-spacing:.02em}
+
+/* Measured sizes: fit box on the product page, "Fits you" on cards */
+.sizes button.fits{box-shadow:inset 0 0 0 2px #2f6b3a}
+.sizes button.fits::after{content:" ✓";color:#2f6b3a;font-weight:700}
+.mm-fit{margin:10px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--field-radius,12px);background:var(--surface,#fff);font-size:14px;display:flex;flex-direction:column;gap:8px}
+.mm-fit[hidden]{display:none}
+.mm-fit-size ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.mm-fit-size ul b{color:var(--ink,inherit)}
+.mm-fit-v{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.mm-fit-v.ok{background:#EEF4EE;color:#2f6b3a}
+.mm-fit-v.no{background:#FBEFE6;color:#9a4a12}
+.mm-fit-hint,.mm-fit-me{margin:0;color:var(--muted)}
+.mm-fit-me b{color:#2f6b3a}
+.mm-fit-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.mm-fit-q{font-weight:600;color:var(--primary);flex-basis:100%}
+.mm-fit-form input{width:58px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.mm-fit-err{color:#B3261E;font-size:13px;flex-basis:100%}
+.mm-fit-err:empty{display:none}
+.linkish{background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;cursor:pointer;font:inherit}
+.fit-tag{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#2f6b3a}
+
+/* ===== Pictures never cut: every product photo keeps its full 3:4 shape (head to feet) ===== */
+.card .img{height:auto}
+.card .img .ph{height:auto;aspect-ratio:3/4}
+.gallery .main{height:auto}
+.gallery .main .ph{height:auto;aspect-ratio:3/4}
+.gallery .main .main-img{aspect-ratio:3/4;height:auto;width:100%}
+
+/* ===== Phone layout: calmer, two pieces per row, filters behind one button ===== */
+.mm-ftoggle{display:none}
+@media (max-width:700px){
+  /* top bar: one short line */
+  .announce{font-size:12px}
+  .announce .ann-row{padding-top:7px;padding-bottom:7px;gap:6px}
+  .announce .switch-store{display:none}
+  /* smaller page banners */
+  .page-head>.wrap,.page-head.mm-has-img>.wrap{padding-top:22px!important;padding-bottom:22px!important;gap:6px}
+  .page-head .rule,.page-head svg.divider,.page-head .orn,.page-head [class*="divider"]{display:none}
+  .page-head p{font-size:15px}
+  .coll-head{min-height:0!important}
+  .coll-head-in{padding-top:20px!important;padding-bottom:22px!important;gap:6px!important}
+  .coll-head h1{font-size:clamp(30px,8vw,40px)!important}
+  .coll-intro{font-size:14.5px!important;margin:0!important}
+  .coll-rule{display:none!important}
+  .product{gap:22px;padding-top:12px;padding-bottom:56px}
+  .crumbs{padding-top:14px!important;font-size:13px}
+  .page-head h1{font-size:clamp(30px,8vw,40px)}
+  .page-head.mm-has-img{min-height:0}
+  /* two pieces per row */
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 12px}
+  .card h3{font-size:16px;line-height:1.25;margin-top:2px}
+  .card .kind{font-size:10px;letter-spacing:.12em}
+  .card .price{font-size:14px}
+  .card .sw-row{gap:5px;flex-wrap:wrap}
+  .card .sw{width:16px;height:16px}
+  .card .img .badge{font-size:9.5px;padding:4px 8px;top:7px;left:7px}
+  .card .img::before,.card .img::after,.card .qv-btn{display:none}
+  .card .sub-go{font-size:11px}
+  .fit-tag{font-size:11px}
+  /* shop: filters folded behind a button */
+  .shop.coll{display:block}
+  .mm-ftoggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface,#fff);color:var(--primary);font:inherit;font-weight:600;font-size:14px;letter-spacing:.04em;cursor:pointer}
+  .mm-ftoggle em{font-style:normal;font-weight:500;color:var(--muted);font-size:13px}
+  .coll-side{display:none!important}
+  .coll-side.open{display:flex!important;flex-direction:row;flex-wrap:wrap;gap:18px;max-width:none;margin-bottom:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff)}
+  .coll-side.open fieldset{flex:1 1 140px}
+  .results-bar{margin-bottom:12px}
+  /* shop: the little "Mamounia" note cards become one slim full-width line */
+  .coll-story{grid-column:1/-1!important;padding:14px 16px!important;min-height:0!important;flex-direction:row!important;align-items:center;gap:12px!important}
+  .coll-story img{width:34px!important;height:34px!important;margin:0!important;flex:none}
+  .coll-story .eyebrow{display:none}
+  .coll-story p{font-size:15px!important;line-height:1.35!important;margin:0!important}
+  .coll-story a{font-size:13px!important}
+  .coll-story>div{display:flex;flex-direction:column;gap:4px}
+  .coll-story{display:flex}
+  /* product page: fewer chips above the name */
+  .mm-season-line{display:none!important}
+  .mm-tags .mm-tag:nth-child(n+3){display:none}
+  .mm-top{margin-bottom:6px}
+  /* product page: no empty space under the photo, calmer details */
+  .gallery{gap:10px}
+  .gallery .thumbs img{height:auto;aspect-ratio:3/4}
+  .gallery .thumbs .ph{height:auto;aspect-ratio:3/4}
+  .mm-fit{padding:10px 12px;font-size:13.5px}
+  .mm-fit-form input{width:52px}
+  .sizes button{padding:9px 12px;font-size:13px}
+  /* the 10% off tab becomes a small round button so it doesn't cover the clothes */
+  .nl-tab{font-size:0!important;width:46px;height:46px;padding:0!important;border-radius:50%!important;justify-content:center;left:12px!important;bottom:12px!important}
+  .nl-tab svg{width:20px;height:20px}
+}

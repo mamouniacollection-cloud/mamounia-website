@@ -1,5 +1,23 @@
 (function(){
   var store = document.body.getAttribute("data-store");
+  /* ---------- Fit: each measured piece vs. the customer's height and bust (saved once on this device) ---------- */
+  var FITK = "mamounia-fit";
+  function fitMe(){ try { var f = JSON.parse(localStorage.getItem(FITK)); return f && f.h > 0 && f.b > 0 ? f : null; } catch(e){ return null; } }
+  function inch(cm){ return Math.round(cm / 2.54); }
+  function ftin(n){ n = Math.round(n); return Math.floor(n / 12) + "'" + (n % 12) + '"'; }
+  function fitFacts(f){   // garment chest, the most bust it fits comfortably, and the height it reaches the floor on
+    var g = f.chest * 2 / 2.54, floor = f.length / 2.54 + (store === "men" ? 10 : 9);
+    return {from: Math.round(g - 17), upTo: Math.round(g - 11), len: Math.round(f.length / 2.54), floor: floor, sleeve: f.sleeve ? Math.round(f.sleeve / 2.54) : null};
+  }
+  function fitVerdict(f, me){
+    me = me || fitMe(); if (!me || !f) return null;
+    var g = f.chest * 2 / 2.54, ease = g - me.b, d = me.h - fitFacts(f).floor, w = ease < 10 ? "snug" : ease > 22 ? "roomy" : "", l = d < -2 ? "long" : d > 5 ? "short" : "";
+    return {ok: !w && !l, w: w, l: l, text: !w && !l ? "Fits you" : [w === "snug" ? "Snug on you" : w === "roomy" ? "Very roomy on you" : "", l === "long" ? "Long on you" : l === "short" ? "Short on you" : ""].filter(Boolean).join(" · ")};
+  }
+  function fitsAny(v){ var me = fitMe(); return !!(me && v && v.fit && v.fit.some(function(f){ var r = fitVerdict(f, me); return f.left > 0 && r && r.ok; })); }
+  window.mmFit = {me: fitMe, verdict: fitVerdict, facts: fitFacts, ftin: ftin,
+    set: function(h, b){ try { localStorage.setItem(FITK, JSON.stringify({h: h, b: b})); } catch(e){} },
+    clear: function(){ try { localStorage.removeItem(FITK); } catch(e){} }};
   if (!store) return;
   var items = PRODUCTS[store].filter(function(p){ return !p.hidden; }), cats = CATS[store];
   // Colors: each product can have colors, each color its own photos (set in the admin)
@@ -15,9 +33,13 @@
     return '<span class="sw-row" aria-label="Colors">' + vs.map(function(v, i){ return '<span class="sw' + ((cur ? v === cur : i === 0) ? " on" : "") + '" data-sw="' + i + '" title="' + esc(v.name) + '" style="' + swStyle(v) + '"></span>'; }).join("") + (vs.length > 1 ? '<span class="sw-n">' + vs.length + ' colors</span>' : '<span class="sw-n">' + esc(vs[0].name) + '</span>') + '</span>';
   }
   window.mmVariant = {list: vlist, find: vfind, photos: vph};
-  function stockTag(v){ if (!v || v.soldOut) return ""; if (v.status === "left" && v.left > 0) return "Only " + v.left + " left"; if (v.status === "left" || v.status === "limited") return "Limited stock"; return ""; }
+  // 5 or fewer pieces left (from the admin's count, the measured pieces or the stock by size): "Running out · only N left"
+  var LOW = 5;
+  function leftOf(x){ if (!x) return null; if (x.status === "left" && x.left > 0) return x.left; if (x.sizesLeft) { var n = 0; for (var k in x.sizesLeft) if (x.sizesLeft[k] > 0) n += x.sizesLeft[k]; return n; } return null; }
+  function stockTag(v, p){ var x = v || p; if (!x || x.soldOut || (p && p.soldOut)) return ""; var n = leftOf(x); if (n == null && v && p) n = leftOf(p);
+    if (n > 0 && n <= LOW) return "Running out · only " + n + " left"; if (x.status === "left" || x.status === "limited") return "Limited stock"; return ""; }
   window.mmStockTag = stockTag;
-  function badge(p, v){ if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Sold out</span>'; if (v && !p.soldOut && stockTag(v)) return '<span class="badge hot">' + stockTag(v) + '</span>'; return p.soldOut ? '<span class="badge sold">Sold out</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
+  function badge(p, v){ if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Sold out</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Sold out</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
   var KEY = "mamounia-cart-" + store;
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -39,7 +61,7 @@
       '<div class="img">' + (a ? '<img class="pimg" src="' + a + '" alt="' + esc(p.name) + '" loading="lazy">' + (b ? '<img class="pimg alt" src="' + b + '" alt="" loading="lazy">' : '') : '<div class="ph">Photo · ' + esc(p.name) + '</div>') + badge(p, v) +
       '<span class="qv-btn" role="button" tabindex="0" data-qv="' + p.id + '" aria-label="Quick view: ' + esc(p.name) + '" title="Quick view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>' +
       '<span class="kind">' + (v ? esc(v.name) + ' · ' : '') + cats[p.cat] + ' · ' + SEASONS[p.season] + '</span>' +
-      '<h3>' + esc(p.name) + '</h3><span class="price">' + money(p.price) + '</span>' + (withSw ? swatches(p, cur) : '') + '</a>';
+      '<h3>' + esc(p.name) + '</h3><span class="price">' + money(p.price) + '</span>' + (fitsAny(cur) ? '<span class="fit-tag">✓ Fits you</span>' : '') + (withSw ? swatches(p, cur) : '') + '</a>';
   }
   window.mmCard = card;
   // Hovering (or tapping) a color circle shows that color's photos and points the card at that color
@@ -193,7 +215,7 @@
     };
     // A fabric inside a garment: one photo, and the color circles of every piece in it
     function subCard(cat, f, ps, season){
-      var name = FABRICS[f].name + " " + cats[cat], sw = [], seen = {}, nCards = 0, first = null, prices = [];
+      var name = ps.length === 1 && ps[0].name ? ps[0].name : FABRICS[f].name + " " + String(cats[cat]).replace(/\s*&\s*Dress(es)?$/i, ""), sw = [], seen = {}, nCards = 0, first = null, prices = [];   // one product: its own name
       ps.forEach(function(p){
         var vs = vlist(p); nCards += vs ? vs.length : 1; if (p.price != null) prices.push(p.price);
         if (!vs) { var a0 = photo(p, 0); if (a0 && !first) first = [a0, photo(p, 1)]; return; }
@@ -368,14 +390,53 @@
         b.disabled = gone; b.title = gone ? "Sold out" : ""; if (gone && b.getAttribute("aria-pressed") === "true") { b.setAttribute("aria-pressed", "false"); size = null; } });
       ab.disabled = !!out; ab.textContent = out ? (curV && curV.soldOut && !p.soldOut ? "Sold out in " + curV.name : "Sold out") : "Add to bag";
       var note = pp.querySelector(".mm-stock-note"); if (!note) { note = document.createElement("p"); note.className = "mm-stock-note"; ab.parentNode.insertBefore(note, ab); }
-      var tg = out ? "" : stockTag(curV); note.textContent = tg ? tg + (curV && vsP ? " in " + curV.name : "") : ""; note.hidden = !tg;
+      var tg = out ? "" : stockTag(curV, p); note.textContent = tg ? tg + (curV && vsP && leftOf(curV) != null ? " in " + curV.name : "") : ""; note.hidden = !tg;
+      fitUI();
+    }
+    // Measured pieces: what each size really is, and how it fits the customer
+    function fitUI(){
+      var fits = curV && curV.fit, box = pp.querySelector(".mm-fit");
+      if (!fits) { if (box) box.hidden = true; return; }
+      if (!box) {
+        box = document.createElement("div"); box.className = "mm-fit";
+        var msg = pp.querySelector("[data-size-msg]"); msg.parentNode.insertBefore(box, msg.nextSibling);
+        box.addEventListener("submit", function(e){ e.preventDefault();
+          var ft = +box.querySelector("[name=ft]").value, inn = +box.querySelector("[name=in]").value || 0, bu = +box.querySelector("[name=bust]").value;
+          if (!(ft > 0) || !(bu > 0)) { box.querySelector(".mm-fit-err").textContent = "Enter your height and " + (store === "men" ? "chest" : "bust") + "."; return; }
+          window.mmFit.set(ft * 12 + inn, bu); box.classList.remove("asking"); fitUI(); });
+        box.addEventListener("click", function(e){
+          if (e.target.closest("[data-fit-edit]")) { box.classList.add("asking"); fitUI(); }
+          if (e.target.closest("[data-fit-clear]")) { window.mmFit.clear(); box.classList.remove("asking"); fitUI(); }
+        });
+      }
+      box.hidden = false;
+      var me = fitMe(), sel = fits.filter(function(f){ return f.size === size; })[0];
+      pp.querySelectorAll(".sizes button").forEach(function(b){
+        var f = fits.filter(function(x){ return x.size === b.textContent; })[0], r = f && fitVerdict(f, me);
+        b.classList.toggle("fits", !!(r && r.ok && !b.disabled));
+      });
+      var html = "";
+      if (sel) { var x = fitFacts(sel), r = fitVerdict(sel, me);
+        html += '<div class="mm-fit-size"><b>' + esc(sel.size) + '</b>' + (r ? ' <span class="mm-fit-v ' + (r.ok ? "ok" : "no") + '">' + esc(r.text) + '</span>' : '') +
+          '<ul><li>Best for ' + (store === "men" ? "chest" : "bust") + ' <b>' + x.from + '–' + x.upTo + ' in</b></li><li><b>' + x.len + ' in</b> long: reaches the floor on about <b>' + ftin(x.floor) + '</b>, the ankle on about <b>' + ftin(x.floor + 2) + '</b></li>' + (x.sleeve ? '<li>Sleeve <b>' + x.sleeve + ' in</b> from the neck</li>' : '') + '</ul></div>'; }
+      else html += '<p class="mm-fit-hint">Every piece is measured by hand. Pick a size to see its real measurements.</p>';
+      if (me && !box.classList.contains("asking")) {
+        var good = fits.filter(function(f){ var r = fitVerdict(f, me); return f.left > 0 && r && r.ok; }).map(function(f){ return f.size; });
+        html += '<p class="mm-fit-me">For you (' + ftin(me.h) + ', ' + me.b + ' in ' + (store === "men" ? "chest" : "bust") + '): ' + (good.length ? '<b>' + esc(good.join(", ")) + '</b> ✓' : 'no size in ' + esc(curV.name) + ' fits well. Try another color, or <a href="custom.html">have one made</a>.') +
+          ' <button type="button" class="linkish" data-fit-edit>Change</button></p>';
+      } else {
+        html += '<form class="mm-fit-form"><span class="mm-fit-q">Find my fit</span><label>Height <input name="ft" type="number" min="4" max="7" inputmode="numeric" placeholder="5" value="' + (me ? Math.floor(me.h / 12) : "") + '"> ft <input name="in" type="number" min="0" max="11" inputmode="numeric" placeholder="4" value="' + (me ? me.h % 12 : "") + '"> in</label>' +
+          '<label>' + (store === "men" ? "Chest" : "Bust") + ' <input name="bust" type="number" min="24" max="70" inputmode="numeric" placeholder="' + (store === "men" ? "40" : "38") + '" value="' + (me ? me.b : "") + '"> in</label><button type="submit" class="btn sm">Show my size</button>' +
+          (me ? '<button type="button" class="linkish" data-fit-clear>Forget me</button>' : '') + '<span class="mm-fit-err" role="alert"></span></form>';
+      }
+      box.innerHTML = html;
     }
     window.__mmStockUI = stockUI; stockUI();
     pp.querySelectorAll(".sizes button").forEach(function(b){
       b.addEventListener("click", function(){
         pp.querySelectorAll(".sizes button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
         b.setAttribute("aria-pressed", "true"); size = b.textContent;
-        pp.querySelector("[data-size-msg]").textContent = "";
+        pp.querySelector("[data-size-msg]").textContent = ""; fitUI();
       });
     });
     pp.querySelector("[data-add]").addEventListener("click", function(){
@@ -569,7 +630,7 @@
       qv.querySelectorAll("[data-qs]").forEach(function(b){ var n = left ? (left[b.getAttribute("data-qs")] || 0) : null, g = out || (n != null && n <= 0); b.disabled = g; b.title = g ? "Sold out" : ""; if (g && size === b.getAttribute("data-qs")) { size = null; b.setAttribute("aria-pressed", "false"); } });
       qa.disabled = !!out; qa.textContent = out ? (cur && cur.soldOut && !p.soldOut ? "Sold out in " + cur.name : "Sold out") : "Add to bag";
       var qn = qv.querySelector(".mm-stock-note"); if (!qn) { qn = document.createElement("p"); qn.className = "mm-stock-note"; qa.parentNode.insertBefore(qn, qa); }
-      var qt = out ? "" : stockTag(cur); qn.textContent = qt ? qt + (cur ? " in " + cur.name : "") : ""; qn.hidden = !qt;
+      var qt = out ? "" : stockTag(cur, p); qn.textContent = qt ? qt + (cur && leftOf(cur) != null ? " in " + cur.name : "") : ""; qn.hidden = !qt;
       qv.querySelector("[data-qfull]").href = "product.html?id=" + encodeURIComponent(p.id) + (cur ? "&color=" + encodeURIComponent(cur.name) : "");
     }
     qv.onclick = function(e){
@@ -662,6 +723,16 @@
     document.addEventListener("keydown", onKey);
     var f = veil.querySelector("#nl-email"); if (f && !joined) f.focus({preventScroll:true});
   }
+
+  // Phone: the shop's filters fold behind one "Filters" button
+  (function(){
+    var form = document.querySelector("[data-filters]"); if (!form) return;
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "mm-ftoggle"; btn.setAttribute("aria-expanded", "false");
+    function label(){ var n = form.querySelectorAll("input:checked:not([data-all])").length; btn.innerHTML = '<span>' + (form.classList.contains("open") ? "Hide filters" : "Filters") + '</span><em>' + (n ? n + " on" : "Garment, season, fabric, color") + '</em>'; }
+    btn.addEventListener("click", function(){ form.classList.toggle("open"); btn.setAttribute("aria-expanded", form.classList.contains("open")); label(); });
+    form.addEventListener("change", label);
+    form.parentNode.insertBefore(btn, form); label();
+  })();
 
   // Floating "Get 10% off" tab on every page until the visitor joins
   var tab = document.createElement("button");

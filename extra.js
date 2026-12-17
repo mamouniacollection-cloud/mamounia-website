@@ -278,7 +278,13 @@ var MM = {
         setTimeout(function(){ fp.querySelector("input").focus({preventScroll: true}); }, 80);
       };
       var closeFit = function(){ fp.classList.remove("open"); document.body.classList.remove("fitp-open"); fitBtn.focus({preventScroll: true}); };
-      fitBtn.addEventListener("click", openFit);
+      fitBtn.addEventListener("click", function(){   // measured pieces: use the fit box on the page instead of the height-only guide
+        var mb = document.querySelector(".mm-fit:not([hidden])");
+        if (!mb) return openFit();
+        var ed = mb.querySelector("[data-fit-edit]"); if (ed) ed.click();
+        mb = document.querySelector(".mm-fit"); mb.scrollIntoView({block: "center", behavior: "smooth"});
+        var fi = mb.querySelector("input"); if (fi) setTimeout(function(){ fi.focus({preventScroll: true}); }, 350);
+      });
     }
   }
 
