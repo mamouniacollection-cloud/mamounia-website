@@ -871,3 +871,7 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 /* cart: second, quieter way to order when card payments are on */
 .mm-alt-pay{display:block;margin:10px auto 0;background:none;border:0;padding:4px;font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;cursor:pointer}
 .mm-alt-pay:hover{color:var(--primary)}
+
+/* bag page: simple title instead of the banner */
+.cart-head{padding-top:clamp(28px,4vw,48px);padding-bottom:4px}
+.cart-head h1{margin:0;font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(30px,3.6vw,42px);color:var(--primary)}

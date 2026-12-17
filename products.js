@@ -25,9 +25,9 @@ var PRODUCTS = {
     {id:"w3",  name:"Light Melifa Djellaba",           cat:"djellaba", season:"all",    fabric:"melifa",    price:null, colors:[]},
     {id:"w4",  name:"Thick Melifa Djellaba",           cat:"djellaba", season:"winter", fabric:"melifa",    price:null, colors:[]},
     {id:"w5",  name:"Crepe Kaftan",                    cat:"kaftan",   season:"all",    fabric:"crepe",     price:null, colors:[]},
-    {id:"w6",  name:"Mobra Kaftan",                    cat:"kaftan",   season:"winter", fabric:"mobra",     price:null, colors:[]},
+    {id:"w6",  name:"Velour Kaftan",                   cat:"kaftan",   season:"winter", fabric:"mobra",     price:null, colors:[]},
     {id:"w7",  name:"Crepe Two-Piece Kimono",          cat:"kimono",   season:"all",    fabric:"crepe",     price:null, colors:[]},
-    {id:"w8",  name:"Mobra Two-Piece Kimono",          cat:"kimono",   season:"all",    fabric:"mobra",     price:null, colors:[]},
+    {id:"w8",  name:"Velour Kimono",                   cat:"kimono",   season:"all",    fabric:"mobra",     price:null, colors:[]},
     {id:"w9",  name:"Simple Crepe Abaya",              cat:"abaya",    season:"all",    fabric:"crepe",     price:null, colors:[]},
     {id:"w10", name:"Premium Crepe Abaya",             cat:"abaya",    season:"all",    fabric:"crepe",     price:null, colors:[]},
     {id:"w11", name:"Women's Jabador",                 cat:"jabador",  season:"all",    fabric:"",          price:null, colors:[]}
@@ -51,7 +51,7 @@ var FABRICS = {
   bouclette: {name:"Bouclette", note:"A textured, looped fabric that keeps you warm."},
   suede:     {name:"Faux suede", note:"Soft, brushed suede feel without real leather."},
   crepe:     {name:"Crepe",     note:"Light with a fluid drape that moves well."},
-  mobra:     {name:"Mobra",     note:"A soft, lightly textured fabric that is comfortable for long days."},
+  mobra:     {name:"Velour",    note:"A soft, plush knit with a velvety feel and a little stretch, warm and comfortable."},
   velvet:    {name:"Velvet",    note:"A rich, soft pile with a deep sheen, made for winter evenings and celebrations."}
 };
 var SEASONS = {summer:"Summer", winter:"Winter", all:"All seasons"};
