@@ -60,8 +60,9 @@
     return '<a class="card" href="' + href + '" data-pid="' + p.id + '">' +
       '<div class="img">' + (a ? '<img class="pimg" src="' + a + '" alt="' + esc(p.name) + '" loading="lazy">' + (b ? '<img class="pimg alt" src="' + b + '" alt="" loading="lazy">' : '') : '<div class="ph">Photo · ' + esc(p.name) + '</div>') + badge(p, v) +
       '<span class="qv-btn" role="button" tabindex="0" data-qv="' + p.id + '" aria-label="Quick view: ' + esc(p.name) + '" title="Quick view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>' +
-      '<span class="kind">' + (v ? esc(v.name) + ' · ' : '') + cats[p.cat] + ' · ' + SEASONS[p.season] + '</span>' +
-      '<h3>' + esc(p.name) + '</h3><span class="price">' + money(p.price) + '</span>' + (fitsAny(cur) ? '<span class="fit-tag">✓ Fits you</span>' : '') + (withSw ? swatches(p, cur) : '') + '</a>';
+      // one card per color: the color is the title and the product name moves to the small label above it
+      '<span class="kind">' + (v ? esc(p.name) : cats[p.cat]) + ' · ' + SEASONS[p.season] + '</span>' +
+      '<h3>' + esc(v ? v.name : p.name) + '</h3><span class="price">' + money(p.price) + '</span>' + (fitsAny(cur) ? '<span class="fit-tag">✓ Fits you</span>' : '') + (withSw ? swatches(p, cur) : '') + '</a>';
   }
   window.mmCard = card;
   // Hovering (or tapping) a color circle shows that color's photos and points the card at that color
