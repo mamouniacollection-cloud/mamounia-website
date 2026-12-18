@@ -209,7 +209,8 @@ var MM = {
       (c ? '<div class="mm-season-line"><span class="mm-bar" aria-hidden="true">' + MONTHS.map(function(m, i){ return '<i class="' + (c.m.indexOf(i + 1) > -1 ? "on" : "") + (i === new Date().getMonth() ? " now" : "") + '"></i>'; }).join("") + '</span>' +
       '<span class="mm-sl-txt">Best in DFW: <b>' + span(c.m) + '</b><span data-wx-line hidden></span></span></div>' : '');
     var bdg = pp.querySelector('[data-p="badge"]');
-    if (bdg) { if (bdg.classList.contains("ready")) bdg.hidden = true; bdg.parentNode.insertBefore(top, bdg.nextSibling); }
+    if (bdg) { if (bdg.classList.contains("ready")) bdg.hidden = true; bdg.parentNode.insertBefore(top, bdg.nextSibling);
+      if (!bdg.hidden && bdg.textContent.trim()) { bdg.classList.add("mm-tag-badge"); top.querySelector(".mm-tags").insertBefore(bdg, top.querySelector(".mm-tags").firstChild); } }   // badge sits in the same row as the tags
     else pp.querySelector(".info").insertBefore(top, pp.querySelector(".info").firstChild);
     var box = document.createElement("div"); box.className = "mm-extras";
     box.innerHTML = '<div class="mm-good"><div class="mm-acts"><a href="gift.html?item=' + p.id + '">Gift it</a></div></div>';
