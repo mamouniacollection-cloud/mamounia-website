@@ -412,11 +412,12 @@
           if (!(ft > 0) || !(bu > 0)) { box.querySelector(".mm-fit-err").textContent = "Enter your height and " + (store === "men" ? "chest" : "bust") + "."; return; }
           window.mmFit.set(ft * 12 + inn, bu); box.classList.remove("asking"); fitUI(); });
         box.addEventListener("click", function(e){
+          if (e.target.closest("[data-fit-close]")) { box.classList.remove("open", "asking"); fitUI(); return; }
           if (e.target.closest("[data-fit-edit]")) { box.classList.add("asking"); fitUI(); }
           if (e.target.closest("[data-fit-clear]")) { window.mmFit.clear(); box.classList.remove("asking"); fitUI(); }
         });
       }
-      box.hidden = false;
+      box.hidden = !box.classList.contains("open");   // closed until the customer taps "Find my size"
       var me = fitMe(), sel = fits.filter(function(f){ return f.size === size; })[0];
       pp.querySelectorAll(".sizes button").forEach(function(b){
         var f = fits.filter(function(x){ return x.size === b.textContent; })[0], r = f && fitVerdict(f, me);
@@ -436,8 +437,9 @@
           '<label>' + (store === "men" ? "Chest" : "Bust") + ' <input name="bust" type="number" min="24" max="70" inputmode="numeric" placeholder="' + (store === "men" ? "40" : "38") + '" value="' + (me ? me.b : "") + '"> in</label><button type="submit" class="btn sm">Show my size</button>' +
           (me ? '<button type="button" class="linkish" data-fit-clear>Forget me</button>' : '') + '<span class="mm-fit-err" role="alert"></span></form>';
       }
-      box.innerHTML = html;
+      box.innerHTML = '<button type="button" class="mm-fit-x" data-fit-close aria-label="Close">✕</button>' + html;
     }
+    window.__mmFitOpen = function(){ var fits = curV && curV.fit; if (!fits) return false; fitUI(); var b = pp.querySelector(".mm-fit"); if (!b) return false; b.classList.add("open"); b.classList.remove("asking"); fitUI(); return true; };
     window.__mmStockUI = stockUI; stockUI();
     pp.querySelectorAll(".sizes button").forEach(function(b){
       b.addEventListener("click", function(){

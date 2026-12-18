@@ -982,3 +982,6 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 
 .mm-onesize{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .fit-open[hidden]{display:none}
+
+.mm-fit{position:relative}
+.mm-fit-x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:15px;color:var(--muted);cursor:pointer;padding:4px}

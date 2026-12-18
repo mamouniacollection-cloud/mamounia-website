@@ -202,9 +202,8 @@ var MM = {
     // Tags at the top, next to the fabric: each kind has its own color
     var kindOf = function(n){ return /fajr|sujood|wudu|jumu|pray|hijab/i.test(n) ? "pray" : /eid|wedding|henna/i.test(n) ? "occ" : "cut"; };
     var tags = [];
-    if (p.fabric && FABRICS[p.fabric]) tags.push(["fab", FABRICS[p.fabric].name]);
     tags.push([p.season === "summer" ? "sum" : p.season === "winter" ? "win" : "alls", p.season === "summer" ? "Summer · light" : p.season === "winter" ? "Winter · warm" : "All season"]);
-    notes.forEach(function(n){ tags.push([kindOf(n), n]); });
+    notes.forEach(function(n){ if (kindOf(n) !== "pray") tags.push([kindOf(n), n]); });   // no fabric chip, no prayer chips
     var top = document.createElement("div"); top.className = "mm-top";
     top.innerHTML = '<div class="mm-tags" aria-label="About this piece">' + tags.map(function(t, i){ return '<span class="mm-tag t-' + t[0] + '" style="--i:' + i + '">' + esc(t[1]) + '</span>'; }).join("") + '</div>' +
       (c ? '<div class="mm-season-line"><span class="mm-bar" aria-hidden="true">' + MONTHS.map(function(m, i){ return '<i class="' + (c.m.indexOf(i + 1) > -1 ? "on" : "") + (i === new Date().getMonth() ? " now" : "") + '"></i>'; }).join("") + '</span>' +
@@ -213,7 +212,7 @@ var MM = {
     if (bdg) { if (bdg.classList.contains("ready")) bdg.hidden = true; bdg.parentNode.insertBefore(top, bdg.nextSibling); }
     else pp.querySelector(".info").insertBefore(top, pp.querySelector(".info").firstChild);
     var box = document.createElement("div"); box.className = "mm-extras";
-    box.innerHTML = '<div class="mm-good"><div class="mm-acts"><a href="events.html?item=' + p.id + '">Try it on</a><a href="gift.html?item=' + p.id + '">Gift it</a><a href="family.html?item=' + p.id + '">Family set</a></div></div>';
+    box.innerHTML = '<div class="mm-good"><div class="mm-acts"><a href="gift.html?item=' + p.id + '">Gift it</a></div></div>';
     var add = pp.querySelector("[data-add]"); add.parentNode.insertBefore(box, add.nextSibling);
     if (c) weather().then(function(tf){
       if (tf == null) return; var el = pp.querySelector("[data-wx-line]");
@@ -278,11 +277,9 @@ var MM = {
         setTimeout(function(){ fp.querySelector("input").focus({preventScroll: true}); }, 80);
       };
       var closeFit = function(){ fp.classList.remove("open"); document.body.classList.remove("fitp-open"); fitBtn.focus({preventScroll: true}); };
-      fitBtn.addEventListener("click", function(){   // measured pieces: use the fit box on the page instead of the height-only guide
-        var mb = document.querySelector(".mm-fit:not([hidden])");
-        if (!mb) return openFit();
-        var ed = mb.querySelector("[data-fit-edit]"); if (ed) ed.click();
-        mb = document.querySelector(".mm-fit"); mb.scrollIntoView({block: "center", behavior: "smooth"});
+      fitBtn.addEventListener("click", function(){   // measured pieces: "Find my size" opens the fit box (it stays closed until then)
+        if (!window.__mmFitOpen || !window.__mmFitOpen()) return openFit();
+        var mb = document.querySelector(".mm-fit"); mb.scrollIntoView({block: "center", behavior: "smooth"});
         var fi = mb.querySelector("input"); if (fi) setTimeout(function(){ fi.focus({preventScroll: true}); }, 350);
       });
     }
