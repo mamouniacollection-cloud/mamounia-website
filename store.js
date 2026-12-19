@@ -381,7 +381,15 @@
     if (p.note) parts.push(p.note + ".");
     if (f.note) parts.push(f.note);
     parts.push(p.season === "summer" ? "Light, breathable fabric for warm weather." : p.season === "winter" ? "Warm, heavier fabric for cold months." : "Comfortable all year.");
-    pp.querySelector("[data-desc]").innerHTML = parts.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join(" ");
+    var dEl = pp.querySelector("[data-desc]");
+    if (p.desc) {   // the full description written in the admin: paragraphs and "- " bullet points
+      var html = String(p.desc).trim().split(/\n\s*\n/).map(function(block){
+        var lines = block.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
+        if (lines.length && lines.every(function(l){ return /^[-•]\s*/.test(l); })) return '<ul class="mm-pdesc-list">' + lines.map(function(l){ return "<li>" + esc(l.replace(/^[-•]\s*/, "")) + "</li>"; }).join("") + "</ul>";
+        return "<p>" + esc(lines.join(" ")) + "</p>";
+      }).join("") + '<p class="mm-pdesc-ship">Made in Morocco. In stock and ships within a few days.</p>';
+      var box = document.createElement("div"); box.className = "mm-pdesc"; box.setAttribute("data-desc", ""); box.innerHTML = html; dEl.parentNode.replaceChild(box, dEl);
+    } else dEl.innerHTML = parts.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join(" ");
     var fab = pp.querySelector("[data-fabric]"); if (fab) fab.textContent = f.name || "[FABRIC]";
     var sel = pp.querySelector("[data-colors]"), colBox = sel.closest("div");
     var vsP = vlist(p);

@@ -1032,3 +1032,9 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 .mm-addr-zip.on{color:inherit;font-weight:600}
 .mm-addr-msg{margin:0;font-size:13px;color:#B3261E}
 .mm-addr-msg:empty{display:none}
+/* Full product description */
+.mm-pdesc{color:var(--ink,inherit);font-size:15.5px;line-height:1.7;margin:4px 0 14px}
+.mm-pdesc p{margin:0 0 12px}
+.mm-pdesc-list{margin:0 0 12px;padding-left:20px;color:var(--muted)}
+.mm-pdesc-list li{margin:2px 0}
+.mm-pdesc-ship{font-size:13px;color:var(--muted)}
