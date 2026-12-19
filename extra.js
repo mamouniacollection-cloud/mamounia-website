@@ -411,9 +411,12 @@ var MM = {
       var ad = window.__mmAddr ? window.__mmAddr() : {};
       if (ad.missing) return;
       var msg = $("[data-checkout-msg]"), old = btn.textContent; btn.disabled = true; btn.textContent = "Opening secure payment…"; if (msg) msg.textContent = "";
-      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({store: store, items: cart, country: sh.country, zip: sh.zip}, window.__mmDisc ? window.__mmDisc() : {}, {address: ad.address, pickup: ad.pickup}))})
+      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({store: store, items: cart, country: sh.country, zip: sh.zip}, window.__mmDisc ? window.__mmDisc() : {}, {address: ad.address, pickup: ad.pickup, cityConfirmed: !!window.__mmCityOk}))})
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, j: j}; }); })
-        .then(function(r){ if (r.ok && r.j.url) { location.href = r.j.url; return; } throw new Error(r.j.error || ""); })
+        .then(function(r){ if (r.ok && r.j.url) { location.href = r.j.url; return; }
+          if (r.j.confirm) window.__mmCityOk = true;
+          if (r.j.field && window.__mmAddrErr) window.__mmAddrErr(r.j.error);
+          throw new Error(r.j.error || ""); })
         .catch(function(err){ btn.disabled = false; btn.textContent = old; if (msg) msg.textContent = (err && err.message) || "Card payment couldn't start. Try again, or send an order request below."; });
     }, true);
     // ---- shipping quote: the customer's ZIP decides it (free when the order qualifies) ----
@@ -435,7 +438,8 @@ var MM = {
         .then(function(r){
           if (!r.ok) { shipQ = null; qMsg.textContent = r.j.error || "Couldn't check that code."; qMsg.className = "mm-shipq-msg err"; if (shipLine) shipLine.textContent = "At checkout"; return; }
           shipQ = r.j; try { sessionStorage.setItem(SK, JSON.stringify({country: r.j.country, zip: qZip.value.trim()})); } catch(x){}
-          if (shipLine) shipLine.textContent = r.j.free ? "Free" : "$" + r.j.charge.toFixed(2);
+          if (shipLine) shipLine.textContent = r.j.local ? (r.j.free ? "Free · we deliver" : "$" + r.j.charge.toFixed(2) + " · we deliver") : r.j.free ? "Free" : "$" + r.j.charge.toFixed(2);
+          if (r.j.local) { qMsg.className = "mm-shipq-msg ok"; qMsg.textContent = "Local delivery: you're within " + r.j.radius + " miles of Allen, so we bring your order to your door ourselves" + (r.j.free ? ", for free." : " for $" + r.j.charge.toFixed(2) + "."); return; }
           qMsg.className = "mm-shipq-msg " + (r.j.free ? "ok" : "");
           qMsg.textContent = r.j.free ? (r.j.why === "over" ? "Free shipping: your order is over the free shipping amount." : "Good news: your order qualifies for free shipping.") : "Shipping to " + r.j.zip + ": $" + r.j.charge.toFixed(2) + (r.j.helped ? ". We already covered part of it for you." : ".");
         })
@@ -470,7 +474,8 @@ var MM = {
     try { var sv = JSON.parse(localStorage.getItem(AK) || "null"); if (sv) ["name", "line1", "line2", "city"].forEach(function(k){ if (sv[k]) ab.querySelector("[name=" + k + "]").value = sv[k]; }), sv.state && (aSel.value = sv.state); } catch(x){}
     function zipShow(){ var z = shipQ ? shipQ.zip : ""; aZip.textContent = z ? (qSel.value === "CA" ? z.slice(0, 3) + " " + z.slice(3) : z) : "ZIP"; aZip.classList.toggle("on", !!z); }
     setInterval(zipShow, 600); zipShow();
-    ab.addEventListener("input", function(){ aMsg.textContent = ""; }); ab.addEventListener("change", function(){ aMsg.textContent = ""; });
+    window.__mmAddrErr = function(t){ aMsg.textContent = t; ab.scrollIntoView({block: "center", behavior: "smooth"}); };
+    ab.addEventListener("input", function(){ aMsg.textContent = ""; window.__mmCityOk = false; }); ab.addEventListener("change", function(){ aMsg.textContent = ""; });
     if (pick) pick.addEventListener("change", function(){ ab.querySelector(".mm-addr-f").hidden = pick.checked; aMsg.textContent = ""; });
     window.__mmAddr = function(){
       if (pick && pick.checked) return {pickup: true};
