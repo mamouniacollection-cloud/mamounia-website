@@ -408,8 +408,10 @@ var MM = {
       if (!cart.length) return;
       var sh = window.__mmShipQ && window.__mmShipQ();
       if (!sh) { if (window.__mmShipFocus) window.__mmShipFocus(); return; }
+      var ad = window.__mmAddr ? window.__mmAddr() : {};
+      if (ad.missing) return;
       var msg = $("[data-checkout-msg]"), old = btn.textContent; btn.disabled = true; btn.textContent = "Opening secure payment…"; if (msg) msg.textContent = "";
-      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({store: store, items: cart, country: sh.country, zip: sh.zip}, window.__mmDisc ? window.__mmDisc() : {}))})
+      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({store: store, items: cart, country: sh.country, zip: sh.zip}, window.__mmDisc ? window.__mmDisc() : {}, {address: ad.address, pickup: ad.pickup}))})
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, j: j}; }); })
         .then(function(r){ if (r.ok && r.j.url) { location.href = r.j.url; return; } throw new Error(r.j.error || ""); })
         .catch(function(err){ btn.disabled = false; btn.textContent = old; if (msg) msg.textContent = (err && err.message) || "Card payment couldn't start. Try again, or send an order request below."; });
@@ -447,6 +449,38 @@ var MM = {
     window.__mmShipQ = function(){ return shipQ ? {country: shipQ.country, zip: qZip.value.trim()} : null; };
     window.__mmShipFocus = function(){ qZip.focus(); qMsg.textContent = "Enter your ZIP code to see your shipping price first."; qMsg.className = "mm-shipq-msg err"; };
 
+    // ---- shipping address: typed here, with the ZIP locked to the one we quoted (Stripe doesn't ask again) ----
+    var STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR".split(" ");
+    var PROV = "AB BC MB NB NL NS NT NU ON PE QC SK YT".split(" ");
+    var pickupAt = (window.MM_SETTINGS || {}).pickup_place || "";
+    var ab = document.createElement("div"); ab.className = "mm-addr";
+    ab.innerHTML = '<p class="mm-addr-h">Ship to</p>' +
+      (pickupAt ? '<label class="mm-credit mm-pick"><input type="checkbox"> <span>Pick up for free in ' + esc(pickupAt) + ' instead</span></label>' : '') +
+      '<div class="mm-addr-f"><input class="field" name="name" autocomplete="shipping name" placeholder="Full name" aria-label="Full name">' +
+      '<input class="field" name="line1" autocomplete="shipping address-line1" placeholder="Street address" aria-label="Street address">' +
+      '<input class="field" name="line2" autocomplete="shipping address-line2" placeholder="Apt, suite (optional)" aria-label="Apartment or suite">' +
+      '<div class="mm-addr-3"><input class="field" name="city" autocomplete="shipping address-level2" placeholder="City" aria-label="City">' +
+      '<select class="field" name="state" autocomplete="shipping address-level1" aria-label="State"></select>' +
+      '<span class="mm-addr-zip" title="To change it, check another ZIP code above"></span></div></div>' +
+      '<p class="mm-addr-msg" role="alert"></p>';
+    (sq.parentNode ? sq.parentNode : sum).insertBefore(ab, sq.parentNode ? sq.nextSibling : btn);
+    var aSel = ab.querySelector("select"), aZip = ab.querySelector(".mm-addr-zip"), aMsg = ab.querySelector(".mm-addr-msg"), pick = ab.querySelector(".mm-pick input"), AK = "mm-addr";
+    function states(){ var ca = qSel.value === "CA", cur = aSel.value; aSel.innerHTML = '<option value="">' + (ca ? "Province" : "State") + '</option>' + (ca ? PROV : STATES).map(function(x){ return '<option' + (x === cur ? " selected" : "") + '>' + x + '</option>'; }).join(""); }
+    states(); qSel.addEventListener("change", states);
+    try { var sv = JSON.parse(localStorage.getItem(AK) || "null"); if (sv) ["name", "line1", "line2", "city"].forEach(function(k){ if (sv[k]) ab.querySelector("[name=" + k + "]").value = sv[k]; }), sv.state && (aSel.value = sv.state); } catch(x){}
+    function zipShow(){ var z = shipQ ? shipQ.zip : ""; aZip.textContent = z ? (qSel.value === "CA" ? z.slice(0, 3) + " " + z.slice(3) : z) : "ZIP"; aZip.classList.toggle("on", !!z); }
+    setInterval(zipShow, 600); zipShow();
+    ab.addEventListener("input", function(){ aMsg.textContent = ""; }); ab.addEventListener("change", function(){ aMsg.textContent = ""; });
+    if (pick) pick.addEventListener("change", function(){ ab.querySelector(".mm-addr-f").hidden = pick.checked; aMsg.textContent = ""; });
+    window.__mmAddr = function(){
+      if (pick && pick.checked) return {pickup: true};
+      var o = {}; ["name", "line1", "line2", "city"].forEach(function(k){ o[k] = ab.querySelector("[name=" + k + "]").value.trim(); }); o.state = aSel.value;
+      var miss = ["name", "line1", "city", "state"].filter(function(k){ return !o[k]; });
+      if (miss.length) { aMsg.textContent = "Fill in your shipping address: " + miss.map(function(k){ return {name: "name", line1: "street", city: "city", state: qSel.value === "CA" ? "province" : "state"}[k]; }).join(", ") + "."; var f = ab.querySelector(miss[0] === "state" ? "select" : "[name=" + miss[0] + "]"); f.focus(); f.scrollIntoView({block: "center", behavior: "smooth"}); return {missing: true}; }
+      aMsg.textContent = ""; try { localStorage.setItem(AK, JSON.stringify(o)); } catch(x){}
+      return {address: o};
+    };
+
     // ---- discount code (one per order) and store credit ----
     var dc = document.createElement("div"); dc.className = "mm-disc";
     dc.innerHTML = '<div class="mm-disc-row"><input class="field" placeholder="Discount or referral code" aria-label="Discount or referral code" autocomplete="off" autocapitalize="characters" maxlength="24"><button type="button" class="mm-shipq-go">Apply</button></div>' +
@@ -454,7 +488,7 @@ var MM = {
       '<label class="mm-credit" hidden><input type="checkbox" checked> <span></span></label>' +
       '<div class="line mm-disc-line" hidden><span></span><strong></strong></div><div class="line mm-credit-line" hidden><span>Store credit</span><strong></strong></div>' +
       '<div class="line mm-total-line" hidden><span>Total before shipping</span><strong></strong></div>';
-    if (sq.parentNode) sq.parentNode.insertBefore(dc, sq.nextSibling); else sum.insertBefore(dc, btn);
+    ab.parentNode.insertBefore(dc, ab.nextSibling);
     var dIn = dc.querySelector("input"), dMsg = dc.querySelector(".mm-disc-msg"), dOn = dc.querySelector(".mm-disc-on"), cr = dc.querySelector(".mm-credit");
     var applied = null, wallet = null, CK = "mm-code-" + store;
     function subNow(){ var t = 0; cartNow().forEach(function(it){ var p = PRODUCTS[store].filter(function(x){ return x.id === it.id; })[0]; if (p && p.price) t += p.price * it.qty; }); return Math.round(t * 100) / 100; }
