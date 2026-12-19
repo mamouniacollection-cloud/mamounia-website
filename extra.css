@@ -1038,3 +1038,15 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 .mm-pdesc-list{margin:0 0 12px;padding-left:20px;color:var(--muted)}
 .mm-pdesc-list li{margin:2px 0}
 .mm-pdesc-ship{font-size:13px;color:var(--muted)}
+/* Pre-order and back-in-stock */
+.badge.pre{background:#2F4A6B;color:#fff}
+.mm-stock-note.pre{color:#2F4A6B;font-weight:600}
+.mm-bis{margin:10px 0 4px}
+.mm-bis-h{margin:0 0 8px;font-size:14px}
+.mm-bis-f{display:flex;gap:6px;flex-wrap:wrap}
+.mm-bis-f .field{flex:1;min-width:150px;padding:10px 12px;font-size:14px}
+.mm-bis-f select.field{flex:0 0 auto;min-width:110px}
+.mm-bis-open{border:0;background:none;padding:0;color:var(--primary);font:inherit;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mm-bis-ok{margin:0;color:#2f6b3a;font-weight:600;font-size:14px}
+.mm-bis .mm-err{margin:6px 0 0;font-size:13px;color:#B3261E}
+.mm-bis .mm-err:empty{display:none}

@@ -39,7 +39,7 @@
   function stockTag(v, p){ var x = v || p; if (!x || x.soldOut || (p && p.soldOut)) return ""; var n = leftOf(x); if (n == null && v && p) n = leftOf(p);
     if (n > 0 && n <= LOW) return "Running out · only " + n + " left"; if (x.status === "left" || x.status === "limited") return "Limited stock"; return ""; }
   window.mmStockTag = stockTag;
-  function badge(p, v){ if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Sold out</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Sold out</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
+  function badge(p, v){ if (p.preorder) return '<span class="badge pre">Pre-order</span>'; if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Out of stock</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Out of stock</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
   var KEY = "mamounia-cart-" + store;
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -351,7 +351,7 @@
       if (k === "price") el.textContent = money(p.price);
       if (k === "photo") el.setAttribute("data-photo-slot", "");
       if (k === "cat") { el.textContent = catPl(store, p.cat); el.href = "shop.html?cat=" + p.cat; }
-      if (k === "badge") { if (p.soldOut) { el.textContent = "Sold out"; el.className = "badge sold"; } else if (p.badge) { el.textContent = p.badge; el.className = "badge hot"; } else if (p.fabric) { el.textContent = FABRICS[p.fabric].name; el.className = "badge ready"; } else el.hidden = true; }
+      if (k === "badge") { if (p.preorder) { el.textContent = "Pre-order"; el.className = "badge pre"; } else if (p.soldOut) { el.textContent = "Out of stock"; el.className = "badge sold"; } else if (p.badge) { el.textContent = p.badge; el.className = "badge hot"; } else if (p.fabric) { el.textContent = FABRICS[p.fabric].name; el.className = "badge ready"; } else el.hidden = true; }
     });
     // Gallery: shows the photos of the chosen color
     var thumbs = pp.querySelector(".thumbs"), slot = pp.querySelector("[data-photo-slot]"), curV = vfind(p, params.get("color")), shown = [];
@@ -379,7 +379,8 @@
     if (thumbs) thumbs.addEventListener("click", function(e){ var t = e.target.closest(".thumb"); if (!t) return; var m = pp.querySelector("[data-main]"); if (m) m.src = MM_IMG(shown[+t.getAttribute("data-i")]); thumbs.querySelectorAll(".thumb").forEach(function(x){ x.classList.toggle("on", x === t); }); });
     gallery(curV);
     var f = FABRICS[p.fabric] || {name:"", note:""};
-    var parts = ["Made in Morocco. In stock and ships within a few days."];
+    var shipLine = p.preorder ? "Made in Morocco. Pre-order: ships " + (p.preorderDate ? "around " + p.preorderDate : "as soon as it arrives") + "." : "Made in Morocco. In stock and ships within a few days.";
+    var parts = [shipLine];
     if (p.note) parts.push(p.note + ".");
     if (f.note) parts.push(f.note);
     parts.push(p.season === "summer" ? "Light, breathable fabric for warm weather." : p.season === "winter" ? "Warm, heavier fabric for cold months." : "Comfortable all year.");
@@ -389,7 +390,7 @@
         var lines = block.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
         if (lines.length && lines.every(function(l){ return /^[-•]\s*/.test(l); })) return '<ul class="mm-pdesc-list">' + lines.map(function(l){ return "<li>" + esc(l.replace(/^[-•]\s*/, "")) + "</li>"; }).join("") + "</ul>";
         return "<p>" + esc(lines.join(" ")) + "</p>";
-      }).join("") + '<p class="mm-pdesc-ship">Made in Morocco. In stock and ships within a few days.</p>';
+      }).join("") + '<p class="mm-pdesc-ship">' + esc(shipLine) + '</p>';
       var box = document.createElement("div"); box.className = "mm-pdesc"; box.setAttribute("data-desc", ""); box.innerHTML = html; dEl.parentNode.replaceChild(box, dEl);
     } else dEl.innerHTML = parts.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join(" ");
     var fab = pp.querySelector("[data-fabric]"); if (fab) fab.textContent = f.name || "[FABRIC]";
@@ -425,10 +426,14 @@
     function stockUI(){
       var left = (curV && curV.sizesLeft) || p.sizesLeft, out = p.soldOut || (curV && curV.soldOut), ab = pp.querySelector("[data-add]");
       pp.querySelectorAll(".sizes button").forEach(function(b){ var n = left ? (/^one size$/i.test(b.textContent) ? leftOf({sizesLeft: left}) : (left[b.textContent] || 0)) : null, gone = out || (n != null && n <= 0);
-        b.disabled = gone; b.title = gone ? "Sold out" : ""; if (gone && b.getAttribute("aria-pressed") === "true") { b.setAttribute("aria-pressed", "false"); size = null; } });
-      ab.disabled = !!out; ab.textContent = out ? (curV && curV.soldOut && !p.soldOut ? "Sold out in " + curV.name : "Sold out") : "Add to bag";
+        b.disabled = gone; b.title = gone ? "Out of stock" : ""; if (gone && b.getAttribute("aria-pressed") === "true") { b.setAttribute("aria-pressed", "false"); size = null; } });
+      ab.disabled = !!out; ab.textContent = out ? (curV && curV.soldOut && !p.soldOut ? "Out of stock in " + curV.name : "Out of stock") : p.preorder ? "Pre-order now" : "Add to bag";
       var note = pp.querySelector(".mm-stock-note"); if (!note) { note = document.createElement("p"); note.className = "mm-stock-note"; ab.parentNode.insertBefore(note, ab); }
-      var tg = out ? "" : stockTag(curV, p); note.textContent = tg ? tg + (curV && vsP && leftOf(curV) != null ? " in " + curV.name : "") : ""; note.hidden = !tg;
+      var tg = out ? "" : p.preorder ? "Pre-order" + (p.preorderDate ? " · ships around " + p.preorderDate : " · ships as soon as it arrives") : stockTag(curV, p);
+      note.textContent = tg ? tg + (!p.preorder && curV && vsP && leftOf(curV) != null ? " in " + curV.name : "") : ""; note.hidden = !tg; note.classList.toggle("pre", !!p.preorder);
+      // out of stock (whole piece, this color, or some sizes): "email me when it's back"
+      var someGone = !out && !p.preorder && [].some.call(pp.querySelectorAll(".sizes button"), function(b){ return b.disabled; });
+      if (window.mmBackInStock) window.mmBackInStock(pp, ab, p, curV, out ? "out" : someGone ? "sizes" : "");
       fitUI();
     }
     // Measured pieces: what each size really is, and how it fits the customer
@@ -668,7 +673,7 @@
       if (vs) { qv.querySelector("[data-qcn]").textContent = cur.name; qv.querySelectorAll("[data-qc]").forEach(function(b){ b.classList.toggle("on", vs[+b.getAttribute("data-qc")] === cur); }); }
       var left = (cur && cur.sizesLeft) || p.sizesLeft, out = p.soldOut || (cur && cur.soldOut), qa = qv.querySelector("[data-qadd]");
       qv.querySelectorAll("[data-qs]").forEach(function(b){ var n = left ? (/^one size$/i.test(b.getAttribute("data-qs")) ? leftOf({sizesLeft: left}) : (left[b.getAttribute("data-qs")] || 0)) : null, g = out || (n != null && n <= 0); b.disabled = g; b.title = g ? "Sold out" : ""; if (g && size === b.getAttribute("data-qs")) { size = null; b.setAttribute("aria-pressed", "false"); } });
-      qa.disabled = !!out; qa.textContent = out ? (cur && cur.soldOut && !p.soldOut ? "Sold out in " + cur.name : "Sold out") : "Add to bag";
+      qa.disabled = !!out; qa.textContent = out ? (cur && cur.soldOut && !p.soldOut ? "Out of stock in " + cur.name : "Out of stock") : p.preorder ? "Pre-order now" : "Add to bag";
       var qn = qv.querySelector(".mm-stock-note"); if (!qn) { qn = document.createElement("p"); qn.className = "mm-stock-note"; qa.parentNode.insertBefore(qn, qa); }
       var qt = out ? "" : stockTag(cur, p); qn.textContent = qt ? qt + (cur && leftOf(cur) != null ? " in " + cur.name : "") : ""; qn.hidden = !qt;
       qv.querySelector("[data-qfull]").href = "product.html?id=" + encodeURIComponent(p.id) + (cur ? "&color=" + encodeURIComponent(cur.name) : "");

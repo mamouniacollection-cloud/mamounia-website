@@ -83,6 +83,32 @@ var MM = {
     if (f.getAttribute("data-demo") === "mto-done") send("custom", formData(f));
   }, true);
 
+  /* ---------- back in stock: email me when it's back ---------- */
+  window.mmBackInStock = function(pp, ab, p, v, mode){
+    var box = pp.querySelector(".mm-bis");
+    if (!mode) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement("div"); box.className = "mm-bis"; ab.parentNode.insertBefore(box, ab.nextSibling); }
+    var gone = [].filter.call(pp.querySelectorAll(".sizes button"), function(b){ return b.disabled; }).map(function(b){ return b.textContent.trim(); });
+    var key = "mm-bis-" + p.id + "-" + (v ? v.name : ""), sent = null; try { sent = localStorage.getItem(key); } catch(e){}
+    if (sent) { box.innerHTML = '<p class="mm-bis-ok">✓ We will email ' + esc(sent) + ' when it is back.</p>'; return; }
+    var form = '<form class="mm-bis-f">' + (mode === "sizes" && gone.length > 1 ? '<select class="field" name="size" aria-label="Size">' + gone.map(function(z){ return '<option>' + esc(z) + '</option>'; }).join("") + '</select>' : mode === "sizes" ? '<input type="hidden" name="size" value="' + esc(gone[0] || "") + '">' : "") +
+      '<input class="field" type="email" name="email" required placeholder="Your email" autocomplete="email"><button class="btn" type="submit">Notify me</button></form><p class="mm-err" role="alert"></p>';
+    box.innerHTML = mode === "out"
+      ? '<p class="mm-bis-h"><b>Out of stock' + (v && !p.soldOut ? " in " + esc(v.name) : "") + '.</b> Leave your email and we will tell you the moment it is back.</p>' + form
+      : '<button type="button" class="mm-bis-open">Your size is out of stock? Get an email when it is back</button><div hidden>' + form + '</div>';
+    var op = box.querySelector(".mm-bis-open"); if (op) op.addEventListener("click", function(){ op.hidden = true; op.nextSibling.hidden = false; op.nextSibling.querySelector("input[type=email]").focus(); });
+    box.querySelector("form").addEventListener("submit", function(e){
+      e.preventDefault(); var f = e.target, em = f.email.value.trim(), b = f.querySelector("button"); b.disabled = true;
+      var sz = f.size ? f.size.value : "";
+      send("restock", {email: em, piece: p.name + (v ? " · " + v.name : "") + (sz ? " · size " + sz : ""), product_id: p.id, color: v ? v.name : "", size: sz}).then(function(r){
+        if (!r.ok) { b.disabled = false; box.querySelector(".mm-err").textContent = r.error || "Couldn't save. Try again."; return; }
+        try { localStorage.setItem(key, em); } catch(x){}
+        box.innerHTML = '<p class="mm-bis-ok">✓ Done. We will email ' + esc(em) + ' when it is back.</p>';
+      });
+    });
+  };
+  if (window.__mmStockUI) window.__mmStockUI();
+
   /* ---------- referrals and store credit ---------- */
   (function(){
     var q = new URLSearchParams(location.search), RS = window.MM_SETTINGS || {};
@@ -222,8 +248,10 @@ var MM = {
     // winter shows only true winter pieces (not all-season), summer only summer pieces
     // winter shows winter pieces first, then all-season ones (summer the same); never the same pieces as "New this season"
     var list = items.filter(function(p){ return want === "summer" || want === "winter" ? p.season === want || p.season === "all" || !p.season : want ? want.indexOf(p.cat) > -1 : true; })
-      .sort(function(a, b){ return (b.season === want) - (a.season === want); }).slice(0, 4);
-    if (window.__mmFeatExclude && list.length) window.__mmFeatExclude(list.map(function(p){ return p.id; }));
+      .sort(function(a, b){ return (b.season === want) - (a.season === want); });
+    // leave at least 4 pieces for "New this season"; with few pieces the season edit shows fewer (at least 2)
+    list = list.slice(0, Math.min(4, Math.max(2, items.length - 4)));
+    if (window.__mmFeatExclude && list.length && items.length - list.length >= 4) window.__mmFeatExclude(list.map(function(p){ return p.id; }));
     var title = {winter: "Djellaba weather", preramadan: "Ready for Ramadan", ramadan: "For taraweeh and Eid", pickup: "Still time for Eid", chandraat: "Chand Raat picks", eid: "Eid Mubarak", spring: "For weddings and henna nights", dhulhijjah: "For Eid al-Adha", summer: "Made for DFW summers"}[season.key];
     slot.innerHTML = '<div class="wrap"><div class="row-head"><div><span class="eyebrow">This season</span><h2>' + esc(title) + '</h2><p class="muted mm-season-sub">' + fill(season.text) + '</p></div><a class="btn ghost" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '</a></div><div class="grid" data-season-grid></div></div>';
     var g = $("[data-season-grid]");
