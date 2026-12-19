@@ -126,10 +126,10 @@ var MM = {
           '<form class="mm-ref-form"><input class="field" name="name" required placeholder="Your name" autocomplete="name"><input class="field" name="email" type="email" required placeholder="Your email" autocomplete="email"><button class="btn" type="submit">Get my link</button><p class="mm-err" role="alert"></p></form>';
         body.querySelector("form").addEventListener("submit", function(e){
           e.preventDefault(); var f = e.target, b = f.querySelector("button"); b.disabled = true; b.textContent = "One moment…";
-          post("/api/public/ref-join", {name: f.name.value, email: f.email.value, store: store}).then(function(r){
+          post("/api/public/ref-join", {name: f.name.value, email: f.email.value, store: store, base: dir.replace(/\/$/, "")}).then(function(r){
             if (!r.ok) { b.disabled = false; b.textContent = "Get my link"; f.querySelector(".mm-err").textContent = r.j.error || "Something went wrong. Try again."; return; }
             if (r.j.key) { try { localStorage.setItem("mm-credit", r.j.key); } catch(x){}
-              body.innerHTML = shareBox(r.j.code, 0) + '<p class="small mm-ref-keep"><b>Keep this private link</b> to spend your credit from any phone or computer:<br><a href="' + esc(dir + store + "-cart.html?credit=" + r.j.key) + '">' + esc(dir + store + "-cart.html?credit=" + r.j.key) + '</a><br>On this device your credit shows in the bag by itself.</p>'; }
+              body.innerHTML = shareBox(r.j.code, 0) + '<p class="small mm-ref-keep"><b>Keep this private link</b> to spend your credit from any phone or computer:<br><a href="' + esc(dir + store + "-cart.html?credit=" + r.j.key) + '">' + esc(dir + store + "-cart.html?credit=" + r.j.key) + '</a><br>On this device your credit shows in the bag by itself. We also emailed you both links.</p>'; }
             else body.innerHTML = shareBox(r.j.code, null) + '<p class="small muted">You already joined with this email. Your credit shows in the bag on the device you joined from. On a new device? Message us and we will send your credit link.</p>';
           }).catch(function(){ b.disabled = false; b.textContent = "Get my link"; });
         });
