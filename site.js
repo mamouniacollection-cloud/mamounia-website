@@ -63,7 +63,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     if (store) { if (window.MM_SETTINGS["locked_" + store]) lockPage(store, window.MM_SETTINGS); else unlockPage(); }
     var tokens = {};
     Object.keys(c.tokens || {}).forEach(function(t){ if (c.tokens[t]) tokens[t] = c.tokens[t]; });
-    if (window.MM_SETTINGS.offer_code) tokens["[YOUR CODE]"] = window.MM_SETTINGS.offer_code;
+    tokens["[YOUR CODE]"] = window.MM_SETTINGS.offer_code || "WELCOME10";
     window.MM_TOKENS = tokens;
     // fill in the [PLACEHOLDERS] everywhere (text, links and form hints)
     var keys = Object.keys(tokens);

@@ -988,3 +988,36 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 
 .mm-tags{align-items:center}
 .mm-tags .mm-tag-badge{margin:0!important;align-self:center}
+
+/* New this season: changes by itself */
+[data-featured]{transition:opacity .38s ease}
+[data-featured].mm-swap{opacity:0}
+/* Bag: discount code and store credit */
+.mm-disc{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.mm-disc-row{display:grid;grid-template-columns:1fr auto;gap:6px}
+.mm-disc-row[hidden],.mm-disc-on[hidden],.mm-credit[hidden],.mm-disc .line[hidden]{display:none}
+.mm-disc .field{padding:9px 10px;font-size:14px;min-width:0;text-transform:uppercase}
+.mm-disc .field::placeholder{text-transform:none}
+.mm-disc-msg{margin:0;font-size:13px;color:var(--muted)}
+.mm-disc-msg:empty{display:none}
+.mm-disc-msg.ok{color:#2f6b3a}
+.mm-disc-msg.err{color:#B3261E}
+.mm-disc-on{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px dashed var(--primary);border-radius:var(--field-radius,12px);font-size:14px;color:var(--primary)}
+.mm-disc-on button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.mm-credit{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.mm-disc .line strong{color:#2f6b3a}
+.mm-disc .mm-total-line strong{color:inherit}
+.mm-refer-link{display:block;margin:10px auto 0;border:0;background:none;color:var(--primary);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* Refer a friend */
+.mm-ref-card{grid-template-columns:1fr;max-width:480px}
+.mm-ref-card .nl-body{padding:34px 30px}
+.mm-ref-form{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.mm-ref-link{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0 6px}
+.mm-ref-link .field{font-size:13px;min-width:0}
+.mm-ref-bal{margin:10px 0;font-size:15px}
+.mm-ref-keep{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg,#f6f1ea)}
+.mm-ref-keep a{word-break:break-all}
+.mm-refer-invite{margin-top:26px;padding:22px;border:1px solid var(--line);border-radius:var(--card-radius,16px);text-align:center;background:var(--surface)}
+.mm-refer-invite h3{margin:6px 0}
+.mm-note{position:fixed;left:50%;bottom:22px;z-index:70;transform:translate(-50%,20px);opacity:0;max-width:min(92vw,440px);padding:12px 18px;border-radius:999px;background:var(--primary);color:var(--on-primary,#fff);font-size:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:opacity .4s,transform .4s}
+.mm-note.show{opacity:1;transform:translate(-50%,0)}

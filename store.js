@@ -154,7 +154,28 @@
 
   // Featured grid on the home page
   var feat = document.querySelector("[data-featured]");
-  if (feat) feat.innerHTML = items.slice(0, 4).map(function(p){ return card(p, null, true); }).join("");
+  // "New this season": everything is new, so it shows a different mix on every visit and changes by itself every few seconds
+  if (feat) (function(){
+    var pool = items.slice(), per = 4, at = 0, paused = false, reduceM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    function show(){
+      var set = []; for (var k = 0; k < Math.min(per, pool.length); k++) set.push(pool[(at + k) % pool.length]);
+      feat.innerHTML = set.map(function(p){ return card(p, null, true); }).join("");
+      if (window.__mmFeatHook) window.__mmFeatHook(feat);
+    }
+    show();
+    if (pool.length <= per) return;
+    feat.addEventListener("mouseenter", function(){ paused = true; }); feat.addEventListener("mouseleave", function(){ paused = false; });
+    feat.addEventListener("focusin", function(){ paused = true; }); feat.addEventListener("focusout", function(){ paused = false; });
+    feat.addEventListener("touchstart", function(){ paused = true; setTimeout(function(){ paused = false; }, 12000); }, {passive: true});
+    setInterval(function(){
+      if (paused || document.hidden) return;
+      var r = feat.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      at = (at + per) % pool.length;
+      if (reduceM) return show();
+      feat.classList.add("mm-swap"); setTimeout(function(){ show(); feat.classList.remove("mm-swap"); }, 380);
+    }, 7000);
+  })();
 
   // Shop page: arched garment doors, season switch, fabric and color menus
   var grid = document.querySelector("[data-grid]");
@@ -684,7 +705,7 @@
   // Newsletter discount. The card opens by itself once (first visit to the store home),
   // and can always be reopened from the "Get 10% off" tab and the signup band above the footer.
   // Change the discount and code here.
-  var OFFER = { percent: (window.MM_SETTINGS || {}).offer_percent || "10%", code: (window.MM_SETTINGS || {}).offer_code || "[YOUR CODE]" };
+  var OFFER = { percent: (window.MM_SETTINGS || {}).offer_percent || "10%", code: (window.MM_SETTINGS || {}).offer_code || "WELCOME10" };
   var WELCOME = {
     men: { title: "Welcome to the Men's store", text: "Join the list for your first-order discount, plus early access to new djellabas and Eid collections." },
     women: { title: "Welcome to the Women's store", text: "Join the list for your first-order discount, plus first look at new kaftans and Eid collections." }
@@ -764,7 +785,7 @@
   try { shownThisVisit = sessionStorage.getItem(sessionKey) === "1"; } catch(e){ shownThisVisit = !document.body.hasAttribute("data-home"); }
   if (!shownThisVisit && !getFlag(joinedKey)) {
     try { sessionStorage.setItem(sessionKey, "1"); } catch(e){}
-    setTimeout(openNl, window.__arrived ? 1500 : 900);
+    setTimeout(openNl, window.__arrived ? 700 : 350);
   }
 
   updateCount();

@@ -83,6 +83,67 @@ var MM = {
     if (f.getAttribute("data-demo") === "mto-done") send("custom", formData(f));
   }, true);
 
+  /* ---------- referrals and store credit ---------- */
+  (function(){
+    var q = new URLSearchParams(location.search), RS = window.MM_SETTINGS || {};
+    var pct = RS.ref_friend_percent === "" || RS.ref_friend_percent == null ? 10 : +RS.ref_friend_percent, give = RS.ref_credit === "" || RS.ref_credit == null ? 10 : +RS.ref_credit;
+    // a friend's link (?ref=CODE) is remembered for 30 days; a private credit link (?credit=KEY) stays on this device
+    if (q.get("ref")) {
+      try { localStorage.setItem("mm-ref", JSON.stringify({code: q.get("ref").toUpperCase().replace(/[^A-Z0-9-]/g, ""), t: Date.now()})); } catch(x){}
+      if (pct > 0) setTimeout(function(){ note("A friend sent you " + pct + "% off. It's already waiting in your bag."); }, 1600);
+    }
+    try { var rr = JSON.parse(localStorage.getItem("mm-ref") || "null"); if (rr && Date.now() - rr.t > 30 * 864e5) localStorage.removeItem("mm-ref"); } catch(x){}
+    if (q.get("credit")) { try { localStorage.setItem("mm-credit", q.get("credit").replace(/[^a-f0-9]/g, "")); } catch(x){} setTimeout(function(){ note("Your store credit is on this device. It shows in your bag at checkout."); }, 800); }
+    function note(t){ var n = document.createElement("div"); n.className = "mm-note"; n.setAttribute("role", "status"); n.textContent = t; document.body.appendChild(n); requestAnimationFrame(function(){ n.classList.add("show"); }); setTimeout(function(){ n.classList.remove("show"); setTimeout(function(){ n.remove(); }, 500); }, 6000); }
+    if (RS.ref_off || !(give > 0)) { window.mmRefer = null; document.querySelectorAll(".mm-refer-link").forEach(function(b){ b.hidden = true; }); return; }
+    var dir = location.href.split("?")[0].replace(/[^/]*$/, "");
+    function link(code){ return dir + store + "-index.html?ref=" + code; }
+    function post(path, body){ return fetch(MM.API.replace(/\/$/, "") + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, j: j}; }); }); }
+    function shareBox(code, credit){
+      var l = link(code);
+      return '<p class="muted">Send this link to friends. They get <b>' + pct + '% off</b> their order, and you get <b>$' + give + ' store credit</b> when they buy.</p>' +
+        '<div class="mm-ref-link"><input class="field" readonly value="' + esc(l) + '" aria-label="Your link"><button class="btn" type="button" data-copy>Copy</button></div>' +
+        '<p class="small muted">Or tell them your code: <b>' + esc(code) + '</b></p>' +
+        (credit != null ? '<p class="mm-ref-bal">Your store credit: <b>$' + (+credit).toFixed(2) + '</b>' + (credit > 0 ? ' · it comes off at checkout' : '') + '</p>' : '') +
+        (navigator.share ? '<button class="btn ghost" type="button" data-share>Share…</button>' : '');
+    }
+    window.mmRefer = function(){
+      if (document.querySelector(".mm-ref-veil") || !MM.API) return;
+      var v = document.createElement("div"); v.className = "nl-veil mm-ref-veil";
+      v.innerHTML = '<div class="nl-card mm-ref-card" role="dialog" aria-modal="true" aria-labelledby="ref-t"><button class="nl-x" type="button" aria-label="Close">×</button><div class="nl-body">' +
+        '<img class="nl-brand" src="' + store + '-logo.png" alt="Mamounia"><span class="eyebrow">Refer a friend</span><h2 id="ref-t">Give ' + pct + '%, get $' + give + '</h2><div data-ref-body><p class="muted">Loading…</p></div></div></div>';
+      var body = v.querySelector("[data-ref-body]");
+      function close(){ v.classList.remove("show"); setTimeout(function(){ v.remove(); }, 400); }
+      v.addEventListener("click", function(e){
+        if (e.target === v || e.target.closest(".nl-x")) return close();
+        if (e.target.closest("[data-copy]")) { var i = v.querySelector(".mm-ref-link input"); i.select(); try { navigator.clipboard.writeText(i.value); } catch(x){ document.execCommand("copy"); } e.target.textContent = "Copied"; }
+        if (e.target.closest("[data-share]")) navigator.share({title: "Mamounia", text: "Here's " + pct + "% off Moroccan clothing at Mamounia:", url: v.querySelector(".mm-ref-link input").value}).catch(function(){});
+      });
+      document.addEventListener("keydown", function k(e){ if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
+      document.body.appendChild(v); requestAnimationFrame(function(){ v.classList.add("show"); });
+      function form(){
+        body.innerHTML = '<p class="muted">Your friends get <b>' + pct + '% off</b> their order. You get <b>$' + give + ' store credit</b> for every new customer who buys with your link.</p>' +
+          '<form class="mm-ref-form"><input class="field" name="name" required placeholder="Your name" autocomplete="name"><input class="field" name="email" type="email" required placeholder="Your email" autocomplete="email"><button class="btn" type="submit">Get my link</button><p class="mm-err" role="alert"></p></form>';
+        body.querySelector("form").addEventListener("submit", function(e){
+          e.preventDefault(); var f = e.target, b = f.querySelector("button"); b.disabled = true; b.textContent = "One moment…";
+          post("/api/public/ref-join", {name: f.name.value, email: f.email.value, store: store}).then(function(r){
+            if (!r.ok) { b.disabled = false; b.textContent = "Get my link"; f.querySelector(".mm-err").textContent = r.j.error || "Something went wrong. Try again."; return; }
+            if (r.j.key) { try { localStorage.setItem("mm-credit", r.j.key); } catch(x){}
+              body.innerHTML = shareBox(r.j.code, 0) + '<p class="small mm-ref-keep"><b>Keep this private link</b> to spend your credit from any phone or computer:<br><a href="' + esc(dir + store + "-cart.html?credit=" + r.j.key) + '">' + esc(dir + store + "-cart.html?credit=" + r.j.key) + '</a><br>On this device your credit shows in the bag by itself.</p>'; }
+            else body.innerHTML = shareBox(r.j.code, null) + '<p class="small muted">You already joined with this email. Your credit shows in the bag on the device you joined from. On a new device? Message us and we will send your credit link.</p>';
+          }).catch(function(){ b.disabled = false; b.textContent = "Get my link"; });
+        });
+      }
+      var key = null; try { key = localStorage.getItem("mm-credit"); } catch(x){}
+      if (!key) return form();
+      post("/api/public/wallet", {key: key}).then(function(r){ if (r.ok) body.innerHTML = '<p>Welcome back, ' + esc(r.j.name || "") + '.</p>' + shareBox(r.j.code, r.j.credit); else form(); }).catch(form);
+    };
+    // "Refer a friend" in the footer of every page
+    var fc = document.querySelector(".site-footer .foot > div");
+    if (fc) { var a = document.createElement("a"); a.href = "#refer"; a.textContent = "Refer a friend, get $" + give; a.addEventListener("click", function(e){ e.preventDefault(); window.mmRefer(); }); fc.appendChild(a); }
+    if (location.hash === "#refer" || q.get("refer")) setTimeout(window.mmRefer, 500);
+  })();
+
   /* ---------- 1. the Islamic-calendar season ---------- */
   var t = today(), season = null;
   // Work out this year's Ramadan, Eid al-Fitr and Eid al-Adha from the Islamic (Umm al-Qura) calendar,
@@ -158,12 +219,13 @@ var MM = {
   if (slot && season) {
     var want = {ramadan: ["abaya","jabador","kaftan","gandoura","kimono"], preramadan: ["abaya","jabador","kaftan","gandoura"], pickup: null, chandraat: null, eid: null,
                 dhulhijjah: null, spring: ["kaftan","kimono","gandoura","jabador"], summer: "summer", winter: "winter"}[season.key];
-    var list = items.filter(function(p){ return want === "summer" ? p.season !== "winter" : want === "winter" ? p.season !== "summer" : want ? want.indexOf(p.cat) > -1 : true; }).slice(0, 4);
+    // winter shows only true winter pieces (not all-season), summer only summer pieces
+    var list = items.filter(function(p){ return want === "summer" ? p.season === "summer" : want === "winter" ? p.season === "winter" : want ? want.indexOf(p.cat) > -1 : true; }).slice(0, 4);
     var title = {winter: "Djellaba weather", preramadan: "Ready for Ramadan", ramadan: "For taraweeh and Eid", pickup: "Still time for Eid", chandraat: "Chand Raat picks", eid: "Eid Mubarak", spring: "For weddings and henna nights", dhulhijjah: "For Eid al-Adha", summer: "Made for DFW summers"}[season.key];
     slot.innerHTML = '<div class="wrap"><div class="row-head"><div><span class="eyebrow">This season</span><h2>' + esc(title) + '</h2><p class="muted mm-season-sub">' + fill(season.text) + '</p></div><a class="btn ghost" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '</a></div><div class="grid" data-season-grid></div></div>';
     var g = $("[data-season-grid]");
     g.innerHTML = list.map(function(p){ return window.mmCard(p, null, true); }).join("");
-    slot.hidden = false; tick();
+    slot.hidden = !list.length; tick();
   }
 
   /* ---------- 3. DFW weather ---------- */
@@ -347,7 +409,7 @@ var MM = {
       var sh = window.__mmShipQ && window.__mmShipQ();
       if (!sh) { if (window.__mmShipFocus) window.__mmShipFocus(); return; }
       var msg = $("[data-checkout-msg]"), old = btn.textContent; btn.disabled = true; btn.textContent = "Opening secure payment…"; if (msg) msg.textContent = "";
-      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({store: store, items: cart, country: sh.country, zip: sh.zip})})
+      fetch(MM.API.replace(/\/$/, "") + "/api/public/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({store: store, items: cart, country: sh.country, zip: sh.zip}, window.__mmDisc ? window.__mmDisc() : {}))})
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok: r.ok, j: j}; }); })
         .then(function(r){ if (r.ok && r.j.url) { location.href = r.j.url; return; } throw new Error(r.j.error || ""); })
         .catch(function(err){ btn.disabled = false; btn.textContent = old; if (msg) msg.textContent = (err && err.message) || "Card payment couldn't start. Try again, or send an order request below."; });
@@ -385,6 +447,63 @@ var MM = {
     window.__mmShipQ = function(){ return shipQ ? {country: shipQ.country, zip: qZip.value.trim()} : null; };
     window.__mmShipFocus = function(){ qZip.focus(); qMsg.textContent = "Enter your ZIP code to see your shipping price first."; qMsg.className = "mm-shipq-msg err"; };
 
+    // ---- discount code (one per order) and store credit ----
+    var dc = document.createElement("div"); dc.className = "mm-disc";
+    dc.innerHTML = '<div class="mm-disc-row"><input class="field" placeholder="Discount or referral code" aria-label="Discount or referral code" autocomplete="off" autocapitalize="characters" maxlength="24"><button type="button" class="mm-shipq-go">Apply</button></div>' +
+      '<p class="mm-disc-msg" aria-live="polite"></p><div class="mm-disc-on" hidden></div>' +
+      '<label class="mm-credit" hidden><input type="checkbox" checked> <span></span></label>' +
+      '<div class="line mm-disc-line" hidden><span></span><strong></strong></div><div class="line mm-credit-line" hidden><span>Store credit</span><strong></strong></div>' +
+      '<div class="line mm-total-line" hidden><span>Total before shipping</span><strong></strong></div>';
+    if (sq.parentNode) sq.parentNode.insertBefore(dc, sq.nextSibling); else sum.insertBefore(dc, btn);
+    var dIn = dc.querySelector("input"), dMsg = dc.querySelector(".mm-disc-msg"), dOn = dc.querySelector(".mm-disc-on"), cr = dc.querySelector(".mm-credit");
+    var applied = null, wallet = null, CK = "mm-code-" + store;
+    function subNow(){ var t = 0; cartNow().forEach(function(it){ var p = PRODUCTS[store].filter(function(x){ return x.id === it.id; })[0]; if (p && p.price) t += p.price * it.qty; }); return Math.round(t * 100) / 100; }
+    function m2(n){ return "$" + n.toFixed(2); }
+    function totals(){
+      var sub = subNow(), off = applied ? Math.round(sub * applied.percent) / 100 : 0;
+      var useCr = wallet && wallet.credit > 0 && cr.querySelector("input").checked ? Math.max(0, Math.min(wallet.credit, Math.round((sub - off - 0.5) * 100) / 100)) : 0;
+      var dl = dc.querySelector(".mm-disc-line"), cl = dc.querySelector(".mm-credit-line"), tl = dc.querySelector(".mm-total-line");
+      dl.hidden = !off; if (off) { dl.querySelector("span").textContent = applied.label + " (" + applied.percent + "% off)"; dl.querySelector("strong").textContent = "−" + m2(off); }
+      cl.hidden = !useCr; if (useCr) cl.querySelector("strong").textContent = "−" + m2(useCr);
+      tl.hidden = !(off || useCr); tl.querySelector("strong").textContent = m2(Math.max(0, sub - off - useCr));
+    }
+    function showApplied(){
+      dOn.hidden = !applied; dc.querySelector(".mm-disc-row").hidden = !!applied;
+      if (applied) dOn.innerHTML = '<span><b>' + esc(applied.code) + '</b> · ' + (applied.percent ? applied.percent + '% off' : 'referral saved') + '</span><button type="button" aria-label="Remove code">Remove</button>';
+      totals();
+    }
+    function applyCode(code, quiet){
+      code = String(code || "").toUpperCase().replace(/[^A-Z0-9-]/g, ""); if (!code || !MM.API) return;
+      if (!quiet) { dMsg.textContent = "Checking…"; dMsg.className = "mm-disc-msg"; }
+      fetch(MM.API.replace(/\/$/, "") + "/api/public/code", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({store: store, code: code, wallet: wallet && wallet.key})})
+        .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
+        .then(function(r){
+          if (!r.ok) { if (!quiet) { dMsg.textContent = r.j.error || "That code doesn't work."; dMsg.className = "mm-disc-msg err"; } return; }
+          applied = r.j; dMsg.textContent = r.j.kind === "referral" ? "A friend sent you here. Thank you for coming!" : ""; dMsg.className = "mm-disc-msg ok";
+          try { sessionStorage.setItem(CK, r.j.code); } catch(x){}
+          showApplied();
+        }).catch(function(){ if (!quiet) dMsg.textContent = "Couldn't check right now. Try again."; });
+    }
+    dc.querySelector(".mm-shipq-go").addEventListener("click", function(){ applyCode(dIn.value); });
+    dIn.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); applyCode(dIn.value); } });
+    dOn.addEventListener("click", function(e){ if (!e.target.closest("button")) return; applied = null; dIn.value = ""; dMsg.textContent = ""; try { sessionStorage.removeItem(CK); localStorage.removeItem("mm-ref"); } catch(x){} showApplied(); });
+    cr.querySelector("input").addEventListener("change", totals);
+    if (subEl) new MutationObserver(totals).observe(subEl, {childList: true, characterData: true, subtree: true});
+    // the code from this visit, or a friend's referral link
+    var startCode = null; try { startCode = sessionStorage.getItem(CK) || (JSON.parse(localStorage.getItem("mm-ref") || "null") || {}).code; } catch(x){}
+    // store credit, from the customer's private credit link
+    var wkey = null; try { wkey = localStorage.getItem("mm-credit"); } catch(x){}
+    if (wkey && MM.API) fetch(MM.API.replace(/\/$/, "") + "/api/public/wallet", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key: wkey})})
+      .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+        if (j) { wallet = {key: wkey, credit: +j.credit || 0, code: j.code}; if (wallet.credit > 0) { cr.hidden = false; cr.querySelector("span").textContent = "Use my " + m2(wallet.credit) + " store credit"; } totals(); }
+        if (startCode && !(j && j.code === startCode)) applyCode(startCode, true);
+      }).catch(function(){ if (startCode) applyCode(startCode, true); });
+    else if (startCode) applyCode(startCode, true);
+    window.__mmDisc = function(){ return {code: applied ? applied.code : "", wallet: wallet ? wallet.key : "", useCredit: !!(wallet && cr.querySelector("input").checked)}; };
+    var rl = document.createElement("button"); rl.type = "button"; rl.className = "mm-refer-link"; rl.textContent = "Refer a friend, get store credit →";
+    rl.addEventListener("click", function(){ if (window.mmRefer) window.mmRefer(); });
+    if (window.mmRefer) sum.appendChild(rl);
+
     // back from Stripe after paying
     var paidId = new URLSearchParams(location.search).get("paid");
     if (paidId) {
@@ -392,6 +511,12 @@ var MM = {
       $("[data-cart]").innerHTML = '<div class="done" style="display:block"><h2>Thank you, your order is paid</h2><p class="muted">A receipt is on its way to your email. We will message you when your order ships.</p></div>';
       document.querySelectorAll(".cart-count").forEach(function(el){ el.textContent = "0"; el.setAttribute("data-n", "0"); });
       if (sum) sum.hidden = true;
+      try { localStorage.removeItem("mm-ref"); sessionStorage.removeItem("mm-code-" + store); } catch(x){}
+      var R0 = window.MM_SETTINGS || {};
+      if (!R0.ref_off) { var inv = document.createElement("div"); inv.className = "mm-refer-invite";
+        inv.innerHTML = '<span class="eyebrow">Share Mamounia</span><h3>Give your friends ' + (R0.ref_friend_percent || 10) + '% off, get $' + (R0.ref_credit || 10) + ' for you</h3><p class="muted">When a friend orders with your link, you get store credit to spend on your next piece.</p><button class="btn" type="button">Get my link</button>';
+        inv.querySelector("button").addEventListener("click", function(){ if (window.mmRefer) window.mmRefer(); });
+        var dn = $("[data-cart] .done"); if (dn) dn.appendChild(inv); }
     }
     // coming from the side bag's Checkout button: open the order form straight away
     if (/[?&]checkout/.test(location.search)) setTimeout(function(){ if (!btn.disabled) { btn.click(); of.scrollIntoView({block: "center", behavior: "smooth"}); } }, 300);
