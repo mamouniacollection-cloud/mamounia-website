@@ -220,7 +220,10 @@ var MM = {
     var want = {ramadan: ["abaya","jabador","kaftan","gandoura","kimono"], preramadan: ["abaya","jabador","kaftan","gandoura"], pickup: null, chandraat: null, eid: null,
                 dhulhijjah: null, spring: ["kaftan","kimono","gandoura","jabador"], summer: "summer", winter: "winter"}[season.key];
     // winter shows only true winter pieces (not all-season), summer only summer pieces
-    var list = items.filter(function(p){ return want === "summer" ? p.season === "summer" : want === "winter" ? p.season === "winter" : want ? want.indexOf(p.cat) > -1 : true; }).slice(0, 4);
+    // winter shows winter pieces first, then all-season ones (summer the same); never the same pieces as "New this season"
+    var list = items.filter(function(p){ return want === "summer" || want === "winter" ? p.season === want || p.season === "all" || !p.season : want ? want.indexOf(p.cat) > -1 : true; })
+      .sort(function(a, b){ return (b.season === want) - (a.season === want); }).slice(0, 4);
+    if (window.__mmFeatExclude && list.length) window.__mmFeatExclude(list.map(function(p){ return p.id; }));
     var title = {winter: "Djellaba weather", preramadan: "Ready for Ramadan", ramadan: "For taraweeh and Eid", pickup: "Still time for Eid", chandraat: "Chand Raat picks", eid: "Eid Mubarak", spring: "For weddings and henna nights", dhulhijjah: "For Eid al-Adha", summer: "Made for DFW summers"}[season.key];
     slot.innerHTML = '<div class="wrap"><div class="row-head"><div><span class="eyebrow">This season</span><h2>' + esc(title) + '</h2><p class="muted mm-season-sub">' + fill(season.text) + '</p></div><a class="btn ghost" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '</a></div><div class="grid" data-season-grid></div></div>';
     var g = $("[data-season-grid]");

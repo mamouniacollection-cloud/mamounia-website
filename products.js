@@ -35,7 +35,7 @@ var PRODUCTS = {
 };
 var CATS = {
   men: {djellaba:"Djellaba", gandoura:"Gandoura", jabador:"Jabador", jacket:"Djellaba Jacket"},
-  women: {djellaba:"Djellaba", kaftan:"Kaftan", kimono:"Kimono", abaya:"Abaya & Dress", jabador:"Jabador"}
+  women: {djellaba:"Djellaba", abaya:"Abaya & Dress", kimono:"Kimono", kaftan:"Kaftan", jabador:"Jabador"}
 };
 // Plural names where adding "s" is wrong
 var CATS_PL = {men: {}, women: {abaya: "Abayas & Dresses"}};

@@ -164,12 +164,14 @@
       if (window.__mmFeatHook) window.__mmFeatHook(feat);
     }
     show();
+    // the season edit above takes some pieces; they never show here at the same time
+    window.__mmFeatExclude = function(ids){ var left = pool.filter(function(p){ return ids.indexOf(p.id) < 0; }); if (left.length) { pool = left; at = 0; show(); } };
     if (pool.length <= per) return;
     feat.addEventListener("mouseenter", function(){ paused = true; }); feat.addEventListener("mouseleave", function(){ paused = false; });
     feat.addEventListener("focusin", function(){ paused = true; }); feat.addEventListener("focusout", function(){ paused = false; });
     feat.addEventListener("touchstart", function(){ paused = true; setTimeout(function(){ paused = false; }, 12000); }, {passive: true});
     setInterval(function(){
-      if (paused || document.hidden) return;
+      if (paused || document.hidden || pool.length <= per) return;
       var r = feat.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
       at = (at + per) % pool.length;
       if (reduceM) return show();
