@@ -165,7 +165,12 @@
     }
     show();
     // the season edit above takes some pieces; they never show here at the same time
-    window.__mmFeatExclude = function(ids){ var left = pool.filter(function(p){ return ids.indexOf(p.id) < 0; }); if (left.length) { pool = left; at = 0; show(); } };
+    // the season edit above keeps its 4 pieces; "New this season" shows the others first and, when there aren't 4 others,
+    // fills the row with season pieces in a different order so both rows never look the same
+    window.__mmFeatExclude = function(ids){
+      var others = pool.filter(function(p){ return ids.indexOf(p.id) < 0; }), same = pool.filter(function(p){ return ids.indexOf(p.id) > -1; }).reverse();
+      pool = others.length >= per ? others : others.concat(same); at = 0; show();
+    };
     if (pool.length <= per) return;
     feat.addEventListener("mouseenter", function(){ paused = true; }); feat.addEventListener("mouseleave", function(){ paused = false; });
     feat.addEventListener("focusin", function(){ paused = true; }); feat.addEventListener("focusout", function(){ paused = false; });
