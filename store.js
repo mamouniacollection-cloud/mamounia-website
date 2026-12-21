@@ -43,7 +43,7 @@
   var KEY = "mamounia-cart-" + store;
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function money(n){ return n == null ? "[PRICE]" : "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
+  function money(n){ return n == null ? "Price on request" : "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
   function find(id){ for (var i=0;i<items.length;i++) if (items[i].id===id) return items[i]; return null; }
   function readCart(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return window.__cart || []; } }
   function writeCart(c){ window.__cart = c; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch(e){} updateCount(); }
@@ -520,7 +520,7 @@
     }
     var total = 0, known = true;
     c.forEach(function(it){ var p = find(it.id); if (!p || p.price == null) known = false; else total += p.price * it.qty; });
-    document.querySelector("[data-subtotal]").textContent = c.length ? (known ? money(total) : "[PRICE]") : "$0";
+    document.querySelector("[data-subtotal]").textContent = c.length ? (known ? money(total) : "—") : "$0";
     document.querySelector("[data-checkout]").disabled = !c.length;
   }
   if (cartBox) {
@@ -605,7 +605,7 @@
     // complete the look: pieces not already in the bag
     var inBag = c.map(function(it){ return it.id; }), recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut; }).slice(0, 2);
     if (recs.length) body.innerHTML += '<div class="bag-recs"><span class="bag-eyebrow">Complete the look</span><div class="bag-rec-row">' + recs.map(recCard).join("") + '</div></div>';
-    foot.innerHTML = '<div class="bag-sub"><span>Subtotal</span><strong>' + (known ? money(total) : "[PRICE]") + '</strong></div>' +
+    foot.innerHTML = '<div class="bag-sub"><span>Subtotal</span><strong>' + (known ? money(total) : "—") + '</strong></div>' +
       '<p class="bag-note">We confirm your sizes and send a secure payment link, usually the same day.</p>' +
       '<a class="btn bag-go" href="cart.html?checkout=1">Checkout <span aria-hidden="true">→</span></a>' +
       '<a class="bag-view" href="cart.html">View full bag</a>';

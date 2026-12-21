@@ -61,7 +61,10 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     window.MM_SETTINGS = c.settings || {};
     window.MM_PAY = c.pay || {};
     if (store) { if (window.MM_SETTINGS["locked_" + store]) lockPage(store, window.MM_SETTINGS); else unlockPage(); }
-    var tokens = {};
+    // sensible defaults, so the site never shows a [PLACEHOLDER] when a field is left empty in the admin
+    var fso = (c.settings || {}).free_ship_over;
+    var tokens = {"[YOUR THRESHOLD]": "$" + (fso === "" || fso == null ? "99" : String(fso).replace(/^\$/, "")), "[SHIP DAYS]": "2", "[MADE TO ORDER WEEKS]": "3", "[REPLY DAYS]": "2",
+      "[YOUR POLICY]": "Returns within 14 days, unworn with tags, with a free return label", "[EID PREORDER DATE]": "March 1"};
     Object.keys(c.tokens || {}).forEach(function(t){ if (c.tokens[t]) tokens[t] = c.tokens[t]; });
     tokens["[YOUR CODE]"] = window.MM_SETTINGS.offer_code || "WELCOME10";
     window.MM_TOKENS = tokens;
@@ -75,6 +78,9 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       });
       document.title = swap(document.title);
     }
+    // contact links not filled in yet: hide them instead of showing a broken link
+    document.querySelectorAll("a[href*='[']").forEach(function(a){ var li = a.closest("li"); (li || a).style.display = "none"; });
+    eachText(document.body, function(n){ if (/\[(YOUR EMAIL|YOUR NUMBER|WHATSAPP LINK|INSTAGRAM LINK|TIKTOK LINK)\]/.test(n.nodeValue)) { var el = n.parentNode && n.parentNode.closest ? n.parentNode.closest("li,p,span,div") : null; if (el) el.style.display = "none"; } });
     if (!store) return;
     // photos on the page (hero, category tiles, seasons, story...)
     var imgs = (c.images || {})[store] || {};
@@ -102,12 +108,16 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     });
     // customer reviews
     var revs = ((c.reviews || {})[store] || []).filter(function(r){ return r && r.quote; });
-    if (revs.length) document.querySelectorAll("[data-review]").forEach(function(f){
+    // no real reviews yet: hide the whole section instead of showing placeholders
+    document.querySelectorAll("[data-review]").forEach(function(f){
       var r = revs[+f.getAttribute("data-review")];
-      if (!r) { f.hidden = true; return; }
+      if (!r) { f.hidden = true; f.style.display = "none"; return; }
       f.querySelector("blockquote").textContent = r.quote;
       f.querySelector("figcaption").textContent = [r.name, r.city].filter(Boolean).join(", ");
+      var st = f.querySelector("span"), n = Math.max(1, Math.min(5, +r.stars || 5));
+      if (st) { st.textContent = "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); st.setAttribute("aria-label", n + " stars"); }
     });
+    document.querySelectorAll("[data-reviews]").forEach(function(sec){ sec.style.display = revs.length ? "" : "none"; });
     window.MM_EXTRA_ROWS = extra;
   }
   function go(c){ if (started) return; started = true; try { apply(c); } catch(e){ try { console.error(e); } catch(x){} } boot(); }

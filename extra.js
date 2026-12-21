@@ -870,6 +870,6 @@ var MM = {
     careIn("en");
     var ff = $("[data-fit]");
     wire(ff, "fit", function(d){ d.piece = x.name; }, "fit-done");
-    var ig = $("[data-ig]"); if (ig) ig.href = MM.INSTAGRAM;
+    var ig = $("[data-ig]"); if (ig) { if (MM.INSTAGRAM && MM.INSTAGRAM.indexOf("[") < 0) ig.href = MM.INSTAGRAM; else ig.style.display = "none"; }
   }
 })();
