@@ -415,6 +415,29 @@ var MM = {
     window.addEventListener("scroll", onScroll, {passive: true}); window.addEventListener("resize", onScroll); onScroll();
   }
 
+  /* ---------- the Our story feel on every page: soft reveals as you scroll ---------- */
+  (function(){
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.classList.add("mm-fx");
+    if (reduce || !("IntersectionObserver" in window)) return;
+    var sel = ".care-rule,.care-box,.care-table-wrap,.fab-card,.legal-sec,.mm-page>*,.choices>*,.mto-sub,.coll-grid>*,.product .info>*";
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, {rootMargin: "0px 0px -8% 0px", threshold: 0.08});
+    var seen = typeof WeakSet === "function" ? new WeakSet() : null;
+    function scan(root){
+      (root || document).querySelectorAll(sel).forEach(function(el){
+        if ((seen && seen.has(el)) || el.closest(".st-hero,.st-chapters,.st-note,.st-promises,.st-cta,.st-open,.mega,.site-header,.site-footer,.bag,[hidden]") || el.hasAttribute("data-st") || el.classList.contains("rv")) return;
+        if (seen) seen.add(el);
+        var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
+        el.style.setProperty("--rv-d", Math.min(sib, 6) * 0.07 + "s");
+        el.classList.add("mm-sr"); io.observe(el);
+      });
+    }
+    scan();
+    // product cards and other blocks the shop adds after load
+    var mo = new MutationObserver(function(ms){ for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { scan(); break; } });
+    var main = document.querySelector("main"); if (main) mo.observe(main, {childList: true, subtree: true});
+  })();
+
   /* ---------- cart: order requests ---------- */
   var sum = $(".cart .summary");
   if (sum) {
