@@ -746,11 +746,34 @@ var MM = {
   var ev = $("[data-events]");
   if (ev) {
     function show(list){
-      var up = (list || []).filter(function(x){ return x.date >= today(); }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+      var up = (list || []).filter(function(x){ return (x.end || x.date) >= today() && (!x.store || x.store === "both" || x.store === store); }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
       var sel = $("[name=event]", ev.parentNode);
       if (!up.length) { ev.innerHTML = '<div class="empty">Our next pop-up dates are coming soon. Join the newsletter to hear first, or reserve below for pickup in ' + esc(MM.CITY.name) + '.</div>'; }
-      else ev.innerHTML = up.map(function(x){ var d = new Date(x.date + "T12:00:00");
-        return '<div class="mm-ev"><div class="mm-ev-date"><b>' + d.getDate() + '</b><span>' + MONTHS[d.getMonth()] + '</span></div><div><h3>' + esc(x.name) + '</h3><p class="muted">' + esc(x.place || "") + '</p></div></div>'; }).join("");
+      else { ev.innerHTML = up.map(function(x, k){ var d = new Date(x.date + "T12:00:00"), e2 = x.end && x.end > x.date ? new Date(x.end + "T12:00:00") : null;
+        var days = Math.round((d - new Date(today() + "T12:00:00")) / 864e5), when = days <= 0 ? (e2 ? "Happening now" : "Today") : days === 1 ? "Tomorrow" : "In " + days + " days";
+        var dayTxt = d.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"}) + (e2 ? " – " + e2.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"}) : "");
+        var time = x.timeFrom ? x.timeFrom + (x.timeTo ? " – " + x.timeTo : "") : "";
+        var addr = x.address || x.place || "", maps = addr ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((x.place && x.address ? x.place + ", " : "") + addr) : "";
+        var who = x.store === "men" ? "Men's pieces" : x.store === "women" ? "Women's pieces" : "Men's and women's pieces";
+        return '<article class="mm-ev2' + (k === 0 ? ' first' : '') + '">' +
+          '<div class="mm-ev2-date"><span>' + MONTHS[d.getMonth()] + '</span><b>' + d.getDate() + (e2 ? '<small>–' + e2.getDate() + '</small>' : '') + '</b><em>' + esc(when) + '</em></div>' +
+          '<div class="mm-ev2-body"><p class="eyebrow">We\'ll be there</p><h3>' + esc(x.name) + '</h3>' +
+          '<ul class="mm-ev2-facts"><li><b>When</b>' + esc(dayTxt) + (time ? '<br>' + esc(time) : '') + '</li>' +
+          (x.place || x.address ? '<li><b>Where</b>' + esc(x.place || "") + (x.address ? (x.place ? '<br>' : '') + esc(x.address) : '') + '</li>' : '') +
+          (x.spot ? '<li><b>Find us</b>' + esc(x.spot) + '</li>' : '') +
+          '<li><b>Bringing</b>' + esc(who) + (x.bring ? '<br>' + esc(x.bring) : '') + '</li></ul>' +
+          (x.offer ? '<p class="mm-ev2-offer">' + esc(x.offer) + '</p>' : '') +
+          (x.note ? '<p class="mm-ev2-note">' + esc(x.note) + '</p>' : '') +
+          '<div class="mm-ev2-acts">' + (maps ? '<a class="btn" href="' + esc(maps) + '" target="_blank" rel="noopener">Get directions</a>' : '') +
+          '<button class="btn ghost" type="button" data-ics="' + k + '">Add to calendar</button>' +
+          '<a class="btn ghost" href="#reserve" data-ev-res="' + esc(x.name) + '">Reserve to try there</a>' +
+          (x.link ? '<a class="mm-ev2-link" href="' + esc(x.link) + '" target="_blank" rel="noopener">Event page ↗</a>' : '') + '</div></div></article>'; }).join("");
+        ev.querySelectorAll("[data-ics]").forEach(function(b){ b.addEventListener("click", function(){ var x = up[+b.getAttribute("data-ics")], dd = function(s){ return s.replace(/-/g, ""); };
+          var endD = new Date((x.end && x.end > x.date ? x.end : x.date) + "T12:00:00"); endD.setDate(endD.getDate() + 1);
+          var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mamounia//Find us//EN","BEGIN:VEVENT","UID:" + (x.id || x.date) + "@mamouniacollection.com","DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z","DTSTART;VALUE=DATE:" + dd(x.date),"DTEND;VALUE=DATE:" + dd(endD.toISOString().slice(0, 10)),"SUMMARY:Mamounia at " + x.name,"LOCATION:" + [x.place, x.address].filter(Boolean).join(", ").replace(/,/g, "\\,"),"DESCRIPTION:" + [x.timeFrom ? "Hours: " + x.timeFrom + (x.timeTo ? " - " + x.timeTo : "") : "", x.spot ? "Find us: " + x.spot : "", x.offer || ""].filter(Boolean).join(" | ").replace(/,/g, "\\,"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+          var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], {type: "text/calendar"})); a.download = "mamounia-" + x.date + ".ics"; document.body.appendChild(a); a.click(); a.remove(); }); });
+        ev.querySelectorAll("[data-ev-res]").forEach(function(a){ a.addEventListener("click", function(){ var sel2 = $("[name=event]", ev.parentNode), want = a.getAttribute("data-ev-res"); if (sel2) Array.prototype.forEach.call(sel2.options, function(o, i){ if (o.textContent.indexOf(want) === 0) sel2.selectedIndex = i; }); }); });
+      }
       if (sel) sel.innerHTML = up.map(function(x){ return '<option>' + esc(x.name + " · " + new Date(x.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"})) + '</option>'; }).join("") + '<option>Pickup in ' + esc(MM.CITY.name) + ' (we will text you a time)</option>';
     }
     if (MM.API) fetch(MM.API.replace(/\/$/, "") + "/api/public/events").then(function(r){ return r.json(); }).then(show).catch(function(){ show(MM.EVENTS); }); else show(MM.EVENTS);
