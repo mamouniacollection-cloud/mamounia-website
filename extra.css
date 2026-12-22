@@ -1183,3 +1183,8 @@ body:not([data-store]){--brand:#2A211C;--brand-dark:#1F1915}
 .mm-ev2-acts .btn{min-height:42px;padding:0 20px;font-size:11px}
 .mm-ev2-link{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand,var(--ink));margin-left:6px}
 @media (max-width:640px){.mm-ev2{grid-template-columns:1fr}.mm-ev2-date{flex-direction:row;gap:12px;padding:14px}.mm-ev2-date b{font-size:40px}.mm-ev2-date em{margin:0 0 0 auto;padding:0;border:0}.mm-ev2-body{padding:20px}}
+/* simple page title (Find us, Family sets) */
+.page-head.mm-simple{background:transparent;padding:64px 0 4px;text-align:center;border:0}
+.page-head.mm-simple::after,.page-head.mm-simple::before{display:none!important}
+.page-head.mm-simple h1{margin:0;font-size:clamp(40px,5vw,60px)}
+.page-head.mm-simple + .section,.page-head.mm-simple + section{padding-top:28px}
