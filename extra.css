@@ -1222,3 +1222,12 @@ body[data-store="men"] .coll-head{background:#E5E5D9!important}
 .coll-head .coll-intro{margin:4px 0 0!important}
 .coll-head .mm-orn{margin:14px 0 0;background-position:left center}
 .coll-head + .shop,.coll-head + .wrap{padding-top:36px}
+/* Collection band: real zellige on the right, fading into the band */
+.coll-head{position:relative}
+.coll-head::before{content:"";position:absolute;top:0;right:0;bottom:0;width:min(46%,640px);background:url("zellige.svg") 0 0/120px 120px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);opacity:.9;pointer-events:none}
+.coll-head-in{position:relative;z-index:1}
+@media (max-width:760px){.coll-head::before{width:40%;opacity:.55}}
+/* "Products coming soon": more air */
+.coll-empty{padding:72px 24px!important;border:1px solid var(--line)!important;background:var(--surface)}
+.coll-empty h3{font-size:30px;margin:0 0 14px}
+.coll-empty p{max-width:480px;margin:0 auto 28px;line-height:1.7}
