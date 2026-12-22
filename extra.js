@@ -611,6 +611,16 @@ var MM = {
         inv.innerHTML = '<span class="eyebrow">Share Mamounia</span><h3>Give your friends ' + (R0.ref_friend_percent || 10) + '% off, get $' + (R0.ref_credit || 10) + ' for you</h3><p class="muted">When a friend orders with your link, you get store credit to spend on your next piece.</p><button class="btn" type="button">Get my link</button>';
         inv.querySelector("button").addEventListener("click", function(){ if (window.mmRefer) window.mmRefer(); });
         var dn = $("[data-cart] .done"); if (dn) dn.appendChild(inv); }
+      // Google Customer Reviews: Google offers the buyer a short survey after delivery (stars and the Top Quality Store badge)
+      try {
+        var gApi = String(window.MM_API || "").replace(/\/$/, "");
+        if (gApi) fetch(gApi + "/api/public/paid-info?s=" + encodeURIComponent(paidId)).then(function(r){ return r.json(); }).then(function(o){
+          if (!o || !o.email) return;
+          var dd = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+          window.renderOptIn = function(){ window.gapi.load("surveyoptin", function(){ window.gapi.surveyoptin.render({merchant_id: 5941031590, order_id: o.order, email: o.email, delivery_country: o.country || "US", estimated_delivery_date: dd, opt_in_style: "CENTER_DIALOG"}); }); };
+          var gs = document.createElement("script"); gs.src = "https://apis.google.com/js/platform.js?onload=renderOptIn"; gs.async = true; gs.defer = true; document.head.appendChild(gs);
+        }).catch(function(){});
+      } catch(x){}
     }
     // coming from the side bag's Checkout button: open the order form straight away
     if (/[?&]checkout/.test(location.search)) setTimeout(function(){ if (!btn.disabled) { btn.click(); of.scrollIntoView({block: "center", behavior: "smooth"}); } }, 300);
