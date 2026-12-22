@@ -82,6 +82,36 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     document.querySelectorAll("a[href*='[']").forEach(function(a){ var li = a.closest("li"); (li || a).style.display = "none"; });
     eachText(document.body, function(n){ if (/\[(YOUR EMAIL|YOUR NUMBER|WHATSAPP LINK|INSTAGRAM LINK|TIKTOK LINK)\]/.test(n.nodeValue)) { var el = n.parentNode && n.parentNode.closest ? n.parentNode.closest("li,p,span,div") : null; if (el) el.style.display = "none"; } });
     if (!store) return;
+    // Our fabrics page: the list, order and new fabrics come from the admin
+    var FB = (c.fabrics || {})[store], fl = document.querySelector(".fab-list");
+    if (FB && Array.isArray(FB.order) && fl) {
+      var finfo = FB.info || {}, ftxt = (c.text || {})[store] || {}, fimg = (c.images || {})[store] || {}, cards = [], links = [];
+      var fesc = function(v){ return String(v == null ? "" : v).replace(/[&<>"]/g, function(ch){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[ch]; }); };
+      FB.order.forEach(function(k){
+        var f = finfo[k] || {}; if (f.hidden) return;
+        var card = document.getElementById(k), d = (ftxt["fabric_" + k] || {}).en, nm = f.name || k;
+        if (!card || !card.classList.contains("fab-card")) {
+          if (!d || !fimg["fabric-" + k]) return;   // a new fabric shows once it has a photo and a description
+          card = document.createElement("article"); card.className = "fab-card"; card.id = k;
+          card.innerHTML = '<div class="fab-img"><span class="ph" data-slot="fabric-' + fesc(k) + '">Photo · ' + fesc(nm) + '</span></div><div class="fab-txt"><span class="eyebrow"></span><h2></h2><p data-text="fabric_' + fesc(k) + '"></p><dl class="fab-facts"></dl><a class="fab-shop" href="' + store + '-shop.html?fabric=' + encodeURIComponent(k) + '"></a></div>';
+          card.querySelector("h2").textContent = nm; card.querySelector(".fab-shop").textContent = "Shop " + String(nm).toLowerCase() + " pieces →";
+        }
+        if (f.name) { card.querySelector("h2").textContent = f.name; }
+        var dl = card.querySelector(".fab-facts");
+        if (dl) [["Feel", f.feel], ["Best for", f.best], ["Season", f.season], ["Care", f.care]].forEach(function(x){
+          if (!x[1]) return;
+          var row = Array.prototype.filter.call(dl.querySelectorAll("div"), function(dv){ var dt = dv.querySelector("dt"); return dt && dt.textContent === x[0]; })[0];
+          if (!row) { row = document.createElement("div"); row.innerHTML = "<dt></dt><dd></dd>"; row.querySelector("dt").textContent = x[0]; dl.appendChild(row); }
+          row.querySelector("dd").textContent = x[1];
+        });
+        if (dl && !dl.children.length) dl.remove();
+        cards.push(card); links.push([k, card.querySelector("h2").textContent]);
+      });
+      fl.innerHTML = "";
+      cards.forEach(function(cd, i){ var e = cd.querySelector(".eyebrow"); if (e) e.textContent = "Fabric " + (i < 9 ? "0" : "") + (i + 1); fl.appendChild(cd); });
+      var jump = document.querySelector(".fab-jump");
+      if (jump) { jump.innerHTML = ""; links.forEach(function(l){ var a = document.createElement("a"); a.href = "#" + l[0]; a.textContent = l[1]; jump.appendChild(a); }); }
+    }
     // photos on the page (hero, category tiles, seasons, story...)
     var imgs = (c.images || {})[store] || {};
     document.querySelectorAll("[data-slot]").forEach(function(el){
