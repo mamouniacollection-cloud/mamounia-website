@@ -959,3 +959,13 @@ var MM = {
   }
   window.addEventListener("load", function(){ run(); setTimeout(run, 1500); setTimeout(run, 4000); });
 })();
+
+/* Collection header: a gold Moroccan word that follows the chosen garment or season */
+(function(){
+  var ar = document.querySelector("[data-coll-ar]"); if (!ar) return;
+  var W = {djellaba: "جلابة", kaftan: "قفطان", kimono: "كيمونو", abaya: "عباية", jabador: "جابادور", gandoura: "قندورة", jacket: "جاكيت", summer: "صيف", winter: "شتاء"};
+  function set(){ var c = document.querySelector('input[name="cat"]:checked:not([data-all])'), s = document.querySelector('input[name="season"]:checked');
+    var k = (c && c.value) || (s && s.value) || ""; ar.textContent = W[k] || "أناقة"; }
+  document.addEventListener("change", function(e){ if (e.target && /^(cat|season)$/.test(e.target.name)) setTimeout(set, 30); });
+  window.addEventListener("load", set); setTimeout(set, 600);
+})();
