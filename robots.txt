@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /men-cart.html
+Disallow: /women-cart.html
+Disallow: /men-piece.html
+Disallow: /women-piece.html
+
+Sitemap: https://www.mamouniacollection.com/sitemap.xml
+Sitemap: https://admin.mamouniacollection.com/sitemap-products.xml

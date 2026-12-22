@@ -348,7 +348,30 @@
   var pp = document.querySelector("[data-product]");
   if (pp) {
     var p = find(params.get("id")) || items[0];
-    document.title = p.name + " | Mamounia";
+    document.title = p.name + " | " + (store === "men" ? "Men's" : "Women's") + " Moroccan " + (cats[p.cat] || "Clothing") + " | Mamounia";
+    // Google: this page's own title, description and product details (price, stock, photos), so it can show in search and Shopping
+    try {
+      var seoD = String(p.desc || "").replace(/^\s*-\s*/gm, "").replace(/\s+/g, " ").trim() || (p.name + ": a " + (store === "men" ? "men's" : "women's") + " Moroccan " + String(cats[p.cat] || "garment").toLowerCase() + ((FABRICS[p.fabric] || {}).name ? " in " + FABRICS[p.fabric].name.toLowerCase() : "") + ", made by artisans in Morocco and shipped from the U.S.");
+      var seoUrl = "https://www.mamouniacollection.com/" + store + "-product.html?id=" + encodeURIComponent(p.id);
+      var setMeta = function(sel, attr, val){ var m = document.head.querySelector(sel); if (!m) { m = document.createElement(sel.indexOf("link") === 0 ? "link" : "meta"); var mm = sel.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/); if (mm) m.setAttribute(mm[1], mm[2]); document.head.appendChild(m); } m.setAttribute(attr, val); };
+      setMeta('meta[name="description"]', "content", seoD.slice(0, 300));
+      setMeta('link[rel="canonical"]', "href", seoUrl);
+      setMeta('meta[property="og:title"]', "content", document.title);
+      setMeta('meta[property="og:description"]', "content", seoD.slice(0, 300));
+      setMeta('meta[property="og:url"]', "content", seoUrl);
+      var seoPh = (p.photos && p.photos.length ? p.photos : [].concat.apply([], (p.variants || []).map(function(v){ return v.photos || []; }))).slice(0, 8).map(function(id){ return MM_IMG(id); }).filter(function(u){ return /^https?:/.test(u); });
+      if (seoPh[0]) setMeta('meta[property="og:image"]', "content", seoPh[0]);
+      var seoPrice = parseFloat(String(p.price == null ? "" : p.price).replace(/[^0-9.]/g, ""));
+      var ld = {"@context": "https://schema.org", "@type": "Product", name: p.name, description: seoD.slice(0, 4900), sku: p.id, brand: {"@type": "Brand", name: "Mamounia"},
+        category: (store === "men" ? "Men" : "Women") + " > " + (cats[p.cat] || "Clothing"), image: seoPh, url: seoUrl};
+      if (FABRICS[p.fabric] && FABRICS[p.fabric].name) ld.material = FABRICS[p.fabric].name;
+      if (p.variants && p.variants.length) ld.color = p.variants.map(function(v){ return v.name; }).filter(Boolean).join(", ");
+      if (seoPrice > 0) ld.offers = {"@type": "Offer", url: seoUrl, priceCurrency: "USD", price: seoPrice.toFixed(2), itemCondition: "https://schema.org/NewCondition",
+        availability: p.soldOut ? "https://schema.org/OutOfStock" : p.preorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
+        hasMerchantReturnPolicy: {"@type": "MerchantReturnPolicy", applicableCountry: "US", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/FreeReturn"}};
+      var ldEl = document.getElementById("mm-ld-product"); if (!ldEl) { ldEl = document.createElement("script"); ldEl.type = "application/ld+json"; ldEl.id = "mm-ld-product"; document.head.appendChild(ldEl); }
+      ldEl.textContent = JSON.stringify(ld);
+    } catch (e) {}
     pp.querySelectorAll("[data-p]").forEach(function(el){
       var k = el.getAttribute("data-p");
       if (k === "name") el.textContent = p.name;
