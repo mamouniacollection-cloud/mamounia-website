@@ -1077,7 +1077,6 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 body{background:var(--bg);color:var(--ink);font-weight:300;-webkit-font-smoothing:antialiased}
 b,strong,label,legend,th{font-weight:500}
 h1,h2,h3{font-family:var(--display);font-weight:500;color:var(--ink);font-style:normal;letter-spacing:.005em}
-h1 em.mm-it,h2 em.mm-it,h1 em,h2 em{font-style:italic;font-weight:500}
 .hero h1,.hero h2{color:#fff}
 .eyebrow{font-size:11px;letter-spacing:.3em;font-weight:400;color:var(--accent-ink)}
 .hero .eyebrow{color:#E2C98F}
@@ -1117,3 +1116,35 @@ select.field,input.field,textarea.field{border-width:1px;background:var(--surfac
 .line-card,.season{padding:48px}
 .announce *{font-weight:400}
 .nl-tab,.nl-tab *{border-radius:0!important}
+
+/* ===== Mamounia identity layer (Moroccan, not generic) ===== */
+body[data-store="women"]{--brand:#6B2340;--brand-dark:#4E172E;--primary:#6B2340;--primary-dark:#4E172E}
+body[data-store="men"]{--brand:#0E4A36;--brand-dark:#0A3527;--primary:#0E4A36;--primary-dark:#0A3527}
+body:not([data-store]){--brand:#2A211C;--brand-dark:#1F1915}
+.btn,.btn.gold{background:var(--brand);border-color:var(--brand);color:#FAF6F0}
+.btn:hover,.btn.gold:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#FAF6F0}
+.btn.ghost{background:transparent;color:var(--brand);border-color:var(--brand)}
+.btn.ghost:hover{background:var(--brand);color:#FAF6F0}
+.hero .btn.gold{background:#FAF6F0;border-color:#FAF6F0;color:var(--brand)}
+.hero .btn.gold:hover{background:transparent;color:#FAF6F0}
+.announce{background:var(--brand-dark)}
+.main-nav a:hover,.main-nav a[aria-current="page"]{color:var(--brand)}
+.sizes button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand)}
+.card:hover h3{color:var(--brand)}
+.mm-ar{display:block;font-family:"Aref Ruqaa","Amiri",serif;font-size:30px;line-height:1;color:var(--accent);margin-bottom:2px;font-weight:400}
+/* signature horseshoe arches, sharp base, only on category tiles + story photos */
+.gtile{border-radius:50% 50% 0 0/ 24% 24% 0 0!important;overflow:hidden}
+.st-ch-img,.st-ch-img::after{border-radius:50% 50% 0 0/ 26% 26% 0 0!important}
+/* gold frame offset on featured photos */
+.gallery .main,.mtile{outline:1px solid var(--accent);outline-offset:7px}
+/* zellige star band */
+.site-footer{position:relative;border-top:none}
+.site-footer::before,.page-head::after{content:"";display:block;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h28' stroke='%23B8954A' stroke-width='.6' opacity='.6'/%3E%3Cpath d='M14 2l1.5 2.4 2.8-.6-.6 2.8L20 7l-2.3 1.5.6 2.8-2.8-.6L14 12l-1.5-2.4-2.8.6.6-2.8L8 7l2.3-1.5-.6-2.8 2.8.6z' fill='none' stroke='%23B8954A' stroke-width='.8'/%3E%3Ccircle cx='14' cy='7' r='1' fill='%23B8954A'/%3E%3C/svg%3E") center/28px 14px repeat-x}
+.site-footer::before{position:absolute;left:0;right:0;top:-7px}
+.page-head{position:relative}
+.page-head::after{position:absolute;left:0;right:0;bottom:-7px}
+/* 8-point star on badges */
+.badge{display:inline-flex;align-items:center;gap:6px}
+.badge::before{content:"";width:10px;height:10px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1l2.6 3.7L17 4l-.7 4.4L20 10l-3.7 2.6.7 4.4-4.4-.7L10 20l-2.6-3.7L3 17l.7-4.4L0 10l3.7-2.6L3 3l4.4.7z' fill='%23B8954A'/%3E%3C/svg%3E") center/contain no-repeat}
+.nl-band .btn,.line-card.dark .btn,.hero .btn:not(.light):not(.ghost){background:#FAF6F0;border-color:#FAF6F0;color:var(--brand)}
+.nl-band .btn:hover,.line-card.dark .btn:hover{background:transparent;color:#FAF6F0}

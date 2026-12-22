@@ -907,24 +907,17 @@ var MM = {
   }
 })();
 
-/* premium refresh: one italic word per big heading (like "Our *Story*") */
+/* Moroccan touch: a small gold Arabic word above section titles */
 (function(){
+  var W = ["أناقة","أصالة","صنعة","تراث","جمال","بركة","كرم"];
   function run(){
-    document.querySelectorAll("main h1, main h2, .hero h1").forEach(function(h){
-      if (h.querySelector("em,i,span,a,svg,img,br") && !h.querySelector("em.mm-it")) return;
-      if (h.querySelector("em.mm-it")) return;
-      var t = h.textContent.trim(); if (!t || /[\u0600-\u06FF]/.test(t)) return;
-      var w = t.split(/\s+/); if (w.length < 2 || w.length > 9) return;
-      var i = w.length - 1; if (w[i].replace(/[^A-Za-z]/g,"").length < 3 && i > 0) i--;
-      h.textContent = "";
-      h.appendChild(document.createTextNode(w.slice(0,i).join(" ") + " "));
-      var em = document.createElement("em"); em.className = "mm-it"; em.textContent = w[i]; h.appendChild(em);
-      if (i < w.length - 1) h.appendChild(document.createTextNode(" " + w.slice(i+1).join(" ")));
+    var n = 0;
+    document.querySelectorAll(".section-head").forEach(function(h){
+      if (h.querySelector(".mm-ar")) { n++; return; }
+      var s = document.createElement("span"); s.className = "mm-ar"; s.setAttribute("aria-hidden","true");
+      s.textContent = W[n++ % W.length]; h.insertBefore(s, h.firstChild);
     });
   }
-  var busy = false, tm;
-  function later(){ clearTimeout(tm); tm = setTimeout(function(){ if (busy) return; busy = true; run(); busy = false; }, 120); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", later); else later();
-  var mo = new MutationObserver(function(){ if (!busy) later(); });
-  mo.observe(document.body, {subtree:true, childList:true, characterData:true});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  setTimeout(run, 1500);
 })();
