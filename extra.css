@@ -1131,12 +1131,13 @@ body:not([data-store]){--brand:#2A211C;--brand-dark:#1F1915}
 .main-nav a:hover,.main-nav a[aria-current="page"]{color:var(--brand)}
 .sizes button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand)}
 .card:hover h3{color:var(--brand)}
-.mm-ar{display:block;font-family:"Aref Ruqaa","Amiri",serif;font-size:30px;line-height:1;color:var(--accent);margin-bottom:2px;font-weight:400}
+@font-face{font-family:"Maghribi Rabat";src:url("maghribi-rabat.otf") format("opentype");font-display:swap}
+.mm-ar{display:block;font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-size:38px;line-height:1;color:var(--accent);margin-bottom:2px;font-weight:400}
 /* signature horseshoe arches, sharp base, only on category tiles + story photos */
 .gtile{border-radius:50% 50% 0 0/ 24% 24% 0 0!important;overflow:hidden}
 .st-ch-img,.st-ch-img::after{border-radius:50% 50% 0 0/ 26% 26% 0 0!important}
 /* gold frame offset on featured photos */
-.gallery .main,.mtile{outline:1px solid var(--accent);outline-offset:7px}
+.gallery .main{outline:1px solid var(--accent);outline-offset:7px}
 /* zellige star band */
 .site-footer{position:relative;border-top:none}
 .site-footer::before,.page-head::after{content:"";display:block;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h28' stroke='%23B8954A' stroke-width='.6' opacity='.6'/%3E%3Cpath d='M14 2l1.5 2.4 2.8-.6-.6 2.8L20 7l-2.3 1.5.6 2.8-2.8-.6L14 12l-1.5-2.4-2.8.6.6-2.8L8 7l2.3-1.5-.6-2.8 2.8.6z' fill='none' stroke='%23B8954A' stroke-width='.8'/%3E%3Ccircle cx='14' cy='7' r='1' fill='%23B8954A'/%3E%3C/svg%3E") center/28px 14px repeat-x}
@@ -1148,3 +1149,14 @@ body:not([data-store]){--brand:#2A211C;--brand-dark:#1F1915}
 .badge::before{content:"";width:10px;height:10px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1l2.6 3.7L17 4l-.7 4.4L20 10l-3.7 2.6.7 4.4-4.4-.7L10 20l-2.6-3.7L3 17l.7-4.4L0 10l3.7-2.6L3 3l4.4.7z' fill='%23B8954A'/%3E%3C/svg%3E") center/contain no-repeat}
 .nl-band .btn,.line-card.dark .btn,.hero .btn:not(.light):not(.ghost){background:#FAF6F0;border-color:#FAF6F0;color:var(--brand)}
 .nl-band .btn:hover,.line-card.dark .btn:hover{background:transparent;color:#FAF6F0}
+
+/* phone menu: 2 clean columns, labels never cut off */
+@media (max-width:900px){
+  .mega .mtiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;overflow:visible}
+  .mega .mtile{height:190px}
+  .mega .mtile .mt-label{left:14px;right:14px;bottom:12px}
+  .mega .mtile .mt-label b{font-size:19px;line-height:1.15;white-space:normal}
+  .mega .mtile .mt-label em{font-size:10px;letter-spacing:.18em}
+}
+.mm-soon .mt-label em{color:#E8D9B5;letter-spacing:.2em}
+.frow.mm-soon em{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}

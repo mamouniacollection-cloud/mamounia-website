@@ -211,7 +211,7 @@
     window.mmMatch = function(p, qq){ var hay = [p.name, cats[p.cat], (FABRICS[p.fabric] || {}).name, SEASONS[p.season], (p.colors || []).concat((p.variants || []).map(function(v){ return v.name; })).join(" "), p.note, p.badge].join(" ").toLowerCase();
       return qq.split(/\s+/).filter(Boolean).every(function(w){ return hay.indexOf(w.replace(/s$/, "")) > -1; }); };
     // hide garments with no pieces
-    form.querySelectorAll('input[name="cat"]:not([data-all])').forEach(function(i){ if (!items.some(function(p){ return p.cat === i.value; })) i.closest("label").hidden = true; });
+    form.querySelectorAll('input[name="cat"]:not([data-all])').forEach(function(i){ if (!items.some(function(p){ return p.cat === i.value; })) i.closest("label").classList.add("mm-soon"); });
     form.querySelectorAll('input[name="fabric"]').forEach(function(i){ if (!items.some(function(p){ return p.fabric === i.value; })) i.closest("label").hidden = true; });
     // Color menu, built from the colors you added in the admin
     var allColors = {};
@@ -307,12 +307,12 @@
       var n = cards.length;
       var nkey = c.length === 1 ? c[0] : s.length === 1 ? s[0] : t.length === 1 ? "fab-" + t[0] : "all";
       cards = placeNotes(cards, nkey, nkey + (c.length === 1 && s.length === 1 ? "-" + s[0] : "") + (t.length ? "-" + t.join("") : ""));
-      grid.innerHTML = n ? cards.join("") : '<div class="empty coll-empty"><h3>Nothing here yet</h3><p>No pieces match these choices. Try another fabric or season.</p></div>';
+      grid.innerHTML = n ? cards.join("") : ((function(){ var c = form.querySelector('input[name="cat"]:checked:not([data-all])'); return c && !items.some(function(p){ return p.cat === c.value; }); })() ? '<div class="empty coll-empty"><h3>Products coming soon</h3><p>We are preparing this collection. Check back soon, or have one made to your measurements.</p><a class="btn" href="custom.html">Design your own</a></div>' : '<div class="empty coll-empty"><h3>Nothing here yet</h3><p>No pieces match these choices. Try another fabric or season.</p></div>');
       grid.querySelectorAll(".card, .coll-story").forEach(function(el, i){ el.classList.add("rv", "in"); el.style.setProperty("--i", Math.min(i, 10)); });
       grid.classList.remove("enter"); void grid.offsetWidth; grid.classList.add("enter");
       document.querySelector("[data-count]").textContent = grouped ? n + (n === 1 ? " style" : " styles") + " · pick one to see every color" : n + (n === 1 ? " piece" : " pieces");
       // counts on the garment doors
-      form.querySelectorAll("[data-ccount]").forEach(function(el){ var k = el.getAttribute("data-ccount"); el.textContent = items.filter(function(p){ return (!k || p.cat === k) && base(p); }).length; });
+      form.querySelectorAll("[data-ccount]").forEach(function(el){ var k = el.getAttribute("data-ccount"); var nn = items.filter(function(p){ return (!k || p.cat === k) && base(p); }).length; el.textContent = (k && !items.some(function(p){ return p.cat === k; })) ? "Coming soon" : nn; });
       dds.forEach(function(d){ var k = d.querySelectorAll("input:checked").length; d.querySelector("[data-dd-n]").textContent = k ? k : ""; d.classList.toggle("has", k > 0); });
       // the heading follows what you picked
       var head = "Shop All", eb = baseEyebrow, it = baseIntro, layer = "all";

@@ -26,8 +26,6 @@ var PRODUCTS = {
     {id:"w4",  name:"Thick Melifa Djellaba",           cat:"djellaba", season:"winter", fabric:"melifa",    price:null, colors:[]},
     {id:"w5",  name:"Crepe Kaftan",                    cat:"kaftan",   season:"all",    fabric:"crepe",     price:null, colors:[]},
     {id:"w6",  name:"Velour Kaftan",                   cat:"kaftan",   season:"winter", fabric:"mobra",     price:null, colors:[]},
-    {id:"w7",  name:"Crepe Two-Piece Kimono",          cat:"kimono",   season:"all",    fabric:"crepe",     price:null, colors:[]},
-    {id:"w8",  name:"Velour Kimono",                   cat:"kimono",   season:"all",    fabric:"mobra",     price:null, colors:[]},
     {id:"w9",  name:"Simple Crepe Abaya",              cat:"abaya",    season:"all",    fabric:"crepe",     price:null, colors:[]},
     {id:"w10", name:"Premium Crepe Abaya",             cat:"abaya",    season:"all",    fabric:"crepe",     price:null, colors:[]},
     {id:"w11", name:"Women's Jabador",                 cat:"jabador",  season:"all",    fabric:"",          price:null, colors:[]}

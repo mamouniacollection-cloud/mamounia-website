@@ -31,8 +31,7 @@ var MM = {
   PRAY: {
     men: {djellaba: ["Hood for Fajr", "Room for sujood"], gandoura: ["Wudu-friendly sleeves", "Cool for Jumu'ah"],
           jabador: ["Tunic and serwal", "Room for sujood"], jacket: ["Layers over a thobe"]},
-    women: {djellaba: ["Hooded, full length", "Modest in sujood"], kaftan: ["Full length", "For Eid and weddings"],
-            kimono: ["Top and pants", "Easy to pray in"], abaya: ["Full length, loose", "Fits any hijab"], jabador: ["Tunic and pants"]}
+    women: {djellaba: ["Hooded, full length", "Modest in sujood"], kaftan: ["Full length", "For Eid and weddings"], kimono: ["Top and pants", "Easy to pray in"], abaya: ["Full length, loose", "Fits any hijab"], jabador: ["Tunic and pants"]}
   },
   // When each fabric is comfortable in DFW (months 1-12) and its comfortable temperature range (°F).
   COMFORT: {
@@ -243,7 +242,7 @@ var MM = {
   // A "this season" edit on the home page
   var slot = $("[data-season-slot]");
   if (slot && season) {
-    var want = {ramadan: ["abaya","jabador","kaftan","gandoura","kimono"], preramadan: ["abaya","jabador","kaftan","gandoura"], pickup: null, chandraat: null, eid: null,
+    var want = {ramadan: ["abaya","jabador","kaftan","gandoura"], preramadan: ["abaya","jabador","kaftan","gandoura"], pickup: null, chandraat: null, eid: null,
                 dhulhijjah: null, spring: ["kaftan","kimono","gandoura","jabador"], summer: "summer", winter: "winter"}[season.key];
     // winter shows only true winter pieces (not all-season), summer only summer pieces
     // winter shows winter pieces first, then all-season ones (summer the same); never the same pieces as "New this season"
@@ -920,4 +919,20 @@ var MM = {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   setTimeout(run, 1500);
+})();
+
+/* Empty categories stay on the site and say "Coming soon" */
+(function(){
+  function run(){
+    if (typeof PRODUCTS === "undefined") return;
+    var st = document.body.getAttribute("data-store"); if (!st || !PRODUCTS[st]) return;
+    var list = PRODUCTS[st].filter(function(p){ return !p.hidden; });
+    document.querySelectorAll('a.mtile[href*="cat="], a.gtile[href*="cat="]').forEach(function(a){
+      var m = a.getAttribute("href").match(/cat=([a-z]+)/); if (!m) return;
+      var has = list.some(function(p){ return p.cat === m[1]; });
+      var em = a.querySelector(".mt-label em"); if (!em) return;
+      if (!has) { em.textContent = "Coming soon"; a.classList.add("mm-soon"); }
+    });
+  }
+  window.addEventListener("load", function(){ run(); setTimeout(run, 1500); setTimeout(run, 4000); });
 })();
