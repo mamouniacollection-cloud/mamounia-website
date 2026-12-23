@@ -369,16 +369,24 @@
   var pp = document.querySelector("[data-product]");
   if (pp) {
     var p = find(params.get("id")) || items[0];
-    // "Runs big" pieces: every row of the size guide gets the next letter up, and the last two rows join into one
-    if (p.fitUp) (function(){
+    // products with their own width letters (e.g. kaftans that run big, velour gandoura with one ML size): rebuild the width table
+    if (p.fitW && p.fitW.length) (function(){
       var t = pp.querySelector(".mm-sg table.sizes-t tbody"); if (!t) return;
-      var rows = [].slice.call(t.rows), n = rows.length; if (n < 2) return;
-      var labs = rows.map(function(r){ return r.cells[0].innerHTML; });
-      rows.forEach(function(r, i){ if (i < n - 1) r.cells[0].innerHTML = labs[i + 1].replace(/^<b>L<\/b>$/, "<b>ML</b>"); });
-      var last = rows[n - 2];
-      [].slice.call(last.querySelectorAll(".u-in,.u-cm")).forEach(function(sp){ sp.textContent = sp.textContent.replace(/^(?:up to )?([\d.]+)(?:–[\d.]+)? (in|cm)$/, "$1 $2 and up"); });
-      t.removeChild(rows[n - 1]);
-      var ex = pp.querySelector(".mm-sg p b"); if (ex && ex.textContent === "L Petite") ex.textContent = "ML Petite";
+      var BASE = store === "men" ? [[null,65,null,37],[66,70,38,41],[71,75,42,45],[76,80,46,49],[81,85,50,53],[86,null,54,null]]
+                                 : [[null,60,null,33],[61,63,34,35],[64,65,36,37],[66,69,38,40],[70,73,41,43],[74,77,44,46],[78,null,47,null]];
+      function lab(hi){ for (var i = 0; i < p.fitW.length; i++) if (p.fitW[i][0] == null || (hi != null && hi < p.fitW[i][0] + 0.5)) return p.fitW[i][1]; return p.fitW[p.fitW.length - 1][1]; }
+      var g = [];
+      BASE.forEach(function(r){ var z = lab(r[1]), last = g[g.length - 1]; if (last && last.z === z) { last.r[1] = r[1]; last.r[3] = r[3]; } else g.push({z: z, r: r.slice()}); });
+      function h5(x){ var v = Math.round(x * 2) / 2; return String(v); }
+      function rng(lo, hi, u, f){ return lo == null ? "up to " + f(hi) + " " + u : hi == null ? f(lo) + " " + u + " and up" : f(lo) + "–" + f(hi) + " " + u; }
+      function id(x){ return String(x); }
+      function cm(x){ return x == null ? null : Math.round(x * 2.54); }
+      function inn(x){ return x == null ? null : x / 2.54; }
+      function cell(a, b){ return '<span class="u-in">' + a + '</span><span class="u-cm">' + b + '</span>'; }
+      t.innerHTML = g.map(function(x){ var r = x.r;
+        return '<tr><td><b>' + x.z + '</b></td><td>' + cell(rng(inn(r[0]), inn(r[1]), "in", h5), rng(r[0], r[1], "cm", id)) + '</td><td>' + cell(rng(r[2], r[3], "in", id), rng(cm(r[2]), cm(r[3]), "cm", id)) + '</td></tr>'; }).join("");
+      var ex = pp.querySelector(".mm-sg p b"); if (ex && /^L /.test(ex.textContent) && !g.some(function(x){ return x.z === "L"; })) ex.textContent = "ML" + ex.textContent.slice(1);
+      var sg = pp.querySelector(".mm-sg"); if (sg) { var u = "in"; try { u = localStorage.getItem("mm-unit") || "in"; } catch(e){} sg.classList.toggle("u-is-in", u === "in"); sg.classList.toggle("u-is-cm", u === "cm"); }
     })();
     document.title = p.name + " | " + (store === "men" ? "Men's" : "Women's") + " Moroccan " + (cats[p.cat] || "Clothing") + " | Mamounia";
     // Google: this page's own title, description and product details (price, stock, photos), so it can show in search and Shopping
