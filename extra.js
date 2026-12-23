@@ -7,7 +7,7 @@ var MM = {
   API: window.MM_API || "",
   CITY: {name: "Allen", lat: 33.1032, lon: -96.6706},
   FAMILY_DEAL: "[X]%",        // discount on family sets of 3 or more pieces
-  INSTAGRAM: "[INSTAGRAM LINK]",
+  INSTAGRAM: "https://www.instagram.com/mamouniacollection/",
   // Shown on the "Find us" page when the admin isn't connected. With the admin connected,
   // events ticked "Show on website" in the Events tab appear instead.
   EVENTS: [],
