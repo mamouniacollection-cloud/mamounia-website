@@ -43,7 +43,7 @@
   var KEY = "mamounia-cart-" + store;
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function priceHtml(p){ return p.onClearance && p.wasPrice ? '<s class="was">' + money(p.wasPrice) + '</s> <span class="now">' + money(p.price) + '</span>' : money(p.price); }
+  function priceHtml(p){ return p.wasPrice && p.price && p.wasPrice > p.price ? '<s class="was">' + money(p.wasPrice) + '</s> <span class="now">' + money(p.price) + '</span>' : money(p.price); }
   window.mmPriceHtml = priceHtml;
   function money(n){ return n == null ? "Price on request" : "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
   function find(id){ for (var i=0;i<items.length;i++) if (items[i].id===id) return items[i]; return null; }
