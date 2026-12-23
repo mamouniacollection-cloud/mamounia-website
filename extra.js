@@ -601,6 +601,7 @@ var MM = {
     var paidId = new URLSearchParams(location.search).get("paid");
     if (paidId) {
       try { localStorage.removeItem("mamounia-cart-" + store); } catch(x){} window.__cart = [];
+      var ph1 = document.querySelector("main h1"); if (ph1) ph1.textContent = "Order confirmed";
       var ono = String(paidId).replace(/^cs_(test_|live_)?/, "").slice(-8).toUpperCase().replace(/[^A-Z0-9]/g, "");
       $("[data-cart]").innerHTML = '<div class="done mm-ty" style="display:block"><span class="eyebrow">Order #' + ono + '</span><h2>Thank you, your order is paid</h2><p class="muted">Here is what happens next.</p>' +
         '<ol class="mm-ty-steps"><li><b>Receipt in your email</b><span>On its way now. Check your spam folder if you don\'t see it in a few minutes.</span></li>' +
