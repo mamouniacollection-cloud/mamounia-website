@@ -550,7 +550,7 @@ var MM = {
     ab.parentNode.insertBefore(dc, ab.nextSibling);
     var dIn = dc.querySelector("input"), dMsg = dc.querySelector(".mm-disc-msg"), dOn = dc.querySelector(".mm-disc-on"), cr = dc.querySelector(".mm-credit");
     var applied = null, wallet = null, CK = "mm-code-" + store;
-    function subNow(){ var t = 0; cartNow().forEach(function(it){ var p = PRODUCTS[store].filter(function(x){ return x.id === it.id; })[0]; if (p && p.price) t += p.price * it.qty; }); return Math.round(t * 100) / 100; }
+    function subNow(){ var t = 0; cartNow().forEach(function(it){ var p = PRODUCTS[store].filter(function(x){ return x.id === it.id; })[0]; var u = p && (window.mmUnitFor ? window.mmUnitFor(p, it.color) : p.price); if (u) t += u * it.qty; }); return Math.round(t * 100) / 100; }
     function m2(n){ return "$" + n.toFixed(2); }
     function totals(){
       var sub = subNow(), off = applied ? Math.round(sub * applied.percent) / 100 : 0;

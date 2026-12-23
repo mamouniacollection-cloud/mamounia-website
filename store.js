@@ -39,11 +39,16 @@
   function stockTag(v, p){ var x = v || p; if (!x || x.soldOut || (p && p.soldOut)) return ""; var n = leftOf(x); if (n == null && v && p) n = leftOf(p);
     if (n > 0 && n <= LOW) return "Running out · only " + n + " left"; if (x.status === "left" || x.status === "limited") return "Limited stock"; return ""; }
   window.mmStockTag = stockTag;
-  function badge(p, v){ if (p.onClearance && !p.soldOut) return '<span class="badge clr">Clearance</span>'; if (p.preorder) return '<span class="badge pre">Pre-order</span>'; if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Out of stock</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Out of stock</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
+  function badge(p, v){ if (!p.soldOut && ((v && v.onClearance) || (!v && p.onClearance) || (v === null && vlist(p) && vlist(p)[0].onClearance))) return '<span class="badge clr">Clearance</span>'; if (p.preorder) return '<span class="badge pre">Pre-order</span>'; if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Out of stock</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Out of stock</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
   var KEY = "mamounia-cart-" + store;
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function priceHtml(p){ return p.wasPrice && p.price && p.wasPrice > p.price ? '<s class="was">' + money(p.wasPrice) + '</s> <span class="now">' + money(p.price) + '</span>' : money(p.price); }
+  // a color can have its own price (clearance) and its own old price; otherwise the product's are used
+  function unitOf(p, v){ return v && v.price != null ? v.price : p.price; }
+  function wasOf(p, v){ return v && v.wasPrice ? v.wasPrice : v && v.price != null ? (p.wasPrice || (p.price > v.price ? p.price : null)) : p.wasPrice; }
+  function priceHtml(p, v){ var now = unitOf(p, v), was = wasOf(p, v); return was && now && was > now ? '<s class="was">' + money(was) + '</s> <span class="now">' + money(now) + '</span>' : money(now); }
+  function unitFor(p, color){ return unitOf(p, vlist(p) ? vfind(p, color) : null); }
+  window.mmUnitFor = unitFor;
   window.mmPriceHtml = priceHtml;
   function money(n){ return n == null ? "Price on request" : "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
   function find(id){ for (var i=0;i<items.length;i++) if (items[i].id===id) return items[i]; return null; }
@@ -78,7 +83,7 @@
       '<span class="qv-btn" role="button" tabindex="0" data-qv="' + p.id + '" aria-label="Quick view: ' + esc(p.name) + '" title="Quick view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>' +
       // one card per color: the color is the title and the product name moves to the small label above it
       '<span class="kind">' + (v ? esc(p.name) : cats[p.cat]) + ' · ' + SEASONS[p.season] + '</span>' +
-      '<h3>' + esc(v ? v.name : p.name) + '</h3><span class="price">' + priceHtml(p) + '</span>' + (fitsAny(cur) ? '<span class="fit-tag">✓ Fits you</span>' : '') + (withSw ? swatches(p, cur) : '') + '</a>';
+      '<h3>' + esc(v ? v.name : p.name) + '</h3><span class="price">' + priceHtml(p, cur) + '</span>' + (fitsAny(cur) ? '<span class="fit-tag">✓ Fits you</span>' : '') + (withSw ? swatches(p, cur) : '') + '</a>';
   }
   window.mmCard = card;
   // Hovering (or tapping) a color circle shows that color's photos and points the card at that color
@@ -392,7 +397,7 @@
       var k = el.getAttribute("data-p");
       if (k === "name") el.textContent = p.name;
       if (k === "kind") el.textContent = cats[p.cat] + " · " + SEASONS[p.season];
-      if (k === "price") el.innerHTML = priceHtml(p);
+      if (k === "price") el.innerHTML = priceHtml(p, vfind(p, params.get("color")));
       if (k === "photo") el.setAttribute("data-photo-slot", "");
       if (k === "cat") { el.textContent = catPl(store, p.cat); el.href = "shop.html?cat=" + p.cat; }
       if (k === "badge") { if (p.preorder) { el.textContent = "Pre-order"; el.className = "badge pre"; } else if (p.soldOut) { el.textContent = "Out of stock"; el.className = "badge sold"; } else if (p.badge) { el.textContent = p.badge; el.className = "badge hot"; } else if (p.fabric) { el.textContent = FABRICS[p.fabric].name; el.className = "badge ready"; } else el.hidden = true; }
@@ -446,6 +451,7 @@
       colBox.addEventListener("click", function(e){
         var b = e.target.closest(".swp"); if (!b) return;
         curV = vsP[+b.getAttribute("data-i")];
+        pp.querySelectorAll('[data-p="price"]').forEach(function(el){ el.innerHTML = priceHtml(p, curV); });
         colBox.querySelectorAll(".swp").forEach(function(x){ x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
         colBox.querySelector("[data-cname]").textContent = curV.name; gallery(curV); if (window.__mmStockUI) window.__mmStockUI();
         try { var u = new URL(location.href); u.searchParams.set("color", curV.name); history.replaceState(null, "", u); } catch(x){}
@@ -550,13 +556,14 @@
   // Clearance page: every piece on clearance in this store
   var clg = document.querySelector("[data-clearance]");
   if (clg) {
-    var cl = items.filter(function(x){ return x.onClearance && !x.soldOut; });
+    var cl = [];   // one card per color on clearance (or the product, when it has no colors)
+    items.forEach(function(x){ if (x.soldOut) return; var vs = vlist(x); if (vs) vs.forEach(function(v){ if (v.onClearance && !v.soldOut) cl.push([x, v]); }); else if (x.onClearance) cl.push([x, null]); });
     var ce = document.querySelector("[data-clearance-empty]");
-    if (cl.length) clg.innerHTML = cl.map(function(x){ return card(x, null, true); }).join(""); else if (ce) { ce.hidden = false; clg.hidden = true; }
+    if (cl.length) clg.innerHTML = cl.map(function(a){ return card(a[0], a[1], true); }).join(""); else if (ce) { ce.hidden = false; clg.hidden = true; }
     var cn = document.querySelector("[data-clearance-n]"); if (cn) cn.textContent = cl.length ? cl.length + (cl.length === 1 ? " piece" : " pieces") : "";
   }
   // Clearance link in the menu and the footer, only while there are pieces on clearance
-  if (items.some(function(x){ return x.onClearance && !x.soldOut; })) {
+  if (items.some(function(x){ return !x.soldOut && (x.onClearance || (vlist(x) || []).some(function(v){ return v.onClearance && !v.soldOut; })); })) {
     var mc = document.querySelector("#mega .mcol"), sa = mc && mc.querySelector('a[href$="-shop.html"]');
     if (mc && !mc.querySelector(".nav-clr")) { var a1 = document.createElement("a"); a1.href = store + "-clearance.html"; a1.className = "nav-clr"; a1.textContent = "Clearance"; mc.insertBefore(a1, sa ? sa.nextSibling : null); }
     var fs = document.querySelector('.site-footer a[href*="-shop.html?cat="]');
@@ -574,11 +581,11 @@
         var cv = vlist(p) ? vfind(p, it.color) : undefined, cimg = photo(p, 0, cv);
         return '<div class="cart-item">' + (cimg ? '<img class="pimg cart-img" src="' + cimg + '" alt="">' : '<div class="ph">Photo</div>') + '<div class="grow"><h3>' + esc(p.name) + '</h3><span class="muted">Size ' + esc(it.size) + (it.color ? ' · ' + esc(it.color) : '') + '</span><br><button class="remove" data-rm="' + i + '">Remove</button></div>' +
           '<div class="qty"><button aria-label="Less" data-dec="' + i + '">−</button><span>' + it.qty + '</span><button aria-label="More" data-inc="' + i + '">+</button></div>' +
-          '<strong style="min-width:90px;text-align:right">' + money(p.price == null ? null : p.price * it.qty) + '</strong></div>';
+          '<strong style="min-width:90px;text-align:right">' + money(unitFor(p, it.color) == null ? null : unitFor(p, it.color) * it.qty) + '</strong></div>';
       }).join("");
     }
     var total = 0, known = true;
-    c.forEach(function(it){ var p = find(it.id); if (!p || p.price == null) known = false; else total += p.price * it.qty; });
+    c.forEach(function(it){ var p = find(it.id), u = p ? unitFor(p, it.color) : null; if (u == null) known = false; else total += u * it.qty; });
     document.querySelector("[data-subtotal]").textContent = c.length ? (known ? money(total) : "—") : "$0";
     var sumEl = document.querySelector(".cart .summary"), fsEl = sumEl && sumEl.querySelector(".mm-fs-wrap");
     if (sumEl && !fsEl) { fsEl = document.createElement("div"); fsEl.className = "mm-fs-wrap"; sumEl.insertBefore(fsEl, sumEl.firstChild.nextSibling); }
@@ -655,13 +662,13 @@
     body.innerHTML = '<ul class="bag-list">' + c.map(function(it, i){
       var p = find(it.id) || {name: "Item", price: null};
       var cv = vlist(p) ? vfind(p, it.color) : undefined, img = photo(p, 0, cv);
-      if (p.price == null) known = false; else total += p.price * it.qty;
+      var u = p.id ? unitFor(p, it.color) : null; if (u == null) known = false; else total += u * it.qty;
       var key = it.id + "|" + it.size + "|" + it.color;
       return '<li class="bag-item' + (key === flashKey ? " new" : "") + '" data-row="' + i + '" style="--d:' + (i * 60) + 'ms">' +
         '<a class="bag-img" href="product.html?id=' + encodeURIComponent(p.id || it.id) + (it.color ? "&color=" + encodeURIComponent(it.color) : "") + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="ph"></span>') + '</a>' +
         '<div class="bag-info"><h3>' + esc(p.name) + '</h3><span class="bag-meta">Size ' + esc(it.size) + (it.color ? ' · ' + esc(it.color) : '') + '</span>' +
         '<div class="bag-row"><div class="bag-qty"><button type="button" data-bdec="' + i + '" aria-label="One less">−</button><span aria-live="polite">' + it.qty + '</span><button type="button" data-binc="' + i + '" aria-label="One more">+</button></div>' +
-        '<strong>' + money(p.price == null ? null : p.price * it.qty) + '</strong></div>' +
+        '<strong>' + money(u == null ? null : u * it.qty) + '</strong></div>' +
         '<button type="button" class="bag-rm" data-brm="' + i + '">Remove</button></div></li>';
     }).join("") + '</ul>';
     // complete the look: pieces not already in the bag
