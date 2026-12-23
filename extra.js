@@ -1224,8 +1224,8 @@ var MM = {
     ramadan: {badge: "Ramadan Mubarak", sub: "Taraweeh & iftar pieces", deco: "lanterns"},
     eid: {badge: "Eid Mubarak", sub: "Dress for the day", deco: "bunting"},
     adha: {badge: "Eid al-Adha Mubarak", sub: "Pieces for the blessed days", deco: "stars"},
-    winter: {badge: "Djellaba season", sub: "Melifa · wool · velour", deco: "arches"},
-    summer: {badge: "The summer edit", sub: "Light & breathable", deco: "arches"},
+    winter: {badge: "", sub: "", deco: "arches"},
+    summer: {badge: "", sub: "", deco: "arches"},
     wedding: {badge: "Wedding & henna season", sub: "One color for the whole family", deco: "henna"},
     sale: {badge: "", sub: "", deco: "ribbon"},
     opening: {badge: "Now open", sub: "Welcome to Mamounia", deco: "ribbon"}
