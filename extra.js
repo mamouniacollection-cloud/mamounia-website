@@ -1261,7 +1261,9 @@ var MM = {
     ribbon: function(){ return ""; }
   };
   var hdr = document.querySelector(".site-header");
-  if (hdr && DECO[L.deco] && L.deco !== "ribbon" && !document.querySelector(".th-deco")) { var d = document.createElement("div"); d.className = "th-deco th-deco-" + L.deco; d.innerHTML = DECO[L.deco](); hdr.appendChild(d); }
+  // decorations only on the home page, and only for the big occasions (not plain winter/summer)
+  var isHome = /-index\.html$|\/$/.test(location.pathname);
+  if (hdr && isHome && DECO[L.deco] && L.deco !== "ribbon" && L.deco !== "arches" && !document.querySelector(".th-deco")) { var d = document.createElement("div"); d.className = "th-deco th-deco-" + L.deco; d.innerHTML = DECO[L.deco](); hdr.appendChild(d); }
   // sale / opening ribbon at the very top
   if (key === "sale" || key === "opening") {
     var txt = key === "sale" ? (S.sale_text || "The sale is on") : (S.opening_text || "We're open. Welcome to Mamounia");
