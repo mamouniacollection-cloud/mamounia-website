@@ -52,6 +52,20 @@
     document.querySelectorAll(".cart-count").forEach(function(el){ el.textContent = n; el.setAttribute("data-n", n); });
   }
   // A product card. v = one color (the shop shows each color as its own card); withSw = color circles under it
+  // Complete the look: which pieces are worn together. The admin can set its own rules (Website > Settings) and
+  // pick exact pieces per product ("Goes with"); otherwise these traditional pairings are used.
+  var PAIR_DEFAULT = {men: {djellaba: ["jabador", "belgha", "tarbouch"], jabador: ["djellaba", "selham", "belgha"], kaftan: ["selham", "belgha"], selham: ["kaftan", "jabador", "djellaba"],
+    gandoura: ["belgha", "tarbouch"], jacket: ["jabador", "belgha"], belgha: [], tarbouch: []}, women: {}};
+  function pairRules(){ var r = ((window.MM_SETTINGS || {}).pairs || {})[store]; return r && typeof r === "object" && Object.keys(r).length ? r : (PAIR_DEFAULT[store] || {}); }
+  function lookFor(p, n){
+    var ok = function(x){ return x && x.id !== p.id && !x.hidden && !x.soldOut && x.price; }, out = [];
+    (p.pairs || []).forEach(function(id){ var x = items.filter(function(q){ return q.id === id; })[0]; if (ok(x) && out.indexOf(x) < 0) out.push(x); });
+    var cats0 = pairRules()[p.cat] || [];
+    cats0.forEach(function(c){ var x = items.filter(function(q){ return q.cat === c && ok(q) && out.indexOf(q) < 0; }).sort(function(a, b){ return (a.season === p.season ? 0 : 1) - (b.season === p.season ? 0 : 1); })[0]; if (x) out.push(x); });
+    return out.slice(0, n || 3);
+  }
+  function lookLine(p){ var names = (pairRules()[p.cat] || []).map(function(c){ return (cats[c] || c).toLowerCase(); }); return names.length ? "A " + (cats[p.cat] || "piece").toLowerCase() + " is traditionally worn with a " + names.slice(0, 2).join(" or a ") + "." : "Pieces chosen to go with this one."; }
+  window.mmLookFor = lookFor;
   function card(p, v, withSw){
     if (v === undefined || typeof v === "number") v = null;
     var cur = v || (vlist(p) || [])[0] || null;
@@ -522,8 +536,13 @@
       if (window.mmOpenBag) window.mmOpenBag(p.id + "|" + size + "|" + color);
       else { var t = document.querySelector(".toast"); t.classList.add("show"); clearTimeout(window.__tt); window.__tt = setTimeout(function(){ t.classList.remove("show"); }, 3500); }
     });
-    var rel = document.querySelector("[data-related]");
-    if (rel) rel.innerHTML = items.filter(function(x){ return x.id !== p.id; }).slice(0, 4).map(function(x){ return card(x, null, true); }).join("");
+    var rel = document.querySelector("[data-related]"), look = lookFor(p, 3);
+    if (look.length && rel) {
+      var lsec = document.createElement("section"); lsec.className = "section mm-look";
+      lsec.innerHTML = '<div class="wrap"><div class="section-head"><span class="eyebrow">Complete the look</span><h2>Wear it with</h2><p class="muted">' + esc(lookLine(p)) + '</p></div><div class="grid mm-look-grid">' + look.map(function(x){ return card(x, null, true); }).join("") + '</div></div>';
+      var rsec = rel.closest("section"); if (rsec && rsec.parentNode) rsec.parentNode.insertBefore(lsec, rsec);
+    }
+    if (rel) rel.innerHTML = items.filter(function(x){ return x.id !== p.id && look.indexOf(x) < 0; }).slice(0, 4).map(function(x){ return card(x, null, true); }).join("");
   }
 
   // Cart page
@@ -629,7 +648,10 @@
         '<button type="button" class="bag-rm" data-brm="' + i + '">Remove</button></div></li>';
     }).join("") + '</ul>';
     // complete the look: pieces not already in the bag
-    var inBag = c.map(function(it){ return it.id; }), recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut; }).slice(0, 2);
+    var inBag = c.map(function(it){ return it.id; }), recs = [];
+    c.forEach(function(it){ var bp = items.filter(function(q){ return q.id === it.id; })[0]; if (bp) lookFor(bp, 3).forEach(function(x){ if (inBag.indexOf(x.id) < 0 && recs.indexOf(x) < 0) recs.push(x); }); });
+    if (!recs.length) recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut; });
+    recs = recs.slice(0, 2);
     if (recs.length) body.innerHTML += '<div class="bag-recs"><span class="bag-eyebrow">Complete the look</span><div class="bag-rec-row">' + recs.map(recCard).join("") + '</div></div>';
     foot.innerHTML = fsBar(known ? total : null) + '<div class="bag-sub"><span>Subtotal</span><strong>' + (known ? money(total) : "—") + '</strong></div>' +
       '<p class="bag-note">We confirm your sizes and send a secure payment link, usually the same day.</p>' +

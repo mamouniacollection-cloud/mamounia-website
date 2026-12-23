@@ -601,7 +601,12 @@ var MM = {
     var paidId = new URLSearchParams(location.search).get("paid");
     if (paidId) {
       try { localStorage.removeItem("mamounia-cart-" + store); } catch(x){} window.__cart = [];
-      $("[data-cart]").innerHTML = '<div class="done" style="display:block"><h2>Thank you, your order is paid</h2><p class="muted">A receipt is on its way to your email. We will message you when your order ships.</p></div>';
+      var ono = String(paidId).replace(/^cs_(test_|live_)?/, "").slice(-8).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      $("[data-cart]").innerHTML = '<div class="done mm-ty" style="display:block"><span class="eyebrow">Order #' + ono + '</span><h2>Thank you, your order is paid</h2><p class="muted">Here is what happens next.</p>' +
+        '<ol class="mm-ty-steps"><li><b>Receipt in your email</b><span>On its way now. Check your spam folder if you don\'t see it in a few minutes.</span></li>' +
+        '<li><b>We prepare your pieces</b><span>We check, steam and pack each piece by hand, usually within 1 to 2 days. Handmade and pre-order pieces take longer; we\'ll tell you when.</span></li>' +
+        '<li><b>On its way to you</b><span>You get an email with your tracking link as soon as it ships. You can also follow it any time on our <a href="' + store + '-track.html?o=' + ono + '">Track your order</a> page.</span></li></ol>' +
+        '<a class="btn ghost" href="' + store + '-shop.html">Keep shopping</a></div>';
       document.querySelectorAll(".cart-count").forEach(function(el){ el.textContent = "0"; el.setAttribute("data-n", "0"); });
       if (sum) sum.hidden = true;
       try { localStorage.removeItem("mm-ref"); sessionStorage.removeItem("mm-code-" + store); } catch(x){}
@@ -988,19 +993,18 @@ var MM = {
   });
 })();
 
-/* Footer: how customers can pay (matches what is turned on in Stripe) */
+/* Footer: how customers can pay (matches what is turned on in Stripe), as small card logos */
 (function(){
   var bar = document.querySelector(".site-footer .copy"); if (!bar || bar.querySelector(".mm-pay")) return;
-  var list = ["Visa", "Mastercard", "Amex", "Discover", "Apple Pay", "Google Pay", "Amazon Pay", "Cash App Pay", "Link"];
-  var d = document.createElement("span"); d.className = "mm-pay"; d.setAttribute("aria-label", "We accept: " + list.join(", "));
-  d.innerHTML = '<em>Secure payment</em>' + list.map(function(x){ return '<i>' + x + '</i>'; }).join("");
+  var L = {"Visa": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"24\" y=\"20\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"13\" font-weight=\"900\" font-style=\"italic\" fill=\"#1A1F71\" letter-spacing=\"-.3\">VISA</text></svg>", "Mastercard": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><circle cx=\"19.5\" cy=\"15\" r=\"8\" fill=\"#EB001B\"/><circle cx=\"28.5\" cy=\"15\" r=\"8\" fill=\"#F79E1B\"/><path d=\"M24 8.4a8 8 0 0 1 0 13.2 8 8 0 0 1 0-13.2z\" fill=\"#FF5F00\"/></svg>", "American Express": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#1F72CD\"/><text x=\"24\" y=\"14\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7\" font-weight=\"900\" fill=\"#fff\" letter-spacing=\".4\">AMERICAN</text><text x=\"24\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7\" font-weight=\"900\" fill=\"#fff\" letter-spacing=\".4\">EXPRESS</text></svg>", "Discover": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"4.5\" y=\"18.5\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7.6\" font-weight=\"700\" fill=\"#231F20\">DISC</text><circle cx=\"27.6\" cy=\"15.9\" r=\"3.5\" fill=\"#F48120\"/><text x=\"31.4\" y=\"18.5\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7.6\" font-weight=\"700\" fill=\"#231F20\">VER</text></svg>", "Apple Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#000\"/><path fill=\"#fff\" d=\"M15.3 10.6c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.4-.8 2.1.8.1 1.6-.4 2.2-1zm.7 1.2c-1.2-.1-2.2.7-2.7.7-.6 0-1.4-.6-2.3-.6-1.2 0-2.3.7-2.9 1.8-1.2 2.1-.3 5.3.9 7 .6.8 1.3 1.8 2.2 1.7.9 0 1.2-.6 2.3-.6s1.4.6 2.3.6c1 0 1.6-.9 2.1-1.7.7-1 1-1.9 1-1.9s-1.9-.8-2-3c0-1.9 1.5-2.7 1.6-2.8-.9-1.3-2.3-1.4-2.5-1.4z\"/><text x=\"31\" y=\"19.5\" text-anchor=\"middle\" font-family=\"-apple-system,Helvetica,Arial,sans-serif\" font-size=\"10\" font-weight=\"500\" fill=\"#fff\">Pay</text></svg>", "Google Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><path d=\"M17.6 15.2c0-.5 0-.9-.1-1.3H12v2.5h3.2a2.7 2.7 0 0 1-1.2 1.8v1.5h1.9c1.1-1 1.7-2.5 1.7-4.5z\" fill=\"#4285F4\"/><path d=\"M12 20.9c1.6 0 3-.5 3.9-1.4l-1.9-1.5c-.5.4-1.2.6-2 .6-1.6 0-2.9-1-3.3-2.4H6.7v1.5A5.9 5.9 0 0 0 12 20.9z\" fill=\"#34A853\"/><path d=\"M8.7 16.2a3.5 3.5 0 0 1 0-2.3v-1.5H6.7a5.9 5.9 0 0 0 0 5.3z\" fill=\"#FBBC04\"/><path d=\"M12 11.5c.9 0 1.6.3 2.2.9l1.7-1.7A5.9 5.9 0 0 0 6.7 12.4l2 1.5c.4-1.4 1.7-2.4 3.3-2.4z\" fill=\"#EA4335\"/><text x=\"30.5\" y=\"19.5\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"10\" font-weight=\"500\" fill=\"#5F6368\">Pay</text></svg>", "Amazon Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"24\" y=\"15\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"8.6\" font-weight=\"700\" fill=\"#232F3E\">amazon</text><path d=\"M14.5 18.2c5.5 3 13.5 3 19 0\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M31.6 17.3l2.2.7-.6 2.2\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><text x=\"24\" y=\"26.4\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"5.6\" font-weight=\"700\" fill=\"#232F3E\">pay</text></svg>", "Cash App Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#00D64F\"/><text x=\"24\" y=\"21\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"15\" font-weight=\"900\" fill=\"#fff\">$</text></svg>", "Link": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#00D66F\"/><text x=\"24\" y=\"19.5\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#011E0F\">link</text></svg>"};
+  var d = document.createElement("span"); d.className = "mm-pay"; d.setAttribute("role", "list"); d.setAttribute("aria-label", "We accept: " + Object.keys(L).join(", "));
+  d.innerHTML = '<em>Secure payment</em>' + Object.keys(L).map(function(k){ return '<i role="listitem" title="' + k + '">' + L[k].replace("<svg ", '<svg aria-label="' + k + '" ') + '</i>'; }).join("");
   var kids = bar.children; if (kids.length > 1) bar.insertBefore(d, kids[kids.length - 1]); else bar.appendChild(d);
 })();
 
 /* "Draped in Heritage" under the logo in the footer (both stores) */
 (function(){
   var lg = document.querySelector(".site-footer .foot-logo"); if (!lg || document.querySelector(".foot-tag")) return;
-  if (!document.getElementById("mm-allura")) { var l = document.createElement("link"); l.id = "mm-allura"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Allura&display=swap"; document.head.appendChild(l); }
   var t = document.createElement("span"); t.className = "foot-tag"; t.textContent = "Draped in Heritage"; lg.parentNode.insertBefore(t, lg.nextSibling);
 })();
 
@@ -1039,7 +1043,7 @@ var MM = {
       real.click();
       if (need && !document.body.classList.contains("bag-open")) real.scrollIntoView({block: "center", behavior: "smooth"});
     });
-    function onScroll(){ var r = (pp.querySelector("[data-add]") || real).getBoundingClientRect(), off = r.bottom < 0 && r.height > 0; bar.classList.toggle("on", off); bar.setAttribute("aria-hidden", off ? "false" : "true"); }
+    function onScroll(){ var r = (pp.querySelector("[data-add]") || real).getBoundingClientRect(), ft = document.querySelector(".site-footer .copy"), nearEnd = ft && ft.getBoundingClientRect().top < innerHeight, off = r.bottom < 0 && r.height > 0 && !nearEnd; bar.classList.toggle("on", off); bar.setAttribute("aria-hidden", off ? "false" : "true"); }
     addEventListener("scroll", onScroll, {passive: true}); onScroll();
     return true;
   }
@@ -1072,4 +1076,95 @@ var MM = {
   }
   f.addEventListener("submit", function(e){ e.preventDefault(); var no = f.no.value.trim(), em = f.email.value.trim(); if (!no || !em) { err.textContent = "Type your order number and your email."; return; } ask({no: no, email: em}); });
   var q = new URLSearchParams(location.search); if (q.get("o")) { f.no.value = q.get("o"); if (q.get("k")) { f.hidden = true; ask({no: q.get("o"), k: q.get("k")}); } }
+})();
+
+/* Gift card (on the gift pages) */
+(function(){
+  var box = document.querySelector(".mm-gc"); if (!box) return;
+  var f = box.querySelector("form"), err = f.querySelector(".mm-err"), other = f.querySelector(".mm-gc-other input"), amt = 100;
+  var show = function(){ f.querySelector("[data-gc-total]").textContent = "$" + amt; box.querySelector(".mm-gc-amt").textContent = "$" + amt; };
+  f.querySelectorAll(".mm-gc-amts button").forEach(function(b){ b.addEventListener("click", function(){ f.querySelectorAll(".mm-gc-amts button").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); other.value = ""; amt = +b.dataset.a; show(); }); });
+  other.addEventListener("input", function(){ var v = Math.round(+other.value || 0); if (v) { f.querySelectorAll(".mm-gc-amts button").forEach(function(x){ x.classList.remove("on"); }); amt = v; show(); } });
+  var d = f.sendOn; if (d) d.min = new Date().toISOString().slice(0, 10);
+  if (/[?&]gift=sent/.test(location.search)) { f.innerHTML = '<span class="eyebrow">Gift card</span><h2>Thank you, it\'s on its way</h2><p class="muted">We emailed the gift card' + "" + '. You also get a receipt from us by email.</p>'; box.scrollIntoView(); return; }
+  f.addEventListener("submit", function(e){
+    e.preventDefault(); err.textContent = "";
+    if (!(amt >= 25 && amt <= 1000)) { err.textContent = "Pick an amount between $25 and $1,000."; return; }
+    if (!f.toName.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.toEmail.value.trim())) { err.textContent = "Type their name and email."; return; }
+    if (!f.from.value.trim()) { err.textContent = "Type your name, so they know who it's from."; return; }
+    var b = f.querySelector("button[type=submit]"); b.disabled = true;
+    fetch(String(window.MM_API || "").replace(/\/$/, "") + "/api/public/giftcard", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({store: box.dataset.store, amount: amt, toName: f.toName.value, toEmail: f.toEmail.value, message: f.message.value, from: f.from.value, sendOn: f.sendOn.value})})
+      .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
+      .then(function(r){ if (r.ok && r.j.url) location.href = r.j.url; else { err.textContent = r.j.error || "Couldn't start the payment."; b.disabled = false; } })
+      .catch(function(){ err.textContent = "Couldn't connect. Please try again."; b.disabled = false; });
+  });
+})();
+
+/* Wishlist: a heart on every piece; saved pieces open from the heart in the header (kept on this device) */
+(function(){
+  var store = document.body.getAttribute("data-store"); if (!store) return;
+  var KEY = "mm-wish-" + store, HEART = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="var(--wf,none)" stroke="currentColor" stroke-width="1.6"/></svg>';
+  function get(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+  function put(l){ try { localStorage.setItem(KEY, JSON.stringify(l)); } catch(e){} paint(); }
+  function has(id){ return get().indexOf(id) > -1; }
+  function toggle(id){ var l = get(), i = l.indexOf(id); if (i > -1) l.splice(i, 1); else l.unshift(id); put(l.slice(0, 60)); }
+  function esc(v){ return String(v == null ? "" : v).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); }
+  function paint(){
+    var l = get();
+    document.querySelectorAll(".wl-btn").forEach(function(b){ var on = l.indexOf(b.dataset.wl) > -1; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    var n = document.querySelector(".wl-head em"), t = l.length ? String(l.length) : ""; if (n && n.textContent !== t) n.textContent = t;
+    if (panel && !panel.hidden) fill();
+  }
+  // hearts on product cards
+  function addHearts(root){
+    (root || document).querySelectorAll(".card[data-pid] .img").forEach(function(im){
+      if (im.querySelector(".wl-btn")) return; var id = im.parentNode.getAttribute("data-pid");
+      var b = document.createElement("span"); b.className = "wl-btn"; b.dataset.wl = id; b.setAttribute("role", "button"); b.tabIndex = 0; b.setAttribute("aria-label", "Save to wishlist"); b.innerHTML = HEART;
+      im.appendChild(b);
+    });
+    paint();
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest(".wl-btn"); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); toggle(b.dataset.wl);
+    b.classList.add("pop"); setTimeout(function(){ b.classList.remove("pop"); }, 400);
+  }, true);
+  var wlRaf = 0; new MutationObserver(function(){ if (!wlRaf) wlRaf = requestAnimationFrame(function(){ wlRaf = 0; if (document.querySelector(".card[data-pid] .img:not(:has(.wl-btn))")) addHearts(); }); }).observe(document.body, {childList: true, subtree: true});
+  // product page: a "Save" button under Add to bag
+  var pid = new URLSearchParams(location.search).get("id");
+  if (pid && document.querySelector("[data-product]")) {
+    (function wait(n){ var add = document.querySelector("[data-product] [data-add]"); if (!add) { if (n < 40) setTimeout(function(){ wait(n + 1); }, 250); return; }
+      if (document.querySelector(".wl-save")) return;
+      var s = document.createElement("button"); s.type = "button"; s.className = "btn ghost wl-btn wl-save"; s.dataset.wl = pid; s.innerHTML = HEART + '<span>Save to wishlist</span>';
+      add.parentNode.insertBefore(s, add.nextSibling); paint();
+      new MutationObserver(function(){ var t = s.querySelector("span"); if (t) t.textContent = s.classList.contains("on") ? "Saved" : "Save to wishlist"; }).observe(s, {attributes: true, attributeFilter: ["class"]});
+    })(0);
+  }
+  // header heart + panel
+  var bagLink = document.querySelector('.icon-btn[aria-label="Shopping bag"]'), panel = null;
+  if (bagLink) {
+    var h = document.createElement("button"); h.type = "button"; h.className = "icon-btn wl-head"; h.setAttribute("aria-label", "Wishlist"); h.innerHTML = HEART + "<em></em>";
+    bagLink.parentNode.insertBefore(h, bagLink);
+    h.addEventListener("click", function(){ open(); });
+  }
+  function fill(){
+    var all = ((window.PRODUCTS || {})[store] || []), l = get().map(function(id){ return all.filter(function(p){ return p.id === id && !p.hidden; })[0]; }).filter(Boolean);
+    var body = panel.querySelector(".wl-body");
+    body.innerHTML = l.length ? '<ul class="wl-list">' + l.map(function(p){ var ph = (((p.variants || [])[0] || {}).photos || [])[0] || (p.photos || [])[0];
+      return '<li><a href="' + store + '-product.html?id=' + encodeURIComponent(p.id) + '">' + (ph ? '<img src="' + esc(window.MM_IMG(ph)) + '" alt="">' : '<span class="ph"></span>') + '<span><b>' + esc(p.name) + '</b><small>' + (p.price ? "$" + (+p.price).toFixed(2).replace(/\.00$/, "") : "") + (p.soldOut ? " · Out of stock" : "") + '</small></span></a><button type="button" class="wl-x" data-wlx="' + esc(p.id) + '" aria-label="Remove">×</button></li>'; }).join("") + '</ul>'
+      : '<p class="wl-empty">Tap the heart on any piece to save it here.</p>';
+  }
+  function open(){
+    if (!panel) {
+      panel = document.createElement("div"); panel.className = "wl-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Wishlist");
+      panel.innerHTML = '<div class="wl-shade" data-wlc></div><aside><div class="wl-top"><h2>Wishlist</h2><button type="button" class="wl-close" data-wlc aria-label="Close">×</button></div><div class="wl-body"></div></aside>';
+      document.body.appendChild(panel);
+      panel.addEventListener("click", function(e){ if (e.target.closest("[data-wlc]")) close(); var x = e.target.closest("[data-wlx]"); if (x) toggle(x.dataset.wlx); });
+      document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !panel.hidden) close(); });
+    }
+    fill(); panel.hidden = false; requestAnimationFrame(function(){ panel.classList.add("open"); });
+  }
+  function close(){ panel.classList.remove("open"); setTimeout(function(){ panel.hidden = true; }, 300); }
+  addHearts();
 })();
