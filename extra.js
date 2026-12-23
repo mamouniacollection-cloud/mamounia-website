@@ -1276,3 +1276,12 @@ var MM = {
   var hero = document.querySelector(".hero"), badge = key === "sale" ? (S.sale_text || "") : L.badge;
   if (hero && badge && !hero.querySelector(".th-badge")) { var b = document.createElement("div"); b.className = "th-badge"; b.innerHTML = '<span class="th-b1">' + esc(badge) + '</span>' + (L.sub ? '<span class="th-b2">' + esc(L.sub) + '</span>' : ""); hero.appendChild(b); }
 })();
+
+/* size guide in / cm switch (inches by default, remembered) */
+(function(){
+  function apply(u){document.querySelectorAll(".mm-sg").forEach(function(g){g.classList.toggle("u-is-in",u==="in");g.classList.toggle("u-is-cm",u==="cm");g.querySelectorAll(".mm-unit button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.u===u?"true":"false")})})}
+  var u="in";try{u=localStorage.getItem("mm-unit")||"in"}catch(e){}
+  function init(){apply(u)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mm-unit button");if(!b)return;u=b.dataset.u;try{localStorage.setItem("mm-unit",u)}catch(e){}apply(u)});
+})();
