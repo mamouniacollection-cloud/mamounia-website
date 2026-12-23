@@ -1268,7 +1268,7 @@ body[data-store="men"] .coll-head::before{background:linear-gradient(90deg,rgba(
 @media (max-width:700px){.site-footer .copy{justify-content:center;text-align:center}}
 
 /* tagline under the footer logo */
-.foot-tag{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:20px;letter-spacing:.06em;line-height:1.2;color:#D9B56A;margin:-2px 0 14px}
+.foot-tag{display:block;text-align:center;max-width:none;white-space:nowrap;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:20px;letter-spacing:.06em;line-height:1.2;color:#D9B56A;margin:-2px 0 14px}
 /* WhatsApp button */
 .mm-wa{position:fixed;right:18px;bottom:18px;z-index:60;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1F7A4D;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.18);transition:transform .25s,bottom .3s}
 .mm-wa:hover{transform:translateY(-2px)}
@@ -1432,3 +1432,59 @@ html.mm-rv .rv{transition:opacity .8s ease!important}
 @keyframes figIn{from{opacity:0}to{opacity:1}}
 @keyframes tagIn{from{opacity:0}to{opacity:1}}
 .site-header .head-row{transition:none!important}
+
+/* ===== Website looks (chosen in the admin: Website → Website look) ===== */
+html.th body[data-store]{--th-a:#B8954A}
+/* page tops get the look's star pattern */
+html.th body[data-store] .coll-head{background:var(--th-pat) 0 0/72px 72px!important}
+/* decorations under the menu */
+.th-deco{position:absolute;left:0;right:0;top:100%;height:0;overflow:visible;pointer-events:none;z-index:1}
+.th-deco svg{display:block;width:100%;height:auto;max-height:80px}
+.th-deco-lanterns svg{max-height:86px}
+.site-header.compact .th-deco{opacity:0;transition:opacity .3s}
+@media (max-width:760px){.th-deco svg{max-height:46px}}
+/* medallion on the home photo */
+.th-badge{position:absolute;right:max(24px,4vw);top:110px;z-index:3;width:168px;height:168px;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(20,16,12,.55);border:1px solid rgba(233,199,123,.8);box-shadow:0 0 0 6px rgba(233,199,123,.18);color:#F6E7C1;backdrop-filter:blur(2px)}
+.th-b1{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:22px;line-height:1.1}
+.th-b2{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:8px;opacity:.85}
+@media (max-width:760px){.th-badge{width:118px;height:118px;top:auto;bottom:24px;right:14px;padding:10px}.th-b1{font-size:16px}.th-b2{font-size:8.5px}}
+/* sale / opening ribbon */
+.th-ribbon{display:flex;justify-content:center;align-items:center;gap:14px;padding:9px 16px;font-size:13.5px;letter-spacing:.06em;text-decoration:none;color:#fff;background:#8E2A2A;position:relative;z-index:30}
+.th-ribbon em{font-style:normal;text-decoration:underline;text-underline-offset:3px}
+html.th-opening .th-ribbon{background:linear-gradient(90deg,#9A7632,#C9A24A,#9A7632);color:#1C140C}
+
+/* --- Ramadan: night navy and gold --- */
+html.th-ramadan body[data-store]{--primary:#1B2A4A;--primary-dark:#111C33;--hero-bg:#1B2A4A;--accent:#C9A24A;--on-dark:#EDE3C8}
+html.th-ramadan body[data-store] .announce,html.th-ramadan body[data-store] .site-footer{background:#111C33!important;color:#EDE3C8!important}
+html.th-ramadan body[data-store] .btn:not(.ghost):not(.light){background:#1B2A4A!important;border-color:#1B2A4A!important;color:#fff!important}
+html.th-ramadan body[data-store] .coll-head h1,html.th-ramadan body[data-store] .coll-head .coll-intro,html.th-ramadan body[data-store] .coll-head .crumbs,html.th-ramadan body[data-store] .coll-head .crumbs a{color:#F3EAD3!important}
+html.th-ramadan body[data-store] .coll-head::before{background:linear-gradient(90deg,#111C33 30%,rgba(17,28,51,.2))!important}
+/* --- Eid al-Fitr: gold and celebration --- */
+html.th-eid body[data-store]{--accent:#B8954A}
+html.th-eid body[data-store] .announce{background:linear-gradient(90deg,#8A6A2A,#C9A24A,#8A6A2A)!important;color:#1C140C!important}
+html.th-eid body[data-store] .announce a{color:#1C140C!important}
+/* --- Eid al-Adha: deep teal and sand --- */
+html.th-adha body[data-store]{--primary:#245C50;--primary-dark:#183F37;--hero-bg:#245C50}
+html.th-adha body[data-store] .announce,html.th-adha body[data-store] .site-footer{background:#183F37!important;color:#E7EEE9!important}
+html.th-adha body[data-store] .btn:not(.ghost):not(.light){background:#245C50!important;border-color:#245C50!important;color:#fff!important}
+/* --- Winter: deeper, warmer tones --- */
+html.th-winter body[data-store="women"]{--primary:#6B2340;--primary-dark:#45152A}
+html.th-winter body[data-store="men"]{--primary:#0B3B2B;--primary-dark:#072619}
+html.th-winter body[data-store] .announce,html.th-winter body[data-store] .site-footer{background:var(--primary-dark)!important}
+/* --- Summer: light and airy --- */
+html.th-summer body[data-store]{--bg:#FFFCF6;--accent:#C98A4B}
+html.th-summer body[data-store] .announce{background:#E9D6B8!important;color:#3A2A18!important}
+html.th-summer body[data-store] .announce a{color:#3A2A18!important}
+/* --- Weddings & henna: blush and gold --- */
+html.th-wedding body[data-store]{--accent:#B8954A}
+html.th-wedding body[data-store] .announce{background:#B5717A!important;color:#FFF5F2!important}
+/* --- Sale: deep red accents --- */
+html.th-sale body[data-store] .announce{background:#5E1616!important;color:#FBE7E4!important}
+html.th-sale body[data-store] .price .now{color:#B42323!important;font-weight:600}
+html.th-sale .th-badge{background:rgba(142,42,42,.85);border-color:#F3C9C2;color:#fff}
+/* --- Opening: gold --- */
+html.th-opening body[data-store] .announce{background:#2A211C!important}
+.foot-brandcol{display:inline-flex;flex-direction:column;align-items:center;align-self:flex-start;max-width:100%}
+.foot-brandcol .foot-tag{width:auto!important;margin:-2px 0 14px}
+/* fabric names in Moroccan calligraphy */
+.fab-ar{font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-weight:400;font-size:.95em;color:var(--accent);margin-left:12px;letter-spacing:0;white-space:nowrap;vertical-align:-2px}

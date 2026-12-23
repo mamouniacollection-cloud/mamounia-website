@@ -215,6 +215,7 @@ var MM = {
     } catch(e){}
   })();
   MM.SEASONS.forEach(function(s){ if (t >= s.from && t <= s.to) season = s; });
+  window.MM_SEASON = season; window.MM_DATES = MM.DATES || null;
   var MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   // Numbers and dates go in their own <b> so the words around them can be translated
   function fill(text){
@@ -1006,7 +1007,9 @@ var MM = {
 /* "Draped in Heritage" under the logo in the footer (both stores) */
 (function(){
   var lg = document.querySelector(".site-footer .foot-logo"); if (!lg || document.querySelector(".foot-tag")) return;
-  var t = document.createElement("span"); t.className = "foot-tag"; t.textContent = "Draped in Heritage"; lg.parentNode.insertBefore(t, lg.nextSibling);
+  var t = document.createElement("span"); t.className = "foot-tag"; t.textContent = "Draped in Heritage";
+  // logo and words in one column, so the words sit exactly centered under the logo
+  var w = document.createElement("div"); w.className = "foot-brandcol"; lg.parentNode.insertBefore(w, lg); w.appendChild(lg); w.appendChild(t);
 })();
 
 /* WhatsApp: a small round button in the corner, only once the WhatsApp link is filled in the admin */
@@ -1210,4 +1213,64 @@ var MM = {
     if (a && !a.disabled) { var qid = a.closest("[data-qv-id]"); send("add", pid || (qid && qid.getAttribute("data-qv-id")) || ""); }
     if (e.target.closest && e.target.closest("[data-checkout], .bag-go[href*='checkout']")) send("checkout");
   }, true);
+})();
+
+/* ---------- Website looks: Ramadan, Eid, Eid al-Adha, winter, summer, weddings, sale, opening ----------
+   Chosen in the admin (Website → Website look). "Automatic" follows the Islamic calendar and the seasons. */
+(function(){
+  var S = window.MM_SETTINGS || {}, pick = S.site_theme || "auto";
+  var q = new URLSearchParams(location.search).get("look"); if (q) pick = q;   // ?look=ramadan to preview a look
+  var LOOKS = {
+    ramadan: {badge: "Ramadan Mubarak", sub: "Taraweeh & iftar pieces", deco: "lanterns"},
+    eid: {badge: "Eid Mubarak", sub: "Dress for the day", deco: "bunting"},
+    adha: {badge: "Eid al-Adha Mubarak", sub: "Pieces for the blessed days", deco: "stars"},
+    winter: {badge: "Djellaba season", sub: "Melifa · wool · velour", deco: "arches"},
+    summer: {badge: "The summer edit", sub: "Light & breathable", deco: "arches"},
+    wedding: {badge: "Wedding & henna season", sub: "One color for the whole family", deco: "henna"},
+    sale: {badge: "", sub: "", deco: "ribbon"},
+    opening: {badge: "Now open", sub: "Welcome to Mamounia", deco: "ribbon"}
+  };
+  var key = pick;
+  if (pick === "auto") {
+    var sk = (window.MM_SEASON || {}).key || "", D = window.MM_DATES || {}, today = new Date().toISOString().slice(0, 10);
+    var nearAdha = D.adha && Math.abs(new Date(D.adha) - new Date(today)) < 15 * 864e5;
+    key = S.sale_on ? "sale" : {preramadan: "ramadan", ramadan: "ramadan", pickup: nearAdha ? "adha" : "ramadan", chandraat: "eid", eid: nearAdha ? "adha" : "eid", dhulhijjah: "adha", spring: "wedding", summer: "summer", winter: "winter"}[sk] || "classic";
+  }
+  if (!LOOKS[key]) return;
+  var L = LOOKS[key], html = document.documentElement;
+  html.classList.add("th", "th-" + key); html.setAttribute("data-look", key);
+  var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); };
+  // a gold star pattern for the page tops, in this look's colors
+  var pat = {ramadan: ["#1B2A4A", "#C9A24A"], eid: ["#EAD9B8", "#B8954A"], adha: ["#E2EBE6", "#2F6B5B"], winter: ["#E8DDD3", "#7A3B2E"], summer: ["#FBF0DE", "#C98A4B"], wedding: ["#F6E4E2", "#B8954A"], sale: ["#F7E1DD", "#9B2C2C"], opening: ["#F1E6CC", "#B8954A"]}[key];
+  if (pat) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><rect width="72" height="72" fill="' + pat[0] + '"/><g fill="none" stroke="' + pat[1] + '" stroke-width="1.2" opacity=".55"><path d="M36 14l6 10 12 2-8 8 2 12-12-6-12 6 2-12-8-8 12-2z"/><circle cx="36" cy="36" r="5"/><path d="M0 0l8 8M72 0l-8 8M0 72l8-8M72 72l-8-8"/></g></svg>';
+    html.style.setProperty("--th-pat", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+  }
+  // decorations under the menu bar
+  var DECO = {
+    lanterns: function(){ var g = "", n = 9; for (var i = 0; i < n; i++) { var x = 60 + i * 110, h = 26 + (i % 3) * 14; g += '<path d="M' + x + ' 0v' + h + '" stroke="#C9A24A" stroke-width="1"/><g transform="translate(' + (x - 9) + ' ' + h + ')"><path d="M9 0l5 5h-10z" fill="#C9A24A"/><path d="M4 5h10l3 12-3 12H4L1 17z" fill="#1B2A4A" stroke="#C9A24A" stroke-width="1.2"/><path d="M9 7v20M3 17h12" stroke="#E9C77B" stroke-width=".8" opacity=".8"/><path d="M6 29h6l-3 5z" fill="#C9A24A"/></g>'; }
+      return '<svg viewBox="0 0 1050 80" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 2 Q525 22 1050 2" stroke="#C9A24A" fill="none" stroke-width="1"/>' + g + '</svg>'; },
+    bunting: function(){ var g = "", c = ["#B8954A", "#0E4A36", "#8C3B5A"]; for (var i = 0; i < 24; i++) { var x = i * 44; g += '<path d="M' + x + ' 4 L' + (x + 40) + ' 4 L' + (x + 20) + ' 34 Z" fill="' + c[i % 3] + '" opacity=".9"/><path d="M' + (x + 20) + ' 14l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#F6E7C1"/>'; }
+      return '<svg viewBox="0 0 1050 40" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 4H1050" stroke="#B8954A"/>' + g + '</svg>'; },
+    stars: function(){ var g = ""; for (var i = 0; i < 16; i++) { var x = 30 + i * 66, y = 10 + (i % 2) * 10; g += '<path d="M' + x + ' ' + y + 'l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="none" stroke="#2F6B5B" stroke-width="1.2"/>'; }
+      return '<svg viewBox="0 0 1050 44" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + g + '</svg>'; },
+    arches: function(){ var g = "", c = key === "summer" ? "#C98A4B" : "#7A3B2E"; for (var i = 0; i < 22; i++) { var x = 8 + i * 48; g += '<path d="M' + x + ' 26V14a16 16 0 0 1 32 0v12" fill="none" stroke="' + c + '" stroke-width="1.1" opacity=".6"/><circle cx="' + (x + 16) + '" cy="4" r="1.6" fill="' + c + '" opacity=".7"/>'; }
+      return '<svg viewBox="0 0 1050 28" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 27H1050" stroke="' + c + '" stroke-width=".8" opacity=".4"/>' + g + '</svg>'; },
+    henna: function(){ var g = ""; for (var i = 0; i < 18; i++) { var x = i * 60; g += '<path d="M' + x + ' 14c10-12 20-12 30 0s20 12 30 0" fill="none" stroke="#B8954A" stroke-width="1.2"/><circle cx="' + (x + 15) + '" cy="6" r="2" fill="#B8954A"/><path d="M' + (x + 45) + ' 22c-3-4 0-8 3-8s5 5 0 9z" fill="#B8954A" opacity=".8"/>'; }
+      return '<svg viewBox="0 0 1050 28" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + g + '</svg>'; },
+    ribbon: function(){ return ""; }
+  };
+  var hdr = document.querySelector(".site-header");
+  if (hdr && DECO[L.deco] && L.deco !== "ribbon" && !document.querySelector(".th-deco")) { var d = document.createElement("div"); d.className = "th-deco th-deco-" + L.deco; d.innerHTML = DECO[L.deco](); hdr.appendChild(d); }
+  // sale / opening ribbon at the very top
+  if (key === "sale" || key === "opening") {
+    var txt = key === "sale" ? (S.sale_text || "The sale is on") : (S.opening_text || "We're open. Welcome to Mamounia");
+    var code = key === "sale" && S.sale_code ? ' · code <b>' + esc(S.sale_code) + '</b>' : "";
+    var href = (document.body.getAttribute("data-store") || "women") + (key === "sale" && S.sale_link === "clearance" ? "-clearance.html" : "-shop.html");
+    var annRow = document.querySelector(".announce .ann-row > span");   // the sale takes over the top bar (same height, nothing moves)
+    if (annRow) annRow.innerHTML = '<span class="mm-season">' + esc(txt) + code + '</span> <a class="mm-season-cta" href="' + href + '">Shop now →</a>';
+  }
+  // a medallion on the home page photo
+  var hero = document.querySelector(".hero"), badge = key === "sale" ? (S.sale_text || "") : L.badge;
+  if (hero && badge && !hero.querySelector(".th-badge")) { var b = document.createElement("div"); b.className = "th-badge"; b.innerHTML = '<span class="th-b1">' + esc(badge) + '</span>' + (L.sub ? '<span class="th-b2">' + esc(L.sub) + '</span>' : ""); hero.appendChild(b); }
 })();
