@@ -1433,57 +1433,87 @@ html.mm-rv .rv{transition:opacity .8s ease!important}
 @keyframes tagIn{from{opacity:0}to{opacity:1}}
 .site-header .head-row{transition:none!important}
 
-/* ===== Website looks (chosen in the admin: Website → Website look) ===== */
-html.th body[data-store]{--th-a:#B8954A}
-/* page tops get the look's star pattern */
-/* page tops keep the zellige pattern in every look */
-/* decorations under the menu */
-.th-deco{position:absolute;left:0;right:0;top:100%;height:0;overflow:visible;pointer-events:none;z-index:1}
-.th-deco svg{display:block;width:100%;height:auto;max-height:80px}
-.th-deco-lanterns svg{max-height:86px}
-.site-header.compact .th-deco{opacity:0;transition:opacity .3s}
-@media (max-width:760px){.th-deco svg{max-height:46px}}
-/* medallion on the home photo */
-.th-badge{position:absolute;right:max(24px,4vw);top:110px;z-index:3;width:168px;height:168px;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(20,16,12,.55);border:1px solid rgba(233,199,123,.8);box-shadow:0 0 0 6px rgba(233,199,123,.18);color:#F6E7C1;backdrop-filter:blur(2px)}
-.th-b1{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:22px;line-height:1.1}
-.th-b2{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:8px;opacity:.85}
-@media (max-width:760px){.th-badge{width:118px;height:118px;top:auto;bottom:24px;right:14px;padding:10px}.th-b1{font-size:16px}.th-b2{font-size:8.5px}}
-/* sale / opening ribbon */
-.th-ribbon{display:flex;justify-content:center;align-items:center;gap:14px;padding:9px 16px;font-size:13.5px;letter-spacing:.06em;text-decoration:none;color:#fff;background:#8E2A2A;position:relative;z-index:30}
-.th-ribbon em{font-style:normal;text-decoration:underline;text-underline-offset:3px}
-html.th-opening .th-ribbon{background:linear-gradient(90deg,#9A7632,#C9A24A,#9A7632);color:#1C140C}
-
-/* --- Ramadan: night navy and gold --- */
-html.th-ramadan body[data-store]{--primary:#1B2A4A;--primary-dark:#111C33;--hero-bg:#1B2A4A;--accent:#C9A24A;--on-dark:#EDE3C8}
-html.th-ramadan body[data-store] .announce,html.th-ramadan body[data-store] .site-footer{background:#111C33!important;color:#EDE3C8!important}
-html.th-ramadan body[data-store] .btn:not(.ghost):not(.light){background:#1B2A4A!important;border-color:#1B2A4A!important;color:#fff!important}
-html.th-ramadan body[data-store] .coll-head h1,html.th-ramadan body[data-store] .coll-head .coll-intro,html.th-ramadan body[data-store] .coll-head .crumbs,html.th-ramadan body[data-store] .coll-head .crumbs a{color:#F3EAD3!important}
-html.th-ramadan body[data-store] .coll-head::before{background:linear-gradient(90deg,#111C33 30%,rgba(17,28,51,.2))!important}
-/* --- Eid al-Fitr: gold and celebration --- */
-html.th-eid body[data-store]{--accent:#B8954A}
-html.th-eid body[data-store] .announce{background:linear-gradient(90deg,#8A6A2A,#C9A24A,#8A6A2A)!important;color:#1C140C!important}
-html.th-eid body[data-store] .announce a{color:#1C140C!important}
-/* --- Eid al-Adha: deep teal and sand --- */
-html.th-adha body[data-store]{--primary:#245C50;--primary-dark:#183F37;--hero-bg:#245C50}
-html.th-adha body[data-store] .announce,html.th-adha body[data-store] .site-footer{background:#183F37!important;color:#E7EEE9!important}
-html.th-adha body[data-store] .btn:not(.ghost):not(.light){background:#245C50!important;border-color:#245C50!important;color:#fff!important}
-/* --- Winter: deeper, warmer tones --- */
-html.th-winter body[data-store="women"]{--primary:#6B2340;--primary-dark:#45152A}
-html.th-winter body[data-store="men"]{--primary:#0B3B2B;--primary-dark:#072619}
-html.th-winter body[data-store] .announce,html.th-winter body[data-store] .site-footer{background:var(--primary-dark)!important}
-/* --- Summer: light and airy --- */
-html.th-summer body[data-store]{--bg:#FFFCF6;--accent:#C98A4B}
-html.th-summer body[data-store] .announce{background:#E9D6B8!important;color:#3A2A18!important}
-html.th-summer body[data-store] .announce a{color:#3A2A18!important}
-/* --- Weddings & henna: blush and gold --- */
-html.th-wedding body[data-store]{--accent:#B8954A}
-html.th-wedding body[data-store] .announce{background:#B5717A!important;color:#FFF5F2!important}
-/* --- Sale: deep red accents --- */
-html.th-sale body[data-store] .announce{background:#5E1616!important;color:#FBE7E4!important}
-html.th-sale body[data-store] .price .now{color:#B42323!important;font-weight:600}
-html.th-sale .th-badge{background:rgba(142,42,42,.85);border-color:#F3C9C2;color:#fff}
-/* --- Opening: gold --- */
-html.th-opening body[data-store] .announce{background:#2A211C!important}
+/* ===== Website looks (chosen in the admin: Website → Website look) =====
+   Each look: full palette, zellige border under the menu and above the footer, tinted page tops, greeting + ornament on the home photo, an "edit" band on the home page. */
+html.th body[data-store]{--brand:var(--th-dark);--brand-dark:var(--th-dark);--primary:var(--th-dark);--primary-dark:var(--th-dark);--accent:var(--th-gold)}
+/* palettes */
+html.th-ramadan body[data-store]{--bg:#EFE9DC;--surface:#F8F4EA;--soft:#E4DCC8;--line:#D6CBB2;--ink:#151C2E;--muted:#535A70;--brand:#1B2A4A;--primary:#1B2A4A;--accent-ink:#8E6D25}
+html.th-eid body[data-store]{--bg:#F3EEE0;--surface:#FBF8EF;--soft:#E8E0C8;--line:#DACDAA;--ink:#18271F;--muted:#56614F;--brand:#0E4A36;--primary:#0E4A36;--accent-ink:#8E6D25}
+html.th-adha body[data-store]{--bg:#EDF0EA;--surface:#F7F9F5;--soft:#DCE5DE;--line:#C9D7CE;--ink:#15302A;--muted:#4E6560;--brand:#245C50;--primary:#245C50;--accent-ink:#86642A}
+html.th-winter body[data-store="women"]{--bg:#EEE3D8;--surface:#F7F0E8;--soft:#E3D3C4;--line:#D5C1AE;--ink:#2A1719;--muted:#6B5352;--brand:#5A1F33;--primary:#5A1F33;--accent-ink:#8A5A26}
+html.th-winter body[data-store="men"]{--bg:#ECE6DA;--surface:#F6F2EA;--soft:#DED6C6;--line:#CFC5B0;--ink:#16241D;--muted:#55605A;--brand:#0B3B2B;--primary:#0B3B2B;--accent-ink:#8A5A26}
+html.th-summer body[data-store]{--bg:#FBF5EA;--surface:#FFFDF8;--soft:#F4E7D0;--line:#EAD8BA;--ink:#3A2A18;--muted:#7A6650;--brand:#A9572F;--primary:#A9572F;--accent-ink:#9A6328}
+html.th-wedding body[data-store]{--bg:#F8EDEA;--surface:#FFF8F6;--soft:#F1DCD8;--line:#E6C8C2;--ink:#3A2228;--muted:#7A5A60;--brand:#8E4455;--primary:#8E4455;--accent-ink:#8A6428}
+html.th-sale body[data-store]{--brand:#8E1F1F;--primary:#8E1F1F;--accent-ink:#8E1F1F}
+html.th-opening body[data-store]{--bg:#F2EADB;--surface:#FAF5EA;--soft:#E7DCC5;--line:#D9CAA8;--ink:#1C140C;--muted:#5E5244;--brand:#1C140C;--primary:#1C140C;--accent-ink:#8E6D25}
+/* top bar */
+html.th body[data-store] .announce{background:var(--th-dark)!important;color:var(--th-light)!important}
+html.th body[data-store] .announce a{color:var(--th-gold)!important}
+html.th-eid body[data-store] .announce,html.th-opening body[data-store] .announce{background:linear-gradient(90deg,var(--th-dark),#2a2112 50%,var(--th-dark))!important}
+html.th-sale body[data-store] .announce{background:#8E1F1F!important;color:#FFF1EC!important}
+html.th-sale body[data-store] .announce a{color:#FFE3C2!important}
+/* zellige border under the menu (every page) and above the footer */
+html.th .site-header{position:relative}
+html.th .site-header::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:var(--th-strip) 0 0/36px 14px repeat-x;pointer-events:none;z-index:2}
+html.th body[data-home].mm-overlay .site-header:not(.compact)::after{opacity:.9}
+html.th .site-footer::before{height:14px!important;background:var(--th-strip) 0 0/36px 14px repeat-x!important;top:-14px!important}
+html.th body[data-store] .site-footer,html.th body[data-store] .nl-band{background-color:var(--th-dark)!important}
+html.th body[data-store] .site-footer{color:var(--th-light)}
+/* page tops: the zellige stays, tinted in the look's colors */
+html.th body[data-store] .coll-head{background:var(--soft) var(--th-pat) 0 0/80px 80px!important;padding-top:14px}
+html.th body[data-store] .coll-head::after{content:"";position:absolute;inset:0;pointer-events:none}
+html.th body[data-store] .coll-head::before{background:linear-gradient(90deg,var(--soft) 0%,var(--soft) 38%,color-mix(in srgb,var(--soft) 70%,transparent) 72%,color-mix(in srgb,var(--soft) 45%,transparent))!important}
+html.th body[data-store] .coll-head h1{color:var(--ink)}
+html.th body[data-store] .mm-ar{color:var(--accent-ink)}
+/* dark page tops for the night looks */
+html.th-ramadan body[data-store] .coll-head,html.th-opening body[data-store] .coll-head{background:var(--th-dark) var(--th-pat) 0 0/80px 80px!important}
+html.th-ramadan body[data-store] .coll-head::before,html.th-opening body[data-store] .coll-head::before{background:linear-gradient(90deg,var(--th-dark) 0%,var(--th-dark) 40%,color-mix(in srgb,var(--th-dark) 80%,transparent) 75%,color-mix(in srgb,var(--th-dark) 62%,transparent))!important}
+html.th-ramadan body[data-store] .coll-head h1,html.th-ramadan body[data-store] .coll-head .coll-intro,html.th-ramadan body[data-store] .coll-head .crumbs,html.th-ramadan body[data-store] .coll-head .crumbs a,html.th-ramadan body[data-store] .coll-head .eyebrow,
+html.th-opening body[data-store] .coll-head h1,html.th-opening body[data-store] .coll-head .coll-intro,html.th-opening body[data-store] .coll-head .crumbs,html.th-opening body[data-store] .coll-head .crumbs a,html.th-opening body[data-store] .coll-head .eyebrow{color:var(--th-light)!important}
+html.th-ramadan body[data-store] .coll-head .mm-ar,html.th-opening body[data-store] .coll-head .mm-ar{color:var(--th-gold)!important}
+/* home photo: tinted in the look's colors, greeting in calligraphy, a large gold ornament */
+html.th .hero .hv-shade{background:linear-gradient(to top,color-mix(in srgb,var(--th-dark) 88%,transparent),color-mix(in srgb,var(--th-dark) 40%,transparent) 55%,color-mix(in srgb,var(--th-dark) 18%,transparent))!important}
+html.th-summer .hero .hv-shade,html.th-wedding .hero .hv-shade{background:linear-gradient(to top,color-mix(in srgb,var(--th-dark) 78%,transparent),color-mix(in srgb,var(--th-dark) 25%,transparent) 60%,transparent)!important}
+html.th .hero-copy>.eyebrow{display:none}
+.th-greet{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-bottom:18px}
+.th-ar{font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-size:clamp(44px,5.4vw,72px);line-height:1;color:var(--th-gold);text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.th-eye{font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--th-light);display:flex;align-items:center;gap:12px}
+.th-eye::before{content:"";width:34px;height:1px;background:var(--th-gold)}
+.th-heroart{position:absolute;right:max(3vw,24px);top:50%;transform:translateY(-42%);width:clamp(220px,30vw,430px);color:var(--th-gold);opacity:.55;pointer-events:none;z-index:1}
+.th-heroart svg{width:100%;height:auto;display:block}
+.hero .wrap{position:relative;z-index:2}
+@media (max-width:760px){.th-heroart{display:none}}
+/* the look's band on the home page */
+.th-band{position:relative;background:var(--th-dark);color:var(--th-light);overflow:hidden;padding:clamp(56px,7vw,96px) 0}
+.th-band::before,.th-band::after{content:"";position:absolute;left:0;right:0;height:14px;background:var(--th-strip) 0 0/36px 14px repeat-x}
+.th-band::before{top:0}.th-band::after{bottom:0}
+.th-band-in{display:grid;grid-template-columns:minmax(180px,320px) 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+.th-band-art{color:var(--th-gold);opacity:.9}
+.th-band-art svg{width:100%;height:auto;display:block}
+.th-band-ar{display:block;font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-size:46px;line-height:1;color:var(--th-gold);margin-bottom:20px}
+.th-band-k{display:block;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--th-gold);margin-bottom:14px}
+.th-band h2{color:var(--th-light)!important;font-size:clamp(32px,3.6vw,50px);line-height:1.08;margin:0 0 16px;max-width:16em;font-style:italic}
+.th-band p{color:color-mix(in srgb,var(--th-light) 82%,transparent);max-width:34em;margin:0 0 28px;font-size:16.5px;line-height:1.65}
+.th-band .btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.th-band .th-b-main{background:var(--th-gold)!important;border-color:var(--th-gold)!important;color:var(--th-dark)!important}
+.th-band .th-b-main:hover{background:transparent!important;color:var(--th-gold)!important}
+.th-band .th-b-ghost{background:transparent!important;border-color:color-mix(in srgb,var(--th-light) 60%,transparent)!important;color:var(--th-light)!important}
+.th-band .th-b-ghost:hover{border-color:var(--th-gold)!important;color:var(--th-gold)!important}
+@media (max-width:760px){.th-band-in{grid-template-columns:1fr;text-align:center}.th-band-art{width:150px;margin:0 auto}.th-band .btn-row{justify-content:center}.th-band h2,.th-band p{margin-left:auto;margin-right:auto}}
+/* light looks: light band */
+html.th-summer .th-band{background:#F4E4C8;color:#3A2A18}
+html.th-summer .th-band h2{color:#3A2A18!important}
+html.th-summer .th-band p{color:#5E4A34}
+html.th-summer .th-band .th-b-main{background:#A9572F!important;border-color:#A9572F!important;color:#FFF8EE!important}
+html.th-summer .th-band .th-b-ghost{color:#3A2A18!important;border-color:#3A2A18!important}
+html.th-summer .th-band-art,html.th-summer .th-band-ar,html.th-summer .th-band-k{color:#A9572F}
+html.th-summer .th-eye{color:#FFF6E8}
+/* sale: red prices and old prices */
+html.th-sale body[data-store] .price .now,html.th-sale body[data-store] .card .price b{color:#B42323!important}
+/* in every look the main buttons follow the look */
+html.th body[data-store] .btn:not(.light):not(.ghost):not(.th-b-main):not(.th-b-ghost){background:var(--brand);border-color:var(--brand);color:#FAF6F0}
+html.th body[data-store] .btn.ghost{color:var(--brand);border-color:var(--brand)}
+html.th .hero .btn:not(.light):not(.ghost){background:var(--th-gold)!important;border-color:var(--th-gold)!important;color:var(--th-dark)!important}
 .foot-brandcol{display:inline-flex;flex-direction:column;align-items:center;align-self:flex-start;max-width:100%}
 .foot-brandcol .foot-tag{width:auto!important;margin:-2px 0 14px}
 /* fabric names in Moroccan calligraphy */

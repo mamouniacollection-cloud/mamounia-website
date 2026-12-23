@@ -1216,19 +1216,30 @@ var MM = {
 })();
 
 /* ---------- Website looks: Ramadan, Eid, Eid al-Adha, winter, summer, weddings, sale, opening ----------
-   Chosen in the admin (Website → Website look). "Automatic" follows the Islamic calendar and the seasons. */
+   Chosen in the admin (Website → Website look). "Automatic" follows the Islamic calendar and the seasons.
+   Each look recolors the whole site (background, buttons, top bar, page tops, footer), adds a zellige border under the menu,
+   a greeting in Moroccan calligraphy on the home photo and a full-width "edit" band under it. */
 (function(){
   var S = window.MM_SETTINGS || {}, pick = S.site_theme || "auto";
   var q = new URLSearchParams(location.search).get("look"); if (q) pick = q;   // ?look=ramadan to preview a look
+  var st = document.body.getAttribute("data-store") || "women", men = st === "men";
   var LOOKS = {
-    ramadan: {badge: "Ramadan Mubarak", sub: "Taraweeh & iftar pieces", deco: "lanterns"},
-    eid: {badge: "Eid Mubarak", sub: "Dress for the day", deco: "bunting"},
-    adha: {badge: "Eid al-Adha Mubarak", sub: "Pieces for the blessed days", deco: "stars"},
-    winter: {badge: "", sub: "", deco: "arches"},
-    summer: {badge: "", sub: "", deco: "arches"},
-    wedding: {badge: "Wedding & henna season", sub: "One color for the whole family", deco: "henna"},
-    sale: {badge: "", sub: "", deco: "ribbon"},
-    opening: {badge: "Now open", sub: "Welcome to Mamounia", deco: "ribbon"}
+    ramadan: {ar: "رمضان كريم", eye: "Ramadan Kareem", art: "moon", c: ["#0F1830", "#C9A24A", "#E9DFC4"],
+      band: {k: "The Ramadan edit", h: "Dressed for taraweeh, iftar and the nights in between", p: "Soft, modest pieces for the blessed month, in the fabrics you'll reach for every evening.", a: ["Shop the Ramadan edit", "-shop.html"], b: ["Eid gift cards", "-gift.html"]}},
+    eid: {ar: "عيد مبارك", eye: "Eid Mubarak", art: "rosette", c: ["#0A3326", "#D4AF5A", "#F3E7C4"],
+      band: {k: "The Eid edit", h: "Your Eid outfit, ready to ship", p: men ? "Djellabas, gandouras and jabadors for prayer, family and the whole day." : "Kaftans, djellabas and sets for the morning prayer, the family visits and the photos.", a: ["Shop for Eid", "-shop.html"], b: ["Matching family sets", "-family.html"]}},
+    adha: {ar: "عيد الأضحى مبارك", eye: "Eid al-Adha Mubarak", art: "door", c: ["#163A33", "#C7A25A", "#E3ECE6"],
+      band: {k: "For the blessed days", h: "Pieces for Eid al-Adha", p: "Elegant, comfortable and modest, for the prayer, the gatherings and the long days with family.", a: ["Shop the collection", "-shop.html"], b: ["Gift cards", "-gift.html"]}},
+    winter: {ar: "دفء الشتاء", eye: "The winter edit", art: "star16", c: [men ? "#082A1F" : "#3E1426", "#C08A4A", "#EADBC8"],
+      band: {k: "Djellaba season", h: "Warm layers for cold days", p: "Melifa, velour and faux suede: soft, heavy fabrics that keep you warm and modest.", a: ["Shop winter", "-shop.html"], b: ["Our fabrics", "-fabrics.html"]}},
+    summer: {ar: "صيف", eye: "The summer edit", art: "sun", c: ["#8A4626", "#E0A15E", "#FBF1E1"],
+      band: {k: "Light & breathable", h: "Easy pieces for warm days", p: "Crepe, linen and light gabardine that breathe in the Texas heat and still look polished.", a: ["Shop summer", "-shop.html"], b: ["Care guide", "-care.html"]}},
+    wedding: {ar: "مبروك", eye: "Wedding & henna season", art: "henna", c: ["#5E2A36", "#C9A24A", "#F7E6E3"],
+      band: {k: "Weddings & henna nights", h: men ? "Dress the groom's side in one color" : "One color for the whole family", p: "Matching kaftans and djellabas for the bride's family, the henna night and the walima. Made to order if you need more sizes.", a: ["Shop family sets", "-family.html"], b: ["Design your own", "-custom.html"]}},
+    sale: {ar: "تخفيضات", eye: "The sale is on", art: "pct", c: ["#5A1212", "#F0C9A8", "#FBE9E4"],
+      band: {k: "Limited time", h: S.sale_text || "The sale is on", p: S.sale_code ? "Use code " + S.sale_code + " at checkout. While stock lasts." : "Selected pieces, while stock lasts.", a: ["Shop the sale", S.sale_link === "clearance" ? "-clearance.html" : "-shop.html"], b: ["See clearance", "-clearance.html"]}},
+    opening: {ar: "مرحبا بكم", eye: "Now open", art: "door", c: ["#17110C", "#D4AF5A", "#F3E9D2"],
+      band: {k: "Grand opening", h: S.opening_text || "Welcome to Mamounia", p: "Moroccan djellabas, kaftans and gandouras, shipped from the U.S. Thank you for being here from the start.", a: ["Shop the collection", "-shop.html"], b: ["Find us at events", "-events.html"]}}
   };
   var key = pick;
   if (pick === "auto") {
@@ -1237,44 +1248,52 @@ var MM = {
     key = S.sale_on ? "sale" : {preramadan: "ramadan", ramadan: "ramadan", pickup: nearAdha ? "adha" : "ramadan", chandraat: "eid", eid: nearAdha ? "adha" : "eid", dhulhijjah: "adha", spring: "wedding", summer: "summer", winter: "winter"}[sk] || "classic";
   }
   if (!LOOKS[key]) return;
-  var L = LOOKS[key], html = document.documentElement;
+  var L = LOOKS[key], html = document.documentElement, C = L.c;
   html.classList.add("th", "th-" + key); html.setAttribute("data-look", key);
   var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); };
-  // a gold star pattern for the page tops, in this look's colors
-  var pat = {ramadan: ["#1B2A4A", "#C9A24A"], eid: ["#EAD9B8", "#B8954A"], adha: ["#E2EBE6", "#2F6B5B"], winter: ["#E8DDD3", "#7A3B2E"], summer: ["#FBF0DE", "#C98A4B"], wedding: ["#F6E4E2", "#B8954A"], sale: ["#F7E1DD", "#9B2C2C"], opening: ["#F1E6CC", "#B8954A"]}[key];
-  if (pat) {
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><rect width="72" height="72" fill="' + pat[0] + '"/><g fill="none" stroke="' + pat[1] + '" stroke-width="1.2" opacity=".55"><path d="M36 14l6 10 12 2-8 8 2 12-12-6-12 6 2-12-8-8 12-2z"/><circle cx="36" cy="36" r="5"/><path d="M0 0l8 8M72 0l-8 8M0 72l8-8M72 72l-8-8"/></g></svg>';
-    html.style.setProperty("--th-pat", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
-  }
-  // decorations under the menu bar
-  var DECO = {
-    lanterns: function(){ var g = "", n = 9; for (var i = 0; i < n; i++) { var x = 60 + i * 110, h = 26 + (i % 3) * 14; g += '<path d="M' + x + ' 0v' + h + '" stroke="#C9A24A" stroke-width="1"/><g transform="translate(' + (x - 9) + ' ' + h + ')"><path d="M9 0l5 5h-10z" fill="#C9A24A"/><path d="M4 5h10l3 12-3 12H4L1 17z" fill="#1B2A4A" stroke="#C9A24A" stroke-width="1.2"/><path d="M9 7v20M3 17h12" stroke="#E9C77B" stroke-width=".8" opacity=".8"/><path d="M6 29h6l-3 5z" fill="#C9A24A"/></g>'; }
-      return '<svg viewBox="0 0 1050 80" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 2 Q525 22 1050 2" stroke="#C9A24A" fill="none" stroke-width="1"/>' + g + '</svg>'; },
-    bunting: function(){ var g = "", c = ["#B8954A", "#0E4A36", "#8C3B5A"]; for (var i = 0; i < 24; i++) { var x = i * 44; g += '<path d="M' + x + ' 4 L' + (x + 40) + ' 4 L' + (x + 20) + ' 34 Z" fill="' + c[i % 3] + '" opacity=".9"/><path d="M' + (x + 20) + ' 14l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#F6E7C1"/>'; }
-      return '<svg viewBox="0 0 1050 40" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 4H1050" stroke="#B8954A"/>' + g + '</svg>'; },
-    stars: function(){ var g = ""; for (var i = 0; i < 16; i++) { var x = 30 + i * 66, y = 10 + (i % 2) * 10; g += '<path d="M' + x + ' ' + y + 'l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="none" stroke="#2F6B5B" stroke-width="1.2"/>'; }
-      return '<svg viewBox="0 0 1050 44" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + g + '</svg>'; },
-    arches: function(){ var g = "", c = key === "summer" ? "#C98A4B" : "#7A3B2E"; for (var i = 0; i < 22; i++) { var x = 8 + i * 48; g += '<path d="M' + x + ' 26V14a16 16 0 0 1 32 0v12" fill="none" stroke="' + c + '" stroke-width="1.1" opacity=".6"/><circle cx="' + (x + 16) + '" cy="4" r="1.6" fill="' + c + '" opacity=".7"/>'; }
-      return '<svg viewBox="0 0 1050 28" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 27H1050" stroke="' + c + '" stroke-width=".8" opacity=".4"/>' + g + '</svg>'; },
-    henna: function(){ var g = ""; for (var i = 0; i < 18; i++) { var x = i * 60; g += '<path d="M' + x + ' 14c10-12 20-12 30 0s20 12 30 0" fill="none" stroke="#B8954A" stroke-width="1.2"/><circle cx="' + (x + 15) + '" cy="6" r="2" fill="#B8954A"/><path d="M' + (x + 45) + ' 22c-3-4 0-8 3-8s5 5 0 9z" fill="#B8954A" opacity=".8"/>'; }
-      return '<svg viewBox="0 0 1050 28" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + g + '</svg>'; },
-    ribbon: function(){ return ""; }
+  var enc = function(svg){ return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'; };
+  // zellige border: a chain of 8-point stars in the look's colors (under the menu, above the footer)
+  var star8 = function(cx, cy, r){ var d = ""; for (var i = 0; i < 16; i++) { var a = Math.PI * i / 8, rr = i % 2 ? r * .62 : r; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(2) + " " + (cy + rr * Math.sin(a)).toFixed(2); } return d + "Z"; };
+  html.style.setProperty("--th-strip", enc('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="14" viewBox="0 0 36 14"><rect width="36" height="14" fill="' + C[0] + '"/><path d="M0 1.2H36M0 12.8H36" stroke="' + C[1] + '" stroke-width=".8"/><path d="' + star8(18, 7, 4.6) + '" fill="' + C[1] + '"/><circle cx="18" cy="7" r="1.5" fill="' + C[0] + '"/><path d="M0 7h5M31 7h5" stroke="' + C[1] + '" stroke-width=".8"/><circle cx="0" cy="7" r="1.6" fill="' + C[1] + '"/><circle cx="36" cy="7" r="1.6" fill="' + C[1] + '"/></svg>'));
+  // page-top pattern: an 8-point star lattice in the look's gold (replaces the pink/green zellige while a look is on)
+  html.style.setProperty("--th-pat", enc('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><g fill="none" stroke="' + C[1] + '" stroke-width="1"><rect x="22" y="22" width="36" height="36"/><rect x="22" y="22" width="36" height="36" transform="rotate(45 40 40)"/><circle cx="40" cy="40" r="9"/><path d="M0 0l14 14M80 0L66 14M0 80l14-14M80 80L66 66M40 0v8M40 80v-8M0 40h8M80 40h-8"/></g><g fill="' + C[1] + '"><circle cx="0" cy="0" r="2.2"/><circle cx="80" cy="0" r="2.2"/><circle cx="0" cy="80" r="2.2"/><circle cx="80" cy="80" r="2.2"/></g></svg>'));
+  // big line-art ornament for the home photo and the band
+  function rosette(n, r1, r2){ var d = ""; for (var i = 0; i < n * 2; i++) { var a = Math.PI * i / n - Math.PI / 2, rr = i % 2 ? r2 : r1; d += (i ? "L" : "M") + (100 + rr * Math.cos(a)).toFixed(1) + " " + (100 + rr * Math.sin(a)).toFixed(1); } return d + "Z"; }
+  function petals(n, r, w){ var g = ""; for (var i = 0; i < n; i++) g += '<ellipse cx="100" cy="' + (100 - r) + '" rx="' + w + '" ry="' + (r * .55) + '" transform="rotate(' + (360 / n * i) + ' 100 100)"/>'; return g; }
+  var ART = {
+    moon: '<path d="M128 34a68 68 0 1 0 0 132a56 56 0 1 1 0-132z"/><path d="' + star8(150, 58, 9).replace(/(\d+\.\d+) (\d+\.\d+)/g, function(m){ return m; }) + '"/><path d="M60 0v26M86 0v14"/><g transform="translate(51 26)"><path d="M9 0l6 6H3z"/><path d="M3 6h12l4 14-4 14H3L-1 20z"/><path d="M9 9v22M1 20h16"/><path d="M5 34h8l-4 6z"/></g><g transform="translate(77 14) scale(.8)"><path d="M9 0l6 6H3z"/><path d="M3 6h12l4 14-4 14H3L-1 20z"/><path d="M9 9v22M1 20h16"/><path d="M5 34h8l-4 6z"/></g><circle cx="168" cy="98" r="2"/><circle cx="40" cy="150" r="1.6"/><circle cx="162" cy="146" r="1.4"/>',
+    rosette: '<circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="78"/><path d="' + rosette(8, 70, 40) + '"/><path d="' + rosette(8, 52, 30) + '"/><rect x="58" y="58" width="84" height="84" transform="rotate(22.5 100 100)"/><rect x="58" y="58" width="84" height="84" transform="rotate(67.5 100 100)"/><circle cx="100" cy="100" r="16"/><path d="' + star8(100, 100, 9) + '"/>',
+    door: '<path d="M40 190V92a60 60 0 0 1 120 0v98"/><path d="M52 190V96a48 48 0 0 1 96 0v94"/><path d="' + star8(100, 96, 22) + '"/><circle cx="100" cy="96" r="8"/><path d="M28 190h144"/><path d="M100 150v40M76 160h48"/>',
+    star16: '<circle cx="100" cy="100" r="88"/><path d="' + rosette(16, 80, 56) + '"/><path d="' + rosette(8, 56, 30) + '"/><circle cx="100" cy="100" r="22"/><path d="' + star8(100, 100, 13) + '"/>',
+    sun: '<circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="26"/><path d="' + rosette(16, 86, 46) + '"/><path d="' + star8(100, 100, 12) + '"/>',
+    henna: '<g>' + petals(12, 70, 10) + '</g><g>' + petals(8, 44, 9) + '</g><circle cx="100" cy="100" r="16"/><circle cx="100" cy="100" r="88"/>' + (function(){ var g = ""; for (var i = 0; i < 24; i++) { var a = Math.PI * i / 12; g += '<circle cx="' + (100 + 82 * Math.cos(a)).toFixed(1) + '" cy="' + (100 + 82 * Math.sin(a)).toFixed(1) + '" r="2"/>'; } return g; })(),
+    pct: '<path d="M40 190V92a60 60 0 0 1 120 0v98"/><circle cx="80" cy="96" r="12"/><circle cx="120" cy="148" r="12"/><path d="M130 82L70 162"/><path d="M28 190h144"/>'
   };
-  var hdr = document.querySelector(".site-header");
-  // decorations only on the home page, and only for the big occasions (not plain winter/summer)
-  var isHome = /-index\.html$|\/$/.test(location.pathname);
-  if (hdr && isHome && DECO[L.deco] && L.deco !== "ribbon" && L.deco !== "arches" && !document.querySelector(".th-deco")) { var d = document.createElement("div"); d.className = "th-deco th-deco-" + L.deco; d.innerHTML = DECO[L.deco](); hdr.appendChild(d); }
-  // sale / opening ribbon at the very top
+  function artSvg(cls){ return '<svg class="' + cls + '" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">' + ART[L.art] + '</svg>'; }
+  html.style.setProperty("--th-dark", C[0]); html.style.setProperty("--th-gold", C[1]); html.style.setProperty("--th-light", C[2]);
+  function home(){
+    var hero = document.querySelector(".hero");
+    if (hero && !hero.querySelector(".th-greet")) {
+      var copy = hero.querySelector(".hero-copy");
+      if (copy) { var g = document.createElement("div"); g.className = "th-greet"; g.innerHTML = '<span class="th-ar" lang="ar">' + esc(L.ar) + '</span><span class="th-eye">' + esc(L.eye) + '</span>'; copy.insertBefore(g, copy.firstChild); }
+      var o = document.createElement("div"); o.className = "th-heroart"; o.innerHTML = artSvg(""); hero.appendChild(o);
+    }
+    var trust = document.querySelector(".trust");
+    if (trust && !document.querySelector(".th-band")) {
+      var B = L.band, band = document.createElement("section"); band.className = "th-band";
+      band.innerHTML = '<div class="wrap th-band-in"><div class="th-band-art">' + artSvg("") + '</div><div class="th-band-txt"><span class="th-band-ar" lang="ar">' + esc(L.ar) + '</span><span class="th-band-k">' + esc(B.k) + '</span><h2>' + esc(B.h) + '</h2><p>' + esc(B.p) + '</p><div class="btn-row"><a class="btn th-b-main" href="' + st + B.a[1] + '">' + esc(B.a[0]) + '</a><a class="btn th-b-ghost" href="' + st + B.b[1] + '">' + esc(B.b[0]) + '</a></div></div></div>';
+      trust.parentNode.insertBefore(band, trust);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", home); else home();
+  // sale / opening take over the top bar (same height, nothing moves)
   if (key === "sale" || key === "opening") {
     var txt = key === "sale" ? (S.sale_text || "The sale is on") : (S.opening_text || "We're open. Welcome to Mamounia");
     var code = key === "sale" && S.sale_code ? ' · code <b>' + esc(S.sale_code) + '</b>' : "";
-    var href = (document.body.getAttribute("data-store") || "women") + (key === "sale" && S.sale_link === "clearance" ? "-clearance.html" : "-shop.html");
-    var annRow = document.querySelector(".announce .ann-row > span");   // the sale takes over the top bar (same height, nothing moves)
+    var href = st + (key === "sale" && S.sale_link === "clearance" ? "-clearance.html" : "-shop.html");
+    var annRow = document.querySelector(".announce .ann-row > span");
     if (annRow) annRow.innerHTML = '<span class="mm-season">' + esc(txt) + code + '</span> <a class="mm-season-cta" href="' + href + '">Shop now →</a>';
   }
-  // a medallion on the home page photo
-  var hero = document.querySelector(".hero"), badge = key === "sale" ? (S.sale_text || "") : L.badge;
-  if (hero && badge && !hero.querySelector(".th-badge")) { var b = document.createElement("div"); b.className = "th-badge"; b.innerHTML = '<span class="th-b1">' + esc(badge) + '</span>' + (L.sub ? '<span class="th-b2">' + esc(L.sub) + '</span>' : ""); hero.appendChild(b); }
 })();
 
 /* size guide in / cm switch (inches by default, remembered) */
