@@ -1169,3 +1169,18 @@ var MM = {
   function close(){ panel.classList.remove("open"); setTimeout(function(){ panel.hidden = true; }, 300); }
   addHearts();
 })();
+
+/* No jump when the header gets smaller while scrolling: the space it gives up is kept, so the page doesn't move */
+(function(){
+  var hdr = document.querySelector(".site-header"); if (!hdr) return;
+  var full = 0, was = hdr.classList.contains("compact");
+  function measureFull(){ if (!hdr.classList.contains("compact")) full = hdr.offsetHeight; }
+  measureFull(); addEventListener("resize", function(){ if (!hdr.classList.contains("compact")) { hdr.style.marginBottom = ""; measureFull(); } });
+  new MutationObserver(function(){
+    var now = hdr.classList.contains("compact"); if (now === was) return; was = now;
+    if (!now) { hdr.style.marginBottom = ""; requestAnimationFrame(measureFull); return; }
+    if (!full) return;
+    var fit = function(){ var d = full - hdr.offsetHeight; hdr.style.marginBottom = d > 0 ? d + "px" : ""; };
+    fit(); var n = 0, t = setInterval(function(){ fit(); if (++n > 10) clearInterval(t); }, 40);   // follows the shrinking animation
+  }).observe(hdr, {attributes: true, attributeFilter: ["class"]});
+})();

@@ -205,3 +205,25 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     go(cache && cache.data);
   });
 })();
+
+/* Refresh without shaking: the browser used to jump back to where you were while the page was still filling in
+   (products, photos, sections), so everything shifted a few times. Now the page fills in first, then goes back
+   to your spot once, smoothly. */
+(function(){
+  if (!("scrollRestoration" in history)) return;
+  history.scrollRestoration = "manual";
+  var key = "mm-scroll:" + location.pathname + location.search;
+  addEventListener("pagehide", function(){ try { sessionStorage.setItem(key, String(Math.round(scrollY))); } catch (e) {} });
+  var y = 0; try { y = +sessionStorage.getItem(key) || 0; } catch (e) {}
+  var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+  if (!y || location.hash || (nav.type && nav.type !== "reload" && nav.type !== "back_forward")) return;
+  var moved = false; addEventListener("wheel", function(){ moved = true; }, {once: true, passive: true}); addEventListener("touchstart", function(){ moved = true; }, {once: true, passive: true});
+  function go(){ if (!moved) window.scrollTo({top: y, behavior: "instant"}); }
+  var t0 = Date.now();
+  // wait for the page to finish filling in (content from the admin, the store, the extras and the fonts), then go back once
+  (function wait(){
+    var ready = document.readyState === "complete" && (!document.body.getAttribute("data-store") || window.mmUnitFor || !document.querySelector("[data-product],[data-grid],[data-cart],.coll-grid"));
+    if (!ready && Date.now() - t0 < 6000) return setTimeout(wait, 120);
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function(){ setTimeout(go, 400); });
+  })();
+})();

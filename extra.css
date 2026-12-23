@@ -1431,3 +1431,4 @@ html.mm-rv .rv{transition:opacity .8s ease!important}
 @keyframes collSwap{from{opacity:0}to{opacity:1}}
 @keyframes figIn{from{opacity:0}to{opacity:1}}
 @keyframes tagIn{from{opacity:0}to{opacity:1}}
+.site-header .head-row{transition:none!important}
