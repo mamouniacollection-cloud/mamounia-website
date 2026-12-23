@@ -374,10 +374,11 @@
       var t = pp.querySelector(".mm-sg table.sizes-t tbody"); if (!t) return;
       var rows = [].slice.call(t.rows), n = rows.length; if (n < 2) return;
       var labs = rows.map(function(r){ return r.cells[0].innerHTML; });
-      rows.forEach(function(r, i){ if (i < n - 1) r.cells[0].innerHTML = labs[i + 1]; });
+      rows.forEach(function(r, i){ if (i < n - 1) r.cells[0].innerHTML = labs[i + 1].replace(/^<b>L<\/b>$/, "<b>ML</b>"); });
       var last = rows[n - 2];
       [].slice.call(last.querySelectorAll(".u-in,.u-cm")).forEach(function(sp){ sp.textContent = sp.textContent.replace(/^(?:up to )?([\d.]+)(?:–[\d.]+)? (in|cm)$/, "$1 $2 and up"); });
       t.removeChild(rows[n - 1]);
+      var ex = pp.querySelector(".mm-sg p b"); if (ex && ex.textContent === "L Petite") ex.textContent = "ML Petite";
     })();
     document.title = p.name + " | " + (store === "men" ? "Men's" : "Women's") + " Moroccan " + (cats[p.cat] || "Clothing") + " | Mamounia";
     // Google: this page's own title, description and product details (price, stock, photos), so it can show in search and Shopping
