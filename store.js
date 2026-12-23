@@ -544,6 +544,9 @@
     var total = 0, known = true;
     c.forEach(function(it){ var p = find(it.id); if (!p || p.price == null) known = false; else total += p.price * it.qty; });
     document.querySelector("[data-subtotal]").textContent = c.length ? (known ? money(total) : "—") : "$0";
+    var sumEl = document.querySelector(".cart .summary"), fsEl = sumEl && sumEl.querySelector(".mm-fs-wrap");
+    if (sumEl && !fsEl) { fsEl = document.createElement("div"); fsEl.className = "mm-fs-wrap"; sumEl.insertBefore(fsEl, sumEl.firstChild.nextSibling); }
+    if (fsEl) fsEl.innerHTML = c.length && known ? fsBar(total) : "";
     document.querySelector("[data-checkout]").disabled = !c.length;
   }
   if (cartBox) {
@@ -628,12 +631,20 @@
     // complete the look: pieces not already in the bag
     var inBag = c.map(function(it){ return it.id; }), recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut; }).slice(0, 2);
     if (recs.length) body.innerHTML += '<div class="bag-recs"><span class="bag-eyebrow">Complete the look</span><div class="bag-rec-row">' + recs.map(recCard).join("") + '</div></div>';
-    foot.innerHTML = '<div class="bag-sub"><span>Subtotal</span><strong>' + (known ? money(total) : "—") + '</strong></div>' +
+    foot.innerHTML = fsBar(known ? total : null) + '<div class="bag-sub"><span>Subtotal</span><strong>' + (known ? money(total) : "—") + '</strong></div>' +
       '<p class="bag-note">We confirm your sizes and send a secure payment link, usually the same day.</p>' +
       '<a class="btn bag-go" href="cart.html?checkout=1">Checkout <span aria-hidden="true">→</span></a>' +
       '<a class="bag-view" href="cart.html">View full bag</a>';
     flashKey = "";
   }
+  // free US shipping: a thin bar that fills up as the bag gets closer to the free shipping amount
+  function fsBar(total){
+    var lim = parseFloat(String((window.MM_SETTINGS || {}).free_ship_over || "99").replace(/[^\d.]/g, "")) || 99;
+    if (total == null || !(total > 0)) return "";
+    var left = Math.max(0, lim - total), pct = Math.min(100, Math.round(total / lim * 100));
+    return '<div class="mm-fs' + (left ? "" : " done") + '"><p>' + (left ? 'You are <b>' + money(left) + '</b> away from free US shipping' : '<b>Free US shipping</b> is unlocked') + '</p><span class="mm-fs-bar"><i style="width:' + pct + '%"></i></span></div>';
+  }
+  window.mmFsBar = fsBar;
   function recCard(p){
     var img = photo(p, 0);
     return '<a class="bag-rec" href="product.html?id=' + encodeURIComponent(p.id) + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="ph"></span>') +

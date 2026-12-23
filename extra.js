@@ -987,3 +987,89 @@ var MM = {
     prevHad = has;
   });
 })();
+
+/* Footer: how customers can pay (matches what is turned on in Stripe) */
+(function(){
+  var bar = document.querySelector(".site-footer .copy"); if (!bar || bar.querySelector(".mm-pay")) return;
+  var list = ["Visa", "Mastercard", "Amex", "Discover", "Apple Pay", "Google Pay", "Amazon Pay", "Cash App Pay", "Link"];
+  var d = document.createElement("span"); d.className = "mm-pay"; d.setAttribute("aria-label", "We accept: " + list.join(", "));
+  d.innerHTML = '<em>Secure payment</em>' + list.map(function(x){ return '<i>' + x + '</i>'; }).join("");
+  var kids = bar.children; if (kids.length > 1) bar.insertBefore(d, kids[kids.length - 1]); else bar.appendChild(d);
+})();
+
+/* "Draped in Heritage" under the logo in the footer (both stores) */
+(function(){
+  var lg = document.querySelector(".site-footer .foot-logo"); if (!lg || document.querySelector(".foot-tag")) return;
+  if (!document.getElementById("mm-allura")) { var l = document.createElement("link"); l.id = "mm-allura"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Allura&display=swap"; document.head.appendChild(l); }
+  var t = document.createElement("span"); t.className = "foot-tag"; t.textContent = "Draped in Heritage"; lg.parentNode.insertBefore(t, lg.nextSibling);
+})();
+
+/* WhatsApp: a small round button in the corner, only once the WhatsApp link is filled in the admin */
+(function(){
+  var tries = 0;
+  (function wait(){
+    var T = window.MM_TOKENS; if (!T) { if (tries++ < 40) setTimeout(wait, 250); return; }
+    var link = T["[WHATSAPP LINK]"] || ""; if (!/^https?:\/\//.test(link) || document.querySelector(".mm-wa")) return;
+    var a = document.createElement("a"); a.className = "mm-wa"; a.href = link; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Message us on WhatsApp");
+    a.innerHTML = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.3 19.4L3 29l6.8-1.8A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-4 1 1.1-3.9-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.7-.5z"/></svg>';
+    document.body.appendChild(a);
+  })();
+})();
+
+/* Phones: a sticky "Add to bag" bar on product pages once the real button scrolls away */
+(function(){
+  var pp = document.querySelector("[data-product]"); if (!pp) return;
+  var real, bar, mo;
+  function setup(){
+    real = pp.querySelector("[data-add]"); if (!real) return false;
+    bar = document.createElement("div"); bar.className = "mm-stick"; bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = '<div class="mm-stick-t"><b></b><span></span></div><button type="button" class="btn" tabindex="-1"></button>';
+    document.body.appendChild(bar);
+    var bt = bar.querySelector("button");
+    function sync(){
+      real = pp.querySelector("[data-add]") || real;
+      var h = pp.querySelector("h1"), pr = pp.querySelector("[data-price], .price");
+      bar.querySelector("b").textContent = h ? h.textContent : ""; bar.querySelector("span").textContent = pr ? pr.textContent : "";
+      bt.textContent = real.textContent; bt.disabled = real.disabled;
+    }
+    sync(); mo = new MutationObserver(sync); mo.observe(pp, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["disabled"]});
+    bt.addEventListener("click", function(){
+      // no size picked yet: take them to the size buttons; otherwise add straight away
+      var need = pp.querySelector(".sizes, [data-sizes]");
+      real.click();
+      if (need && !document.body.classList.contains("bag-open")) real.scrollIntoView({block: "center", behavior: "smooth"});
+    });
+    function onScroll(){ var r = (pp.querySelector("[data-add]") || real).getBoundingClientRect(), off = r.bottom < 0 && r.height > 0; bar.classList.toggle("on", off); bar.setAttribute("aria-hidden", off ? "false" : "true"); }
+    addEventListener("scroll", onScroll, {passive: true}); onScroll();
+    return true;
+  }
+  var n = 0; (function wait(){ if (!setup() && n++ < 40) setTimeout(wait, 250); })();
+})();
+
+/* Track your order page */
+(function(){
+  var box = document.querySelector(".mm-track"); if (!box) return;
+  var API = String(window.MM_API || "").replace(/\/$/, ""), f = box.querySelector(".mm-tr-form"), out = box.querySelector(".mm-tr-out"), err = f.querySelector(".mm-err");
+  var esc = function(v){ return String(v == null ? "" : v).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); };
+  function show(j){
+    var steps = [["Order placed", j.placed ? new Date(j.placed).toLocaleDateString(undefined, {month: "long", day: "numeric"}) : ""],
+      [j.preorder ? "Being made for you" : "Being prepared", j.preorder ? String(j.preorder).replace(/^PRE-ORDER:\s*/, "") : "We check, press and pack your pieces."],
+      [j.local ? "Out for delivery" : j.pickup ? "Ready for pickup" : "Shipped", j.tracking ? esc(j.carrier) + " " + esc(j.tracking) + (j.carrierStatus ? " · " + esc(j.carrierStatus) : "") : ""],
+      [j.pickup ? "Picked up" : "Delivered", j.delivered || ""]];
+    out.innerHTML = '<div class="mm-tr-card"><span class="eyebrow">Order #' + esc(j.no) + '</span><h2>' + esc(steps[j.step][0]) + '</h2>' +
+      '<ol class="mm-tr-steps">' + steps.map(function(s, i){ return '<li class="' + (i < j.step ? "past" : i === j.step ? "now" : "") + '"><span class="dot"></span><b>' + esc(s[0]) + '</b>' + (s[1] && i <= j.step ? '<small>' + s[1] + '</small>' : "") + '</li>'; }).join("") + '</ol>' +
+      (j.carrierUrl ? '<a class="btn ghost" href="' + esc(j.carrierUrl) + '" target="_blank" rel="noopener">See it on the ' + esc(j.carrier) + ' website</a>' : "") +
+      (j.items && j.items.length ? '<div class="mm-tr-items"><span class="eyebrow">In this order</span><ul>' + j.items.map(function(it){ return '<li>' + esc(it.name) + (it.size ? ', size ' + esc(it.size) : '') + (it.color ? ', ' + esc(it.color) : '') + (it.qty > 1 ? ' × ' + it.qty : '') + '</li>'; }).join("") + '</ul></div>' : "") + '</div>';
+    out.hidden = false; f.hidden = true;
+  }
+  function ask(body){
+    err.textContent = ""; var b = f.querySelector("button"); b.disabled = true; b.textContent = "Checking…";
+    fetch(API + "/api/public/track", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
+      .then(function(r){ if (!r.ok) { err.textContent = r.j.error || "We couldn't find that order."; f.hidden = false; out.hidden = true; } else show(r.j); })
+      .catch(function(){ err.textContent = "We couldn't check right now. Please try again in a minute."; f.hidden = false; })
+      .then(function(){ b.disabled = false; b.textContent = "Track my order"; });
+  }
+  f.addEventListener("submit", function(e){ e.preventDefault(); var no = f.no.value.trim(), em = f.email.value.trim(); if (!no || !em) { err.textContent = "Type your order number and your email."; return; } ask({no: no, email: em}); });
+  var q = new URLSearchParams(location.search); if (q.get("o")) { f.no.value = q.get("o"); if (q.get("k")) { f.hidden = true; ask({no: q.get("o"), k: q.get("k")}); } }
+})();

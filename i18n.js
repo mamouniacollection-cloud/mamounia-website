@@ -505,14 +505,14 @@ var MM_ROWS = [
  ["Use made to order", "استخدم التفصيل حسب الطلب", "آرڈر پر تیاری استعمال کریں"],
  ["Sewn and finished by hand by artisans in Morocco, with hand-applied trim and traditional knotted buttons. Each piece is slightly unique.", "مخيطة ومشطّبة باليد على أيدي حرفيين في المغرب، بسفيفة مركّبة باليد وعقاد تقليدي. كل قطعة فريدة قليلًا.", "مراکش کے کاریگروں نے ہاتھ سے سی کر مکمل کیا، ہاتھ سے لگی گوٹ اور روایتی گرہ والے بٹنوں کے ساتھ۔ ہر چیز تھوڑی منفرد ہے۔"],
  
- ["Made for you after you order, in your chosen color and size or your own measurements. Ready in about [MADE TO ORDER WEEKS] weeks.", "تُصنع لك بعد طلبك، باللون والمقاس اللذين تختارهما أو بمقاساتك الخاصة. جاهزة خلال [MADE TO ORDER WEEKS] أسابيع تقريبًا.", "آرڈر کے بعد آپ کے پسندیدہ رنگ اور سائز یا آپ کے ناپ پر تیار۔ تقریباً [MADE TO ORDER WEEKS] ہفتوں میں تیار۔"],
+ ["Made for you by hand after you order, in your chosen color and size or your own measurements. Making time and shipping cost depend on the piece; we confirm both with you first.", "تُصنع لك يدويًا بعد طلبك، باللون والمقاس اللذين تختارهما أو بمقاساتك الخاصة. مدة الصنع وتكلفة الشحن تختلفان حسب القطعة، ونؤكدهما معك أولًا.", "آرڈر کے بعد آپ کے پسندیدہ رنگ اور سائز یا آپ کے ناپ پر ہاتھ سے تیار۔ بنانے کا وقت اور شپنگ کی قیمت ہر چیز کے لحاظ سے مختلف ہے، ہم پہلے آپ سے تصدیق کرتے ہیں۔"],
  ["Light, breathable fabric for warm weather.", "قماش خفيف ومسامي للطقس الحار.", "گرم موسم کے لیے ہلکا ہوادار کپڑا۔"],
  ["Warm, heavier fabric for cold months.", "قماش دافئ وأثقل للأشهر الباردة.", "سرد مہینوں کے لیے گرم اور بھاری کپڑا۔"],
  ["Comfortable all year.", "مريحة طوال السنة.", "سارا سال آرام دہ۔"],
  
 
  // Made to order
- ["Designed by you, made by our artisans in Morocco. Ready in about [MADE TO ORDER WEEKS] weeks.", "من تصميمك، ومن صنع حرفيينا في المغرب. جاهزة خلال [MADE TO ORDER WEEKS] أسابيع تقريبًا.", "ڈیزائن آپ کا، تیاری ہمارے مراکشی کاریگروں کی۔ تقریباً [MADE TO ORDER WEEKS] ہفتوں میں تیار۔"],
+ ["Designed by you, made by hand by our artisans in Morocco. Making time and shipping depend on the piece.", "من تصميمك، ومن صنع حرفيينا يدويًا في المغرب. مدة الصنع والشحن حسب القطعة.", "ڈیزائن آپ کا، ہاتھ سے تیاری ہمارے مراکشی کاریگروں کی۔ بنانے کا وقت اور شپنگ ہر چیز کے لحاظ سے۔"],
  ["Pick your garment", "اختر القطعة", "اپنا لباس چنیں"],
  ["Choose fabric and details", "اختر القماش والتفاصيل", "کپڑا اور تفصیلات چنیں"],
  ["Season, color, trim and embroidery. Not sure? We help you choose on WhatsApp.", "الموسم واللون والسفيفة والتطريز. لست متأكدًا؟ نساعدك في الاختيار على واتساب.", "موسم، رنگ، گوٹ اور کڑھائی۔ یقین نہیں؟ ہم واٹس ایپ پر مدد کریں گے۔"],
@@ -629,9 +629,9 @@ var MM_ROWS = [
  ["Made in Morocco. In stock and ships within a few days.", "صُنعت في المغرب. متوفرة وتُشحن خلال أيام قليلة.", "مراکش میں تیار۔ اسٹاک میں، چند دنوں میں روانہ۔"],
  ["Ships in [SHIP DAYS] business days. Returns: [YOUR POLICY].", "يُشحن خلال [SHIP DAYS] أيام عمل. الإرجاع: [YOUR POLICY].", "[SHIP DAYS] کاروباری دنوں میں روانہ۔ واپسی: [YOUR POLICY]۔"],
  ["Made in Morocco, in stock and ready to ship.", "صُنعت في المغرب، متوفرة وجاهزة للشحن.", "مراکش میں تیار، اسٹاک میں اور ترسیل کے لیے تیار۔"],
- ["Ready-to-ship orders leave within [SHIP DAYS] business days. Made-to-order pieces take about [MADE TO ORDER WEEKS] weeks. Free US shipping over [YOUR THRESHOLD]. Returns: [YOUR POLICY].",
-  "الطلبات الجاهزة تُشحن خلال [SHIP DAYS] أيام عمل. القطع المفصّلة تستغرق [MADE TO ORDER WEEKS] أسابيع تقريبًا. شحن مجاني داخل أمريكا فوق [YOUR THRESHOLD]. الإرجاع: [YOUR POLICY].",
-  "تیار آرڈر [SHIP DAYS] کاروباری دنوں میں روانہ ہوتے ہیں۔ آرڈر پر تیار چیزوں میں تقریباً [MADE TO ORDER WEEKS] ہفتے لگتے ہیں۔ [YOUR THRESHOLD] سے زیادہ پر امریکہ میں مفت ترسیل۔ واپسی: [YOUR POLICY]۔"],
+ ["Ready-to-ship orders leave within [SHIP DAYS] business days. Free US shipping over [YOUR THRESHOLD]. Returns: [YOUR POLICY]. Handmade, made-to-order pieces: making time and shipping cost depend on the piece (we confirm both with you), and they cannot be returned or refunded.",
+  "الطلبات الجاهزة تُشحن خلال [SHIP DAYS] أيام عمل. شحن مجاني داخل أمريكا فوق [YOUR THRESHOLD]. الإرجاع: [YOUR POLICY]. القطع اليدوية المفصّلة حسب الطلب: مدة الصنع وتكلفة الشحن حسب القطعة (نؤكدهما معك)، ولا يمكن إرجاعها أو استرداد ثمنها.",
+  "تیار آرڈر [SHIP DAYS] کاروباری دنوں میں روانہ ہوتے ہیں۔ [YOUR THRESHOLD] سے زیادہ پر امریکہ میں مفت ترسیل۔ واپسی: [YOUR POLICY]۔ ہاتھ سے بنی، آرڈر پر تیار چیزیں: بنانے کا وقت اور شپنگ کی قیمت ہر چیز کے لحاظ سے (ہم آپ سے تصدیق کرتے ہیں)، اور یہ واپس یا ریفنڈ نہیں ہو سکتیں۔"],
  ["Moroccan clothing · Shipped across the US", "ملابس مغربية · تُشحن إلى كل أنحاء أمريكا", "مراکشی لباس · پورے امریکہ میں ترسیل"],
  // Entry page
  
