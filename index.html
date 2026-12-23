@@ -21,7 +21,7 @@
 <title>Mamounia | Moroccan Djellabas, Kaftans &amp; Abayas in the U.S.</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Aref+Ruqaa:wght@400;700&display=swap">
 <style>
-@font-face{font-family:"Maghribi Rabat";src:url("maghribi-rabat.otf?v=202612221930") format("opentype");font-display:swap}
+@font-face{font-family:"Maghribi Rabat";src:url("maghribi-rabat.otf?v=202612221945") format("opentype");font-display:swap}
 :root{--ivory:#FAF6F0;--gold:#C9A24A;--gold-lt:#E0C47E;--wine:#6B2340;--wine-dk:#4E1830;--green:#0E4A36;--green-dk:#0A3527;--f-d:"Cormorant Garamond",Georgia,serif;--f-b:"Jost",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:var(--f-b);background:var(--ivory);color:#2A211C}
@@ -68,17 +68,41 @@ html[lang="ar"] body{font-family:"Noto Naskh Arabic",Tahoma,sans-serif}html[lang
 html[lang="ar"] .star h1,html[lang="ur"] .star h1{font-style:normal}
 html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter-spacing:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* star v2 + hover takeover */
+.star{width:clamp(320px,24vw,400px);transition:left .9s cubic-bezier(.22,.8,.2,1),transform .9s cubic-bezier(.22,.8,.2,1)}
+.star svg{filter:drop-shadow(0 14px 30px rgba(0,0,0,.28))}
+.star img{width:56%;margin-top:0}
+.ask{position:absolute;left:50%;top:calc(50% + clamp(175px,13vw,215px));transform:translateX(-50%);z-index:5;margin:0;font-family:var(--f-d);font-style:italic;font-weight:400;font-size:clamp(17px,1.3vw,21px);color:rgba(250,246,240,.92);white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.35);transition:left .9s cubic-bezier(.22,.8,.2,1),opacity .5s}
+@media (hover:hover) and (min-width:901px){
+  .doors{transition:grid-template-columns .9s cubic-bezier(.22,.8,.2,1)}
+  .doors.pick-women{grid-template-columns:72fr 28fr}.doors.pick-men{grid-template-columns:28fr 72fr}
+  .doors.pick-women .star{left:72%;transform:translate(-50%,-50%) scale(.82)}.doors.pick-men .star{left:28%;transform:translate(-50%,-50%) scale(.82)}
+  .doors.pick-women .ask,.doors.pick-men .ask{opacity:0}
+  .side>*{transition:opacity .5s ease,transform .8s cubic-bezier(.22,.8,.2,1)}
+  .side .s-ar{transition:transform .8s cubic-bezier(.22,.8,.2,1),opacity .5s}
+  .doors.pick-men .women>*:not(.s-ar):not(.s-en),.doors.pick-women .men>*:not(.s-ar):not(.s-en){opacity:0;transform:translateY(8px)}
+  .doors.pick-men .women .s-ar,.doors.pick-women .men .s-ar{transform:scale(.7);opacity:.55}
+  .doors.pick-men .women .s-en,.doors.pick-women .men .s-en{opacity:.55}
+  .doors.pick-women .women .s-ar,.doors.pick-men .men .s-ar{transform:scale(1.12)}
+  .side .veil{position:absolute;inset:0;z-index:-1;background:#000;opacity:0;transition:opacity .9s;pointer-events:none}
+  .doors.pick-men .women .veil,.doors.pick-women .men .veil{opacity:.32}
+  .doors.pick-women .women::before,.doors.pick-men .men::before{opacity:.22}
+  .side.women{transition:padding .9s cubic-bezier(.22,.8,.2,1)}.side.men{transition:padding .9s cubic-bezier(.22,.8,.2,1)}
+  .doors.pick-men .women{padding-right:170px}.doors.pick-women .men{padding-left:170px}
+  .doors.pick-women .women{padding-right:calc(24px + 160px)}.doors.pick-men .men{padding-left:calc(24px + 160px)}
+}
+@media (max-width:900px){.star{width:230px}.ask{top:228px;color:#5a4f47;text-shadow:none;font-size:16px}.doors{padding-top:270px}}
 </style>
 </head>
 <body>
 <main class="doors" aria-label="Choose a store">
 <label class="lang"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9"/></svg><span class="sr">Language</span><select id="lang"><option value="en">English</option><option value="ar">العربية</option><option value="ur">اردو</option></select></label>
-<a class="side women" href="women-index.html" data-store="women"><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and two-piece sets</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">Eid · Weddings · Henna nights</span></a>
-<a class="side men" href="men-index.html" data-store="men"><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, gandouras, jabadors and jackets</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">Jumu'ah · Eid · Every day</span></a>
-<div class="star"><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.00,0.00 129.29,29.29 170.71,29.29 170.71,70.71 200.00,100.00 170.71,129.29 170.71,170.71 129.29,170.71 100.00,200.00 70.71,170.71 29.29,170.71 29.29,129.29 0.00,100.00 29.29,70.71 29.29,29.29 70.71,29.29" fill="#FAF6F0" stroke="#C9A24A" stroke-width="1.2"/><polygon points="100.00,8.00 126.95,34.95 165.05,34.95 165.05,73.05 192.00,100.00 165.05,126.95 165.05,165.05 126.95,165.05 100.00,192.00 73.05,165.05 34.95,165.05 34.95,126.95 8.00,100.00 34.95,73.05 34.95,34.95 73.05,34.95" fill="none" stroke="#C9A24A" stroke-width=".6"/></svg><img src="mamounia-logo.png" alt="Mamounia" width="1100" height="319"><h1>Which store would you like to visit?</h1></div>
+<a class="side women" href="women-index.html" data-store="women"><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and two-piece sets</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">Eid · Weddings · Henna nights</span></a>
+<a class="side men" href="men-index.html" data-store="men"><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, gandouras, jabadors and jackets</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">Jumu'ah · Eid · Every day</span></a>
+<div class="star"><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" fill="#FAF6F0"/><g fill="none" stroke="#C9A24A" stroke-linejoin="miter"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" stroke-width="1.2"/><polygon points="100.00,8.00 126.95,34.95 165.05,34.95 165.05,73.05 192.00,100.00 165.05,126.95 165.05,165.05 126.95,165.05 100.00,192.00 73.05,165.05 34.95,165.05 34.95,126.95 8.00,100.00 34.95,73.05 34.95,34.95 73.05,34.95" stroke-width=".45"/><circle cx="100" cy="100" r="62" stroke-width=".6"/><circle cx="100" cy="100" r="59" stroke-width=".3"/></g><g fill="#C9A24A"><circle cx="100.00" cy="16.00" r="1.5"/><circle cx="159.40" cy="40.60" r="1.5"/><circle cx="184.00" cy="100.00" r="1.5"/><circle cx="159.40" cy="159.40" r="1.5"/><circle cx="100.00" cy="184.00" r="1.5"/><circle cx="40.60" cy="159.40" r="1.5"/><circle cx="16.00" cy="100.00" r="1.5"/><circle cx="40.60" cy="40.60" r="1.5"/></g></svg><img src="mamounia-logo.png" alt="Mamounia" width="1100" height="319"></div><h1 class="ask">Which store would you like to visit?</h1>
 </main>
 <script>
-(function(){document.querySelectorAll(".side").forEach(function(d){var s=d.getAttribute("data-store");d.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();var href=d.href;try{sessionStorage.setItem("mm-switch",s)}catch(x){}if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=href;return;}var w=document.createElement("div");w.className="switcher";w.style.background=s==="men"?"#0E4A36":"#6B2340";w.style.setProperty("--x",(e.clientX||innerWidth/2)+"px");w.style.setProperty("--y",(e.clientY||innerHeight/2)+"px");w.innerHTML='<img src="'+s+'-logo-light.png" alt="">';document.body.appendChild(w);requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("in");});});setTimeout(function(){location.href=href;},780);});});window.addEventListener("pageshow",function(ev){if(ev.persisted){document.querySelectorAll(".switcher").forEach(function(x){x.remove();});}});})();
+(function(){var D=document.querySelector(".doors");document.querySelectorAll(".side").forEach(function(d){var s=d.getAttribute("data-store");function on(){D.classList.remove("pick-men","pick-women");D.classList.add("pick-"+s);}function off(){D.classList.remove("pick-"+s);}d.addEventListener("mouseenter",on);d.addEventListener("focus",on);d.addEventListener("mouseleave",off);d.addEventListener("blur",off);d.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();var href=d.href;try{sessionStorage.setItem("mm-switch",s)}catch(x){}if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=href;return;}var w=document.createElement("div");w.className="switcher";w.style.background=s==="men"?"#0E4A36":"#6B2340";w.style.setProperty("--x",(e.clientX||innerWidth/2)+"px");w.style.setProperty("--y",(e.clientY||innerHeight/2)+"px");w.innerHTML='<img src="'+s+'-logo-light.png" alt="">';document.body.appendChild(w);requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("in");});});setTimeout(function(){location.href=href;},780);});});window.addEventListener("pageshow",function(ev){if(ev.persisted){document.querySelectorAll(".switcher").forEach(function(x){x.remove();});}});})();
 </script>
 <script>
 /* If a store is closed in the admin, its door says "Coming soon". Same admin address as in site.js. */
@@ -95,6 +119,6 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
   fetch(API + "/api/public/site", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(c){ mark(c.settings); try { localStorage.setItem(CK, JSON.stringify({at: Date.now(), data: c})); } catch(e){} }).catch(function(){});
 })();
 </script>
-<script src="i18n.js?v=202612221930"></script>
+<script src="i18n.js?v=202612221945"></script>
 </body>
 </html>
