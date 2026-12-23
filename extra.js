@@ -1184,3 +1184,30 @@ var MM = {
     fit(); var n = 0, t = setInterval(function(){ fit(); if (++n > 10) clearInterval(t); }, 40);   // follows the shrinking animation
   }).observe(hdr, {attributes: true, attributeFilter: ["class"]});
 })();
+
+/* Visitor count for the admin (no cookies, nothing personal): page views, pieces looked at, adds to bag, checkouts.
+   Open any page with ?notrack once on your own phone or computer so your own visits aren't counted (?track to undo). */
+(function(){
+  try {
+    var q = location.search;
+    if (/[?&]notrack\b/.test(q)) localStorage.setItem("mm-notrack", "1");
+    if (/[?&]track\b/.test(q)) localStorage.removeItem("mm-notrack");
+    if (localStorage.getItem("mm-notrack") || navigator.webdriver) return;
+  } catch (e) {}
+  var API = String(window.MM_API || "").replace(/\/$/, ""); if (!API) return;
+  var v; try { v = localStorage.getItem("mm-vid"); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("mm-vid", v); } } catch (e) { v = "anon" + Math.random().toString(36).slice(2); }
+  var st = document.body.getAttribute("data-store") || "", m = matchMedia("(max-width:760px)").matches ? 1 : 0;
+  var ref = ""; try { var rh = document.referrer ? new URL(document.referrer).hostname : ""; if (rh && rh !== location.hostname) ref = rh; } catch (e) {}
+  function send(t, id){
+    var body = JSON.stringify({t: t, v: v, st: st, id: id || "", p: location.pathname, r: t === "view" ? ref : "", m: m});
+    try { if (navigator.sendBeacon && navigator.sendBeacon(API + "/api/public/hit", new Blob([body], {type: "text/plain"}))) return; } catch (e) {}
+    try { fetch(API + "/api/public/hit", {method: "POST", body: body, keepalive: true, headers: {"Content-Type": "text/plain"}}); } catch (e) {}
+  }
+  var pid = document.querySelector("[data-product]") ? new URLSearchParams(location.search).get("id") : "";
+  send("view", pid);
+  document.addEventListener("click", function(e){
+    var a = e.target.closest && e.target.closest("[data-product] [data-add], [data-qadd]");
+    if (a && !a.disabled) { var qid = a.closest("[data-qv-id]"); send("add", pid || (qid && qid.getAttribute("data-qv-id")) || ""); }
+    if (e.target.closest && e.target.closest("[data-checkout], .bag-go[href*='checkout']")) send("checkout");
+  }, true);
+})();
