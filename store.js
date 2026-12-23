@@ -39,10 +39,12 @@
   function stockTag(v, p){ var x = v || p; if (!x || x.soldOut || (p && p.soldOut)) return ""; var n = leftOf(x); if (n == null && v && p) n = leftOf(p);
     if (n > 0 && n <= LOW) return "Running out · only " + n + " left"; if (x.status === "left" || x.status === "limited") return "Limited stock"; return ""; }
   window.mmStockTag = stockTag;
-  function badge(p, v){ if (p.preorder) return '<span class="badge pre">Pre-order</span>'; if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Out of stock</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Out of stock</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
+  function badge(p, v){ if (p.onClearance && !p.soldOut) return '<span class="badge clr">Clearance</span>'; if (p.preorder) return '<span class="badge pre">Pre-order</span>'; if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Out of stock</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Out of stock</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
   var KEY = "mamounia-cart-" + store;
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function priceHtml(p){ return p.onClearance && p.wasPrice ? '<s class="was">' + money(p.wasPrice) + '</s> <span class="now">' + money(p.price) + '</span>' : money(p.price); }
+  window.mmPriceHtml = priceHtml;
   function money(n){ return n == null ? "Price on request" : "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
   function find(id){ for (var i=0;i<items.length;i++) if (items[i].id===id) return items[i]; return null; }
   function readCart(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return window.__cart || []; } }
@@ -76,7 +78,7 @@
       '<span class="qv-btn" role="button" tabindex="0" data-qv="' + p.id + '" aria-label="Quick view: ' + esc(p.name) + '" title="Quick view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>' +
       // one card per color: the color is the title and the product name moves to the small label above it
       '<span class="kind">' + (v ? esc(p.name) : cats[p.cat]) + ' · ' + SEASONS[p.season] + '</span>' +
-      '<h3>' + esc(v ? v.name : p.name) + '</h3><span class="price">' + money(p.price) + '</span>' + (fitsAny(cur) ? '<span class="fit-tag">✓ Fits you</span>' : '') + (withSw ? swatches(p, cur) : '') + '</a>';
+      '<h3>' + esc(v ? v.name : p.name) + '</h3><span class="price">' + priceHtml(p) + '</span>' + (fitsAny(cur) ? '<span class="fit-tag">✓ Fits you</span>' : '') + (withSw ? swatches(p, cur) : '') + '</a>';
   }
   window.mmCard = card;
   // Hovering (or tapping) a color circle shows that color's photos and points the card at that color
@@ -390,7 +392,7 @@
       var k = el.getAttribute("data-p");
       if (k === "name") el.textContent = p.name;
       if (k === "kind") el.textContent = cats[p.cat] + " · " + SEASONS[p.season];
-      if (k === "price") el.textContent = money(p.price);
+      if (k === "price") el.innerHTML = priceHtml(p);
       if (k === "photo") el.setAttribute("data-photo-slot", "");
       if (k === "cat") { el.textContent = catPl(store, p.cat); el.href = "shop.html?cat=" + p.cat; }
       if (k === "badge") { if (p.preorder) { el.textContent = "Pre-order"; el.className = "badge pre"; } else if (p.soldOut) { el.textContent = "Out of stock"; el.className = "badge sold"; } else if (p.badge) { el.textContent = p.badge; el.className = "badge hot"; } else if (p.fabric) { el.textContent = FABRICS[p.fabric].name; el.className = "badge ready"; } else el.hidden = true; }
@@ -545,6 +547,21 @@
     if (rel) rel.innerHTML = items.filter(function(x){ return x.id !== p.id && look.indexOf(x) < 0; }).slice(0, 4).map(function(x){ return card(x, null, true); }).join("");
   }
 
+  // Clearance page: every piece on clearance in this store
+  var clg = document.querySelector("[data-clearance]");
+  if (clg) {
+    var cl = items.filter(function(x){ return x.onClearance && !x.soldOut; });
+    var ce = document.querySelector("[data-clearance-empty]");
+    if (cl.length) clg.innerHTML = cl.map(function(x){ return card(x, null, true); }).join(""); else if (ce) { ce.hidden = false; clg.hidden = true; }
+    var cn = document.querySelector("[data-clearance-n]"); if (cn) cn.textContent = cl.length ? cl.length + (cl.length === 1 ? " piece" : " pieces") : "";
+  }
+  // Clearance link in the menu and the footer, only while there are pieces on clearance
+  if (items.some(function(x){ return x.onClearance && !x.soldOut; })) {
+    var mc = document.querySelector("#mega .mcol"), sa = mc && mc.querySelector('a[href$="-shop.html"]');
+    if (mc && !mc.querySelector(".nav-clr")) { var a1 = document.createElement("a"); a1.href = store + "-clearance.html"; a1.className = "nav-clr"; a1.textContent = "Clearance"; mc.insertBefore(a1, sa ? sa.nextSibling : null); }
+    var fs = document.querySelector('.site-footer a[href*="-shop.html?cat="]');
+    if (fs && !document.querySelector(".foot-clr")) { var a2 = document.createElement("a"); a2.href = store + "-clearance.html"; a2.className = "foot-clr"; a2.textContent = "Clearance"; fs.parentNode.insertBefore(a2, fs); }
+  }
   // Cart page
   var cartBox = document.querySelector("[data-cart]");
   function renderCart(){
@@ -722,7 +739,7 @@
     qv.innerHTML = '<div class="bag-head"><div><span class="bag-eyebrow">' + esc(cats[p.cat] || "") + ' · ' + esc(SEASONS[p.season] || "") + '</span><h2>' + esc(p.name) + '</h2></div>' +
       '<button type="button" class="bag-x" data-qx aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="bag-body qv-body"><div class="qv-main" data-qmain></div><div class="qv-thumbs" data-qthumbs></div>' +
-      '<div class="qv-price">' + money(p.price) + '</div>' +
+      '<div class="qv-price">' + priceHtml(p) + '</div>' +
       (vs ? '<div class="qv-opt"><span class="opt-label">Color: <b data-qcn></b></span><div class="sw-pick">' + vs.map(function(v, i){ return '<button type="button" class="swp" data-qc="' + i + '" title="' + esc(v.name) + '" style="' + swStyle(v) + '"><span class="sr">' + esc(v.name) + '</span></button>'; }).join("") + '</div></div>' : '') +
       '<div class="qv-opt"><span class="opt-label">Size</span><div class="sizes" role="group" aria-label="Size">' + (p.sizes || QSIZES).map(function(z){ var gone = false; return '<button type="button" aria-pressed="false" data-qs="' + z + '"' + (gone ? ' disabled title="Sold out"' : '') + '>' + z + '</button>'; }).join("") + '</div><p class="qv-msg" role="alert" data-qmsg></p></div></div>' +
       '<div class="bag-foot"><button type="button" class="btn bag-go" data-qadd>Add to bag</button><a class="bag-view" data-qfull href="#">View full details</a></div>';

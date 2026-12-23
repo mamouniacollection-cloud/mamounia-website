@@ -1412,3 +1412,10 @@ body:has(.mm-stick.on) .nl-tab{opacity:0;pointer-events:none}
 @media (max-width:860px){.mm-guides .wrap{display:block!important}.mm-g-toc{margin-bottom:30px}}
 .mm-g-body{min-width:0}
 .coll-head.mm-has-img>*{opacity:1}.coll-head.mm-has-img{font-size:inherit;color:inherit!important}
+
+/* clearance */
+.badge.clr{background:#8E2A2A!important;color:#fff!important}
+.price s.was,.qv-price s.was{color:#8A7D72;font-weight:400;margin-right:6px;text-decoration-thickness:1px}
+.price .now,.qv-price .now{color:#8E2A2A}
+.nav-clr{color:#8E2A2A!important}
+.mm-clear-empty{text-align:center;padding:40px 0}
