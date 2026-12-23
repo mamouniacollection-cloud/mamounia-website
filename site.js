@@ -136,18 +136,29 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       var t = txt[el.getAttribute("data-text")];
       if (t && t.en) { el.textContent = t.en; if (t.ar || t.ur) extra.push([t.en, t.ar || "", t.ur || ""]); }
     });
-    // customer reviews
-    var revs = ((c.reviews || {})[store] || []).filter(function(r){ return r && r.quote; });
-    // no real reviews yet: hide the whole section instead of showing placeholders
-    document.querySelectorAll("[data-review]").forEach(function(f){
-      var r = revs[+f.getAttribute("data-review")];
-      if (!r) { f.hidden = true; f.style.display = "none"; return; }
-      f.querySelector("blockquote").textContent = r.quote;
-      f.querySelector("figcaption").textContent = [r.name, r.city].filter(Boolean).join(", ");
-      var st = f.querySelector("span"), n = Math.max(1, Math.min(5, +r.stars || 5));
-      if (st) { st.textContent = "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); st.setAttribute("aria-label", n + " stars"); }
-    });
-    document.querySelectorAll("[data-reviews]").forEach(function(sec){ sec.style.display = revs.length ? "" : "none"; });
+    // customer reviews: your own + customer emails + Google (if on). Shown only if turned on and there is at least one.
+    (function(){
+      var se = c.settings || {}, on = se["reviews_show_" + store] !== false;
+      var clean = function(q){ return String(q || "").replace(/^[\u2605\u2606\s]+(\u00b7\s*)?/, "").trim(); };
+      var mine = ((c.reviews || {})[store] || []).filter(function(r){ return r && clean(r.quote); }).map(function(r){ return {quote: clean(r.quote), name: r.name || "", city: r.city || "", stars: +r.stars || 5, src: r.rid ? "buyer" : "own"}; });
+      var g = c.google && se["reviews_google_" + store] ? c.google : null;
+      var gl = g ? (g.reviews || []).map(function(r){ return {quote: r.quote, name: r.name, city: r.when || "", stars: +r.stars || 5, src: "google"}; }) : [];
+      var all = [], a = 0, b = 0; while (all.length < 6 && (a < mine.length || b < gl.length)) { if (a < mine.length) all.push(mine[a++]); if (all.length < 6 && b < gl.length) all.push(gl[b++]); }
+      var esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]; }); };
+      var gIcon = '<svg width="13" height="13" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+      document.querySelectorAll("[data-reviews]").forEach(function(sec){
+        if (!on || !all.length) { sec.style.display = "none"; return; }
+        sec.style.display = "";
+        var grid = sec.querySelector("[data-rv-grid]"); if (grid) grid.innerHTML = all.map(function(r){
+          var n = Math.max(1, Math.min(5, r.stars));
+          return '<figure class="mm-rv"><div class="mm-rv-st" aria-label="' + n + ' stars">' + "\u2605\u2605\u2605\u2605\u2605".slice(0, n) + '<span>' + "\u2605\u2605\u2605\u2605\u2605".slice(0, 5 - n) + '</span></div><blockquote>' + esc(r.quote) + '</blockquote><figcaption><b>' + esc(r.name || "Customer") + '</b>' + (r.city ? '<span>' + esc(r.city) + '</span>' : '') + '<em class="mm-rv-src">' + (r.src === "google" ? gIcon + " Google review" : r.src === "buyer" ? "Verified buyer" : "Customer") + '</em></figcaption></figure>';
+        }).join("");
+        var sum = sec.querySelector("[data-rv-sum]");
+        if (sum) { if (g && g.rating) { sum.hidden = false; sum.innerHTML = '<span class="mm-rv-big">' + g.rating.toFixed(1) + '</span><span class="mm-rv-st">\u2605\u2605\u2605\u2605\u2605</span><span>' + g.count + ' reviews on ' + gIcon + ' Google</span>'; } else sum.hidden = true; }
+        var more = sec.querySelector("[data-rv-more]");
+        if (more) { var u = g && g.url; if (u && /^https:\/\//.test(u)) { more.hidden = false; more.innerHTML = '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener">See all our reviews on Google</a>'; } else more.hidden = true; }
+      });
+    })();
     window.MM_EXTRA_ROWS = extra;
   }
   function go(c){ if (started) return; started = true; try { apply(c); } catch(e){ try { console.error(e); } catch(x){} } boot(); }
