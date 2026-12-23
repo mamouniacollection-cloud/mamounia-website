@@ -21,7 +21,7 @@
 <title>Mamounia | Moroccan Djellabas, Kaftans &amp; Abayas in the U.S.</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Aref+Ruqaa:wght@400;700&display=swap">
 <style>
-@font-face{font-family:"Maghribi Rabat";src:url("maghribi-rabat.otf?v=202612221945") format("opentype");font-display:swap}
+@font-face{font-family:"Maghribi Rabat";src:url("maghribi-rabat.otf?v=202612222010") format("opentype");font-display:swap}
 :root{--ivory:#FAF6F0;--gold:#C9A24A;--gold-lt:#E0C47E;--wine:#6B2340;--wine-dk:#4E1830;--green:#0E4A36;--green-dk:#0A3527;--f-d:"Cormorant Garamond",Georgia,serif;--f-b:"Jost",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:var(--f-b);background:var(--ivory);color:#2A211C}
@@ -78,9 +78,9 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
   .doors.pick-women{grid-template-columns:72fr 28fr}.doors.pick-men{grid-template-columns:28fr 72fr}
   .doors.pick-women .star{left:72%;transform:translate(-50%,-50%) scale(.82)}.doors.pick-men .star{left:28%;transform:translate(-50%,-50%) scale(.82)}
   .doors.pick-women .ask,.doors.pick-men .ask{opacity:0}
-  .side>*{transition:opacity .5s ease,transform .8s cubic-bezier(.22,.8,.2,1)}
+  .side>.s-rule,.side>.door-what,.side>.door-go,.side>.side-cats{transition:opacity .5s ease,transform .8s cubic-bezier(.22,.8,.2,1)}
   .side .s-ar{transition:transform .8s cubic-bezier(.22,.8,.2,1),opacity .5s}
-  .doors.pick-men .women>*:not(.s-ar):not(.s-en),.doors.pick-women .men>*:not(.s-ar):not(.s-en){opacity:0;transform:translateY(8px)}
+  .doors.pick-men .women>.s-rule,.doors.pick-men .women>.door-what,.doors.pick-men .women>.door-go,.doors.pick-men .women>.side-cats,.doors.pick-women .men>.s-rule,.doors.pick-women .men>.door-what,.doors.pick-women .men>.door-go,.doors.pick-women .men>.side-cats{opacity:0;transform:translateY(8px)}
   .doors.pick-men .women .s-ar,.doors.pick-women .men .s-ar{transform:scale(.7);opacity:.55}
   .doors.pick-men .women .s-en,.doors.pick-women .men .s-en{opacity:.55}
   .doors.pick-women .women .s-ar,.doors.pick-men .men .s-ar{transform:scale(1.12)}
@@ -92,14 +92,46 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
   .doors.pick-women .women{padding-right:calc(24px + 160px)}.doors.pick-men .men{padding-left:calc(24px + 160px)}
 }
 @media (max-width:900px){.star{width:230px}.ask{top:228px;color:#5a4f47;text-shadow:none;font-size:16px}.doors{padding-top:270px}}
+/* motion + blur */
+.side::before{animation:mmDrift 90s linear infinite}
+@keyframes mmDrift{to{background-position:260px 130px}}
+.glow{position:absolute;z-index:-1;width:46vw;height:46vw;max-width:720px;max-height:720px;border-radius:50%!important;filter:blur(70px);opacity:.55;pointer-events:none;will-change:transform}
+.women .g1{background:radial-gradient(circle,#B0486F 0,transparent 65%);left:-12%;top:-18%;animation:mmFloat1 16s ease-in-out infinite alternate}
+.women .g2{background:radial-gradient(circle,#C9A24A 0,transparent 62%);left:20%;bottom:-30%;opacity:.16;animation:mmFloat2 20s ease-in-out infinite alternate}
+.men .g1{background:radial-gradient(circle,#2E7A5A 0,transparent 65%);right:-12%;top:-18%;animation:mmFloat2 17s ease-in-out infinite alternate}
+.men .g2{background:radial-gradient(circle,#C9A24A 0,transparent 62%);right:18%;bottom:-30%;opacity:.14;animation:mmFloat1 21s ease-in-out infinite alternate}
+@keyframes mmFloat1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(9vw,7vh) scale(1.15)}100%{transform:translate(3vw,16vh) scale(.95)}}
+@keyframes mmFloat2{0%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-8vw,9vh) scale(.92)}100%{transform:translate(-2vw,-6vh) scale(1.12)}}
+.side>.s-ar,.side>.s-en,.side>.s-rule,.side>.door-what,.side>.door-go,.side>.side-cats,.star,.ask{animation:mmIn 1.4s cubic-bezier(.22,.8,.2,1) backwards}
+.side>.s-en{animation-delay:.12s}.side>.s-rule{animation-delay:.2s}.side>.door-what{animation-delay:.28s}.side>.door-go{animation-delay:.36s}.side>.side-cats{animation-delay:.44s}.ask{animation-delay:.5s}
+@keyframes mmIn{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:blur(0)}}
+.star{animation-name:mmStarIn}@keyframes mmStarIn{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
+.star .halo{position:absolute;inset:-14%;border-radius:50%!important;background:radial-gradient(circle,rgba(224,196,126,.45),transparent 62%);filter:blur(18px);z-index:-1;animation:mmPulse 5s ease-in-out infinite alternate}
+@keyframes mmPulse{from{opacity:.35;transform:scale(.92)}to{opacity:.85;transform:scale(1.06)}}
+@media (hover:hover) and (min-width:901px){
+  .side .veil{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:opacity .9s,backdrop-filter .9s,-webkit-backdrop-filter .9s}
+  .doors.pick-men .women .veil,.doors.pick-women .men .veil{opacity:1;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+  .side>.s-ar,.side>.s-en{transition:transform .8s cubic-bezier(.22,.8,.2,1),opacity .6s,filter .8s}
+  .doors.pick-men .women .s-ar,.doors.pick-women .men .s-ar,.doors.pick-men .women .s-en,.doors.pick-women .men .s-en{filter:blur(2.5px)}
+  .doors.pick-women .women .glow,.doors.pick-men .men .glow{opacity:.75}
+}
+@media (prefers-reduced-motion:reduce){.glow,.side::before,.star .halo{animation:none!important}.side>*,.star,.ask{animation:none!important}}
+/* soft blend where the two stores meet (no hard line) */
+.fade{position:absolute;top:0;bottom:0;width:180px;z-index:-1;pointer-events:none}
+.women .fade{right:0;background:linear-gradient(90deg,rgba(60,54,56,0),#3C3638)}
+.men .fade{left:0;background:linear-gradient(270deg,rgba(60,54,56,0),#3C3638)}
+.side.women::after{right:-1px}.side.men::after{left:-1px}
+@media (max-width:900px){.fade{display:none}}
+.men .veil{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 200px);mask-image:linear-gradient(90deg,transparent 0,#000 200px)}
+.women .veil{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 200px);mask-image:linear-gradient(270deg,transparent 0,#000 200px)}
 </style>
 </head>
 <body>
 <main class="doors" aria-label="Choose a store">
 <label class="lang"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9"/></svg><span class="sr">Language</span><select id="lang"><option value="en">English</option><option value="ar">العربية</option><option value="ur">اردو</option></select></label>
-<a class="side women" href="women-index.html" data-store="women"><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and two-piece sets</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">Eid · Weddings · Henna nights</span></a>
-<a class="side men" href="men-index.html" data-store="men"><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, gandouras, jabadors and jackets</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">Jumu'ah · Eid · Every day</span></a>
-<div class="star"><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" fill="#FAF6F0"/><g fill="none" stroke="#C9A24A" stroke-linejoin="miter"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" stroke-width="1.2"/><polygon points="100.00,8.00 126.95,34.95 165.05,34.95 165.05,73.05 192.00,100.00 165.05,126.95 165.05,165.05 126.95,165.05 100.00,192.00 73.05,165.05 34.95,165.05 34.95,126.95 8.00,100.00 34.95,73.05 34.95,34.95 73.05,34.95" stroke-width=".45"/><circle cx="100" cy="100" r="62" stroke-width=".6"/><circle cx="100" cy="100" r="59" stroke-width=".3"/></g><g fill="#C9A24A"><circle cx="100.00" cy="16.00" r="1.5"/><circle cx="159.40" cy="40.60" r="1.5"/><circle cx="184.00" cy="100.00" r="1.5"/><circle cx="159.40" cy="159.40" r="1.5"/><circle cx="100.00" cy="184.00" r="1.5"/><circle cx="40.60" cy="159.40" r="1.5"/><circle cx="16.00" cy="100.00" r="1.5"/><circle cx="40.60" cy="40.60" r="1.5"/></g></svg><img src="mamounia-logo.png" alt="Mamounia" width="1100" height="319"></div><h1 class="ask">Which store would you like to visit?</h1>
+<a class="side women" href="women-index.html" data-store="women"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and two-piece sets</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">Eid · Weddings · Henna nights</span></a>
+<a class="side men" href="men-index.html" data-store="men"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, gandouras, jabadors and jackets</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">Jumu'ah · Eid · Every day</span></a>
+<div class="star"><span class="halo" aria-hidden="true"></span><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" fill="#FAF6F0"/><g fill="none" stroke="#C9A24A" stroke-linejoin="miter"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" stroke-width="1.2"/><polygon points="100.00,8.00 126.95,34.95 165.05,34.95 165.05,73.05 192.00,100.00 165.05,126.95 165.05,165.05 126.95,165.05 100.00,192.00 73.05,165.05 34.95,165.05 34.95,126.95 8.00,100.00 34.95,73.05 34.95,34.95 73.05,34.95" stroke-width=".45"/><circle cx="100" cy="100" r="62" stroke-width=".6"/><circle cx="100" cy="100" r="59" stroke-width=".3"/></g><g fill="#C9A24A"><circle cx="100.00" cy="16.00" r="1.5"/><circle cx="159.40" cy="40.60" r="1.5"/><circle cx="184.00" cy="100.00" r="1.5"/><circle cx="159.40" cy="159.40" r="1.5"/><circle cx="100.00" cy="184.00" r="1.5"/><circle cx="40.60" cy="159.40" r="1.5"/><circle cx="16.00" cy="100.00" r="1.5"/><circle cx="40.60" cy="40.60" r="1.5"/></g></svg><img src="mamounia-logo.png" alt="Mamounia" width="1100" height="319"></div><h1 class="ask">Which store would you like to visit?</h1>
 </main>
 <script>
 (function(){var D=document.querySelector(".doors");document.querySelectorAll(".side").forEach(function(d){var s=d.getAttribute("data-store");function on(){D.classList.remove("pick-men","pick-women");D.classList.add("pick-"+s);}function off(){D.classList.remove("pick-"+s);}d.addEventListener("mouseenter",on);d.addEventListener("focus",on);d.addEventListener("mouseleave",off);d.addEventListener("blur",off);d.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();var href=d.href;try{sessionStorage.setItem("mm-switch",s)}catch(x){}if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=href;return;}var w=document.createElement("div");w.className="switcher";w.style.background=s==="men"?"#0E4A36":"#6B2340";w.style.setProperty("--x",(e.clientX||innerWidth/2)+"px");w.style.setProperty("--y",(e.clientY||innerHeight/2)+"px");w.innerHTML='<img src="'+s+'-logo-light.png" alt="">';document.body.appendChild(w);requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("in");});});setTimeout(function(){location.href=href;},780);});});window.addEventListener("pageshow",function(ev){if(ev.persisted){document.querySelectorAll(".switcher").forEach(function(x){x.remove();});}});})();
@@ -119,6 +151,6 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
   fetch(API + "/api/public/site", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(c){ mark(c.settings); try { localStorage.setItem(CK, JSON.stringify({at: Date.now(), data: c})); } catch(e){} }).catch(function(){});
 })();
 </script>
-<script src="i18n.js?v=202612221945"></script>
+<script src="i18n.js?v=202612222010"></script>
 </body>
 </html>
