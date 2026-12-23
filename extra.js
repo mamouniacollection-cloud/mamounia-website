@@ -969,3 +969,21 @@ var MM = {
   document.addEventListener("change", function(e){ if (e.target && /^(cat|season)$/.test(e.target.name)) setTimeout(set, 30); });
   window.addEventListener("load", set); setTimeout(set, 600);
 })();
+
+/* Corner arches: a few more of the zellige corner pieces, every other section, so they are spread evenly (not on every section) */
+(function(){
+  var src = document.querySelector(".z-frame > svg.zc.tl"); if (!src) return;
+  var box = src.parentNode, set = ["tl", "tr", "bl", "br"].map(function(k){ return box.querySelector(":scope > svg.zc." + k); }).filter(Boolean);
+  if (set.length < 4) return;
+  var prevHad = true;   // the top photo counts as "decorated", so the first section after it stays plain
+  document.querySelectorAll("main > section").forEach(function(sec){
+    if (/\b(hero|trust|dark|page-head|coll-head)\b/.test(sec.className) || sec.hasAttribute("hidden") || sec.offsetHeight < 260) return;
+    var has = !!sec.querySelector(":scope > svg.zc");
+    if (!has && !prevHad) {
+      sec.classList.add("z-frame", "mm-zx");
+      set.forEach(function(s){ sec.insertBefore(s.cloneNode(true), sec.firstChild); });
+      has = true;
+    }
+    prevHad = has;
+  });
+})();

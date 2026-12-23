@@ -140,8 +140,8 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     (function(){
       var se = c.settings || {}, on = se["reviews_show_" + store] !== false;
       var clean = function(q){ return String(q || "").replace(/^[\u2605\u2606\s]+(\u00b7\s*)?/, "").trim(); };
-      var mine = ((c.reviews || {})[store] || []).filter(function(r){ return r && clean(r.quote); }).map(function(r){ return {quote: clean(r.quote), name: r.name || "", city: r.city || "", stars: +r.stars || 5, src: r.rid ? "buyer" : "own"}; });
-      var g = c.google && se["reviews_google_" + store] ? c.google : null;
+      var mine = ((c.reviews || {})[store] || []).filter(function(r){ return r && clean(r.quote); }).map(function(r){ return {quote: clean(r.quote), name: r.name || "", city: r.city || "", stars: +r.stars || 5, src: r.rid ? "buyer" : (r.src || "own")}; });
+      var g = null;
       var gl = g ? (g.reviews || []).map(function(r){ return {quote: r.quote, name: r.name, city: r.when || "", stars: +r.stars || 5, src: "google"}; }) : [];
       var all = [], a = 0, b = 0; while (all.length < 6 && (a < mine.length || b < gl.length)) { if (a < mine.length) all.push(mine[a++]); if (all.length < 6 && b < gl.length) all.push(gl[b++]); }
       var esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]; }); };
@@ -149,13 +149,13 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       document.querySelectorAll("[data-reviews]").forEach(function(sec){
         if (!on) { sec.style.display = "none"; return; }
         sec.style.display = "";
-        if (!all.length) { var gr = sec.querySelector("[data-rv-grid]"); if (gr) gr.innerHTML = '<figure class="mm-rv mm-rv-empty"><div class="mm-rv-st">\u2605\u2605\u2605\u2605\u2605</div><blockquote>Our first customer reviews are on their way.</blockquote><figcaption><span>Already wearing Mamounia? We would love to hear how you wear it.</span><a class="mm-rv-src" href="mailto:mamouniacollection@gmail.com?subject=My%20Mamounia%20review">Share your review \u2192</a></figcaption></figure>'; ["[data-rv-sum]", "[data-rv-more]"].forEach(function(q){ var x = sec.querySelector(q); if (x) x.hidden = true; }); return; }
+        if (!all.length) { var gr = sec.querySelector("[data-rv-grid]"); if (gr) gr.innerHTML = '<figure class="mm-rvw mm-rvw-empty"><div class="mm-rvw-st">\u2605\u2605\u2605\u2605\u2605</div><blockquote>Our first customer reviews are on their way.</blockquote><figcaption><span>Already wearing Mamounia? We would love to hear how you wear it.</span><a class="mm-rvw-src" href="mailto:mamouniacollection@gmail.com?subject=My%20Mamounia%20review">Share your review \u2192</a></figcaption></figure>'; ["[data-rv-sum]", "[data-rv-more]"].forEach(function(q){ var x = sec.querySelector(q); if (x) x.hidden = true; }); return; }
         var grid = sec.querySelector("[data-rv-grid]"); if (grid) grid.innerHTML = all.map(function(r){
           var n = Math.max(1, Math.min(5, r.stars));
-          return '<figure class="mm-rv"><div class="mm-rv-st" aria-label="' + n + ' stars">' + "\u2605\u2605\u2605\u2605\u2605".slice(0, n) + '<span>' + "\u2605\u2605\u2605\u2605\u2605".slice(0, 5 - n) + '</span></div><blockquote>' + esc(r.quote) + '</blockquote><figcaption><b>' + esc(r.name || "Customer") + '</b>' + (r.city ? '<span>' + esc(r.city) + '</span>' : '') + '<em class="mm-rv-src">' + (r.src === "google" ? gIcon + " Google review" : r.src === "buyer" ? "Verified buyer" : "Customer") + '</em></figcaption></figure>';
+          return '<figure class="mm-rvw"><div class="mm-rvw-st" aria-label="' + n + ' stars">' + "\u2605\u2605\u2605\u2605\u2605".slice(0, n) + '<span>' + "\u2605\u2605\u2605\u2605\u2605".slice(0, 5 - n) + '</span></div><blockquote>' + esc(r.quote) + '</blockquote><figcaption><b>' + esc(r.name || "Customer") + '</b>' + (r.city ? '<span>' + esc(r.city) + '</span>' : '') + '<em class="mm-rvw-src">' + (r.src === "google" ? gIcon + " Google review" : r.src === "facebook" ? "Facebook review" : r.src === "buyer" ? "Verified buyer" : "Customer") + '</em></figcaption></figure>';
         }).join("");
         var sum = sec.querySelector("[data-rv-sum]");
-        if (sum) { if (g && g.rating) { sum.hidden = false; sum.innerHTML = '<span class="mm-rv-big">' + g.rating.toFixed(1) + '</span><span class="mm-rv-st">\u2605\u2605\u2605\u2605\u2605</span><span>' + g.count + ' reviews on ' + gIcon + ' Google</span>'; } else sum.hidden = true; }
+        if (sum) { if (g && g.rating) { sum.hidden = false; sum.innerHTML = '<span class="mm-rvw-big">' + g.rating.toFixed(1) + '</span><span class="mm-rvw-st">\u2605\u2605\u2605\u2605\u2605</span><span>' + g.count + ' reviews on ' + gIcon + ' Google</span>'; } else sum.hidden = true; }
         var more = sec.querySelector("[data-rv-more]");
         if (more) { var u = g && g.url; if (u && /^https:\/\//.test(u)) { more.hidden = false; more.innerHTML = '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener">See all our reviews on Google</a>'; } else more.hidden = true; }
       });
