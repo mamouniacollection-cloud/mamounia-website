@@ -369,6 +369,16 @@
   var pp = document.querySelector("[data-product]");
   if (pp) {
     var p = find(params.get("id")) || items[0];
+    // "Runs big" pieces: every row of the size guide gets the next letter up, and the last two rows join into one
+    if (p.fitUp) (function(){
+      var t = pp.querySelector(".mm-sg table.sizes-t tbody"); if (!t) return;
+      var rows = [].slice.call(t.rows), n = rows.length; if (n < 2) return;
+      var labs = rows.map(function(r){ return r.cells[0].innerHTML; });
+      rows.forEach(function(r, i){ if (i < n - 1) r.cells[0].innerHTML = labs[i + 1]; });
+      var last = rows[n - 2];
+      [].slice.call(last.querySelectorAll(".u-in,.u-cm")).forEach(function(sp){ sp.textContent = sp.textContent.replace(/^(?:up to )?([\d.]+)(?:–[\d.]+)? (in|cm)$/, "$1 $2 and up"); });
+      t.removeChild(rows[n - 1]);
+    })();
     document.title = p.name + " | " + (store === "men" ? "Men's" : "Women's") + " Moroccan " + (cats[p.cat] || "Clothing") + " | Mamounia";
     // Google: this page's own title, description and product details (price, stock, photos), so it can show in search and Shopping
     try {
