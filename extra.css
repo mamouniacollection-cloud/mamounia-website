@@ -1495,3 +1495,5 @@ html.th-opening body[data-store] .announce{background:#2A211C!important}
 .mm-unit button{border:0;background:transparent;font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:999px;cursor:pointer;color:inherit}
 .mm-unit button[aria-pressed="true"]{background:var(--ink,#2a1f1a);color:var(--accent,#b8924a)}
 .mm-sg.u-is-in .u-cm,.mm-sg.u-is-cm .u-in{display:none}
+
+.mm-fit-unit{margin:0 6px 0 0;vertical-align:middle}

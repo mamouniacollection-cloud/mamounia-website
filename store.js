@@ -5,6 +5,10 @@
   function fitMe(){ try { var f = JSON.parse(localStorage.getItem(FITK)); return f && f.h > 0 && f.b > 0 ? f : null; } catch(e){ return null; } }
   function inch(cm){ return Math.round(cm / 2.54); }
   function ftin(n){ n = Math.round(n); return Math.floor(n / 12) + "'" + (n % 12) + '"'; }
+  function unitNow(){ try { return localStorage.getItem("mm-unit") === "cm" ? "cm" : "in"; } catch(e){ return "in"; } }
+  function uLen(i){ return unitNow() === "cm" ? Math.round(i * 2.54) + " cm" : Math.round(i) + " in"; }
+  function uRng(a, b){ return unitNow() === "cm" ? Math.round(a * 2.54) + "–" + Math.round(b * 2.54) + " cm" : a + "–" + b + " in"; }
+  function uHt(i){ return unitNow() === "cm" ? Math.round(i * 2.54) + " cm" : ftin(i); }
   function fitFacts(f){   // garment chest, the most bust it fits comfortably, and the height it reaches the floor on
     var g = f.chest * 2 / 2.54, floor = f.length / 2.54 + (store === "men" ? 10 : 9);
     return {from: Math.round(g - 17), upTo: Math.round(g - 11), len: Math.round(f.length / 2.54), floor: floor, sleeve: f.sleeve ? Math.round(f.sleeve / 2.54) : null};
@@ -386,7 +390,7 @@
       function cell(a, b){ return '<span class="u-in">' + a + '</span><span class="u-cm">' + b + '</span>'; }
       t.innerHTML = g.map(function(x){ var r = x.r;
         return '<tr><td><b>' + x.z + '</b></td><td>' + cell(rng(inn(r[0]), inn(r[1]), "in", h5), rng(r[0], r[1], "cm", id)) + '</td><td>' + cell(rng(r[2], r[3], "in", id), rng(cm(r[2]), cm(r[3]), "cm", id)) + '</td></tr>'; }).join("");
-      var ex = pp.querySelector(".mm-sg p b"); if (ex && /^L /.test(ex.textContent) && !g.some(function(x){ return x.z === "L"; })) ex.textContent = "ML" + ex.textContent.slice(1);
+      var ex = pp.querySelector(".mm-sg p b"); if (ex && /^L /.test(ex.textContent) && !g.some(function(x){ return x.z === "L"; })) ex.textContent = "M/L" + ex.textContent.slice(1);
       var sg = pp.querySelector(".mm-sg"); if (sg) { var u = "in"; try { u = localStorage.getItem("mm-unit") || "in"; } catch(e){} sg.classList.toggle("u-is-in", u === "in"); sg.classList.toggle("u-is-cm", u === "cm"); }
     })();
     document.title = p.name + " | " + (store === "men" ? "Men's" : "Women's") + " Moroccan " + (cats[p.cat] || "Clothing") + " | Mamounia";
@@ -514,9 +518,13 @@
         box = document.createElement("div"); box.className = "mm-fit";
         var msg = pp.querySelector("[data-size-msg]"); msg.parentNode.insertBefore(box, msg.nextSibling);
         box.addEventListener("submit", function(e){ e.preventDefault();
-          var ft = +box.querySelector("[name=ft]").value, inn = +box.querySelector("[name=in]").value || 0, bu = +box.querySelector("[name=bust]").value;
-          if (!(ft > 0) || !(bu > 0)) { box.querySelector(".mm-fit-err").textContent = "Enter your height and " + (store === "men" ? "chest" : "bust") + "."; return; }
-          window.mmFit.set(ft * 12 + inn, bu); box.classList.remove("asking"); fitUI(); });
+          var hc = box.querySelector("[name=hcm]"), h, bu = +box.querySelector("[name=bust]").value;
+          if (hc) h = (+hc.value) / 2.54; else { var ft = +box.querySelector("[name=ft]").value, inn = +box.querySelector("[name=in]").value || 0; h = ft > 0 ? ft * 12 + inn : 0; }
+          if (!(h > 0) || !(bu > 0)) { box.querySelector(".mm-fit-err").textContent = "Enter your height and " + (store === "men" ? "chest" : "bust") + "."; return; }
+          if (hc) bu = bu / 2.54;   // saved in inches either way
+          window.mmFit.set(Math.round(h), Math.round(bu)); box.classList.remove("asking"); fitUI(); });
+        // in / cm switch (here or in the size guide): show everything in the chosen unit
+        document.addEventListener("click", function(e){ if (e.target.closest && e.target.closest(".mm-unit button")) setTimeout(fitUI, 0); });
         box.addEventListener("click", function(e){
           if (e.target.closest("[data-fit-close]")) { box.classList.remove("open", "asking"); fitUI(); return; }
           if (e.target.closest("[data-fit-edit]")) { box.classList.add("asking"); fitUI(); }
@@ -532,15 +540,18 @@
       var html = "";
       if (sel) { var x = fitFacts(sel), r = fitVerdict(sel, me);
         html += '<div class="mm-fit-size"><b>' + esc(sel.size) + '</b>' + (r ? ' <span class="mm-fit-v ' + (r.ok ? "ok" : "no") + '">' + esc(r.text) + '</span>' : '') +
-          '<ul><li>Best for ' + (store === "men" ? "chest" : "bust") + ' <b>' + x.from + '–' + x.upTo + ' in</b></li><li><b>' + x.len + ' in</b> long: reaches the floor on about <b>' + ftin(x.floor) + '</b>, the ankle on about <b>' + ftin(x.floor + 2) + '</b></li>' + (x.sleeve ? '<li>Sleeve <b>' + x.sleeve + ' in</b> from the neck</li>' : '') + '</ul></div>'; }
+          '<ul><li>Best for ' + (store === "men" ? "chest" : "bust") + ' <b>' + uRng(x.from, x.upTo) + '</b></li><li><b>' + uLen(x.len) + '</b> long: reaches the floor on about <b>' + uHt(x.floor) + '</b>, the ankle on about <b>' + uHt(x.floor + 2) + '</b></li>' + (x.sleeve ? '<li>Sleeve <b>' + uLen(x.sleeve) + '</b> from the neck</li>' : '') + '</ul></div>'; }
       else html += '<p class="mm-fit-hint">Every piece is measured by hand. Pick a size to see its real measurements.</p>';
       if (me && !box.classList.contains("asking")) {
         var good = fits.filter(function(f){ var r = fitVerdict(f, me); return f.left > 0 && r && r.ok; }).map(function(f){ return f.size; });
-        html += '<p class="mm-fit-me">For you (' + ftin(me.h) + ', ' + me.b + ' in ' + (store === "men" ? "chest" : "bust") + '): ' + (good.length ? '<b>' + esc(good.join(", ")) + '</b> ✓' : 'no size in ' + esc(curV.name) + ' fits well. Try another color, or <a href="custom.html">have one made</a>.') +
+        html += '<p class="mm-fit-me">For you (' + uHt(me.h) + ', ' + uLen(me.b) + ' ' + (store === "men" ? "chest" : "bust") + '): ' + (good.length ? '<b>' + esc(good.join(", ")) + '</b> ✓' : 'no size in ' + esc(curV.name) + ' fits well. Try another color, or <a href="custom.html">have one made</a>.') +
           ' <button type="button" class="linkish" data-fit-edit>Change</button></p>';
       } else {
-        html += '<form class="mm-fit-form"><span class="mm-fit-q">Find my fit</span><label>Height <input name="ft" type="number" min="4" max="7" inputmode="numeric" placeholder="5" value="' + (me ? Math.floor(me.h / 12) : "") + '"> ft <input name="in" type="number" min="0" max="11" inputmode="numeric" placeholder="4" value="' + (me ? me.h % 12 : "") + '"> in</label>' +
-          '<label>' + (store === "men" ? "Chest" : "Bust") + ' <input name="bust" type="number" min="24" max="70" inputmode="numeric" placeholder="' + (store === "men" ? "40" : "38") + '" value="' + (me ? me.b : "") + '"> in</label><button type="submit" class="btn sm">Show my size</button>' +
+        var cmU = unitNow() === "cm", sw = '<span class="mm-unit mm-fit-unit" role="group" aria-label="Units"><button type="button" data-u="in" aria-pressed="' + !cmU + '">in</button><button type="button" data-u="cm" aria-pressed="' + cmU + '">cm</button></span>';
+        html += '<form class="mm-fit-form"><span class="mm-fit-q">Find my fit</span>' + sw +
+          (cmU ? '<label>Height <input name="hcm" type="number" min="120" max="215" inputmode="numeric" placeholder="163" value="' + (me ? Math.round(me.h * 2.54) : "") + '"> cm</label>'
+               : '<label>Height <input name="ft" type="number" min="4" max="7" inputmode="numeric" placeholder="5" value="' + (me ? Math.floor(me.h / 12) : "") + '"> ft <input name="in" type="number" min="0" max="11" inputmode="numeric" placeholder="4" value="' + (me ? me.h % 12 : "") + '"> in</label>') +
+          '<label>' + (store === "men" ? "Chest" : "Bust") + ' <input name="bust" type="number" min="' + (cmU ? 60 : 24) + '" max="' + (cmU ? 180 : 70) + '" inputmode="numeric" placeholder="' + (cmU ? (store === "men" ? "102" : "97") : (store === "men" ? "40" : "38")) + '" value="' + (me ? (cmU ? Math.round(me.b * 2.54) : me.b) : "") + '"> ' + (cmU ? "cm" : "in") + '</label><button type="submit" class="btn sm">Show my size</button>' +
           (me ? '<button type="button" class="linkish" data-fit-clear>Forget me</button>' : '') + '<span class="mm-fit-err" role="alert"></span></form>';
       }
       box.innerHTML = '<button type="button" class="mm-fit-x" data-fit-close aria-label="Close">✕</button>' + html;
