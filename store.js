@@ -377,6 +377,7 @@
       function lab(hi){ for (var i = 0; i < p.fitW.length; i++) if (p.fitW[i][0] == null || (hi != null && hi < p.fitW[i][0] + 0.5)) return p.fitW[i][1]; return p.fitW[p.fitW.length - 1][1]; }
       var g = [];
       BASE.forEach(function(r){ var z = lab(r[1]), last = g[g.length - 1]; if (last && last.z === z) { last.r[1] = r[1]; last.r[3] = r[3]; } else g.push({z: z, r: r.slice()}); });
+      g.forEach(function(x){ p.fitW.forEach(function(f){ if (f[1] === x.z && f[2]) x.r[0] = f[2]; }); });   // a size with its own starting width (e.g. SM from 58 cm)
       function h5(x){ var v = Math.round(x * 2) / 2; return String(v); }
       function rng(lo, hi, u, f){ return lo == null ? "up to " + f(hi) + " " + u : hi == null ? f(lo) + " " + u + " and up" : f(lo) + "–" + f(hi) + " " + u; }
       function id(x){ return String(x); }
