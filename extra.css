@@ -1222,11 +1222,14 @@ body[data-store="men"] .coll-head{background:#E5E5D9!important}
 .coll-head .coll-intro{margin:4px 0 0!important}
 .coll-head .mm-orn{margin:14px 0 0;background-position:left center}
 .coll-head + .shop,.coll-head + .wrap{padding-top:36px}
-/* Collection band: real zellige on the right, fading into the band */
+/* Collection band: the store's own zellige across the whole band */
 .coll-head{position:relative}
-.coll-head::before{content:"";position:absolute;top:0;right:0;bottom:0;width:min(46%,640px);background:url("zellige.svg") 0 0/120px 120px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);opacity:.9;pointer-events:none}
+body[data-store="women"] .coll-head{background:#F3E3E5 url("zellige-women.svg") 0 0/130px 130px!important}
+body[data-store="men"] .coll-head{background:#E6EADF url("zellige-men.svg") 0 0/130px 130px!important}
+.coll-head::before{content:"";position:absolute;inset:0;pointer-events:none}
+body[data-store="women"] .coll-head::before{background:linear-gradient(90deg,rgba(243,227,229,.94) 0%,rgba(243,227,229,.82) 40%,rgba(243,227,229,.25) 75%,rgba(243,227,229,0))}
+body[data-store="men"] .coll-head::before{background:linear-gradient(90deg,rgba(230,234,223,.94) 0%,rgba(230,234,223,.82) 40%,rgba(230,234,223,.25) 75%,rgba(230,234,223,0))}
 .coll-head-in{position:relative;z-index:1}
-@media (max-width:760px){.coll-head::before{width:40%;opacity:.55}}
 /* "Products coming soon": more air */
 .coll-empty{padding:72px 24px!important;border:1px solid var(--line)!important;background:var(--surface)}
 .coll-empty h3{font-size:30px;margin:0 0 14px}
