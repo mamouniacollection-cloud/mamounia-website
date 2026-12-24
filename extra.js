@@ -1220,7 +1220,7 @@ var MM = {
    Each look recolors the whole site (background, buttons, top bar, page tops, footer), adds a zellige border under the menu,
    a greeting in Moroccan calligraphy on the home photo and a full-width "edit" band under it. */
 (function(){
-  var S = window.MM_SETTINGS || {}, pick = S.site_theme || "auto";
+  var S = window.MM_SETTINGS || {}, pick = S.site_theme || "classic";
   var q = new URLSearchParams(location.search).get("look"); if (q) pick = q;   // ?look=ramadan to preview a look
   var st = document.body.getAttribute("data-store") || "women", men = st === "men";
   var LOOKS = {
@@ -1242,11 +1242,7 @@ var MM = {
       band: {k: "Grand opening", h: S.opening_text || "Welcome to Mamounia", p: "Moroccan djellabas, kaftans and gandouras, shipped from the U.S. Thank you for being here from the start.", a: ["Shop the collection", "-shop.html"], b: ["Find us at events", "-events.html"]}}
   };
   var key = pick;
-  if (pick === "auto") {
-    var sk = (window.MM_SEASON || {}).key || "", D = window.MM_DATES || {}, today = new Date().toISOString().slice(0, 10);
-    var nearAdha = D.adha && Math.abs(new Date(D.adha) - new Date(today)) < 15 * 864e5;
-    key = S.sale_on ? "sale" : {preramadan: "ramadan", ramadan: "ramadan", pickup: nearAdha ? "adha" : "ramadan", chandraat: "eid", eid: nearAdha ? "adha" : "eid", dhulhijjah: "adha", spring: "wedding", summer: "summer", winter: "winter"}[sk] || "classic";
-  }
+  if (pick === "auto") key = "classic";   // never automatic: only the look chosen in the admin is shown
   if (!LOOKS[key]) return;
   var L = LOOKS[key], html = document.documentElement, C = L.c;
   html.classList.add("th", "th-" + key); html.setAttribute("data-look", key);
