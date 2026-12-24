@@ -1233,7 +1233,7 @@ var MM = {
     winter: {ar: "دفء الشتاء", eye: "The winter edit", art: "star16", c: [men ? "#082A1F" : "#3E1426", "#C08A4A", "#EADBC8"],
       band: {k: "Djellaba season", h: "Warm layers for cold days", p: "Melifa, velour and faux suede: soft, heavy fabrics that keep you warm and modest.", a: ["Shop winter", "-shop.html"], b: ["Our fabrics", "-fabrics.html"]}},
     summer: {ar: "صيف", eye: "The summer edit", art: "sun", c: ["#8A4626", "#E0A15E", "#FBF1E1"],
-      band: {k: "Light & breathable", h: "Easy pieces for warm days", p: "Crepe, linen and light gabardine that breathe in the Texas heat and still look polished.", a: ["Shop summer", "-shop.html"], b: ["Care guide", "-care.html"]}},
+      band: {k: "Light & breathable", h: "Easy pieces for warm days", p: "Crepe, linen and light gabardine that breathe in the summer heat and still look polished.", a: ["Shop summer", "-shop.html"], b: ["Care guide", "-care.html"]}},
     wedding: {ar: "مبروك", eye: "Wedding & henna season", art: "henna", c: ["#5E2A36", "#C9A24A", "#F7E6E3"],
       band: {k: "Weddings & henna nights", h: men ? "Dress the groom's side in one color" : "One color for the whole family", p: "Matching kaftans and djellabas for the bride's family, the henna night and the walima. Made to order if you need more sizes.", a: ["Shop family sets", "-family.html"], b: ["Design your own", "-custom.html"]}},
     sale: {ar: "تخفيضات", eye: "The sale is on", art: "pct", c: ["#5A1212", "#F0C9A8", "#FBE9E4"],
@@ -1277,6 +1277,9 @@ var MM = {
     var trust = document.querySelector(".trust");
     if (trust && !document.querySelector(".th-band")) {
       var B = L.band, band = document.createElement("section"); band.className = "th-band";
+      var occFor = {ramadan: "ramadan", eid: "eidfitr", adha: "eidadha", wedding: "weddings"}[key];
+      var collOn = (S.coll_on || {})[occFor] && typeof PRODUCTS !== "undefined" && (PRODUCTS[document.body.getAttribute("data-store")] || []).some(function(p){ return !p.hidden && (p.occ || []).indexOf(occFor) > -1; });
+      if (occFor && collOn) B = Object.assign({}, B, {a: [B.a[0], "-shop.html?occ=" + occFor]});
       band.innerHTML = '<div class="wrap th-band-in"><div class="th-band-art">' + artSvg("") + '</div><div class="th-band-txt"><span class="th-band-ar" lang="ar">' + esc(L.ar) + '</span><span class="th-band-k">' + esc(B.k) + '</span><h2>' + esc(B.h) + '</h2><p>' + esc(B.p) + '</p><div class="btn-row"><a class="btn th-b-main" href="' + st + B.a[1] + '">' + esc(B.a[0]) + '</a><a class="btn th-b-ghost" href="' + st + B.b[1] + '">' + esc(B.b[0]) + '</a></div></div></div>';
       trust.parentNode.insertBefore(band, trust);
     }
@@ -1299,4 +1302,20 @@ var MM = {
   function init(){apply(u)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mm-unit button");if(!b)return;u=b.dataset.u;try{localStorage.setItem("mm-unit",u)}catch(e){}apply(u)});
+})();
+
+/* ===== Collections in the Shop menu: only the ones turned on in the admin that have pieces (never automatic) ===== */
+(function(){
+  var store = document.body.getAttribute("data-store"); if (!store) return;
+  var NAMES = {ramadan: "The Ramadan edit", eidfitr: "Eid al-Fitr collection", eidadha: "Eid al-Adha collection", weddings: "Weddings & henna", spring: "Spring collection", fall: "Fall collection"};
+  var on = ((window.MM_SETTINGS || {}).coll_on) || {};
+  var has = function(k){ return typeof PRODUCTS !== "undefined" && (PRODUCTS[store] || []).some(function(p){ return !p.hidden && (p.occ || []).indexOf(k) > -1; }); };
+  window.mmCollOn = function(k){ return !!on[k] && has(k); };
+  var col = Array.prototype.filter.call(document.querySelectorAll(".mega .mcol"), function(c){ var h = c.querySelector("strong"); return h && /collections/i.test(h.textContent); })[0];
+  if (!col || col.querySelector(".mm-coll-link")) return;
+  var after = col.querySelector('a[href$="-shop.html"]');
+  Object.keys(NAMES).filter(window.mmCollOn).reverse().forEach(function(k){
+    var a = document.createElement("a"); a.className = "mm-coll-link"; a.href = store + "-shop.html?occ=" + k; a.textContent = NAMES[k];
+    if (after && after.nextSibling) col.insertBefore(a, after.nextSibling); else col.appendChild(a);
+  });
 })();

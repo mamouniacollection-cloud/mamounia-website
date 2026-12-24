@@ -1527,3 +1527,11 @@ html.th .hero .btn:not(.light):not(.ghost){background:var(--th-gold)!important;b
 .mm-sg.u-is-in .u-cm,.mm-sg.u-is-cm .u-in{display:none}
 
 .mm-fit-unit{margin:0 6px 0 0;vertical-align:middle}
+
+/* ===== Collections (Ramadan, Eid...): the collection page top in its own colors ===== */
+html body[data-store] .coll-head.mm-occ.mm-occ{background:var(--oc-bg) var(--oc-pat) 0 0/80px 80px!important;border-bottom:3px solid var(--oc-gold)!important}
+html body[data-store] .coll-head.mm-occ.mm-occ::before{background:linear-gradient(90deg,var(--oc-bg) 0%,var(--oc-bg) 38%,color-mix(in srgb,var(--oc-bg) 78%,transparent) 72%,color-mix(in srgb,var(--oc-bg) 55%,transparent))!important}
+html body[data-store] .coll-head.mm-occ.mm-occ .eyebrow{display:block!important;color:var(--oc-gold)!important}
+html body[data-store] .coll-head.mm-occ-dark.mm-occ-dark h1,html body[data-store] .coll-head.mm-occ-dark.mm-occ-dark .coll-intro,html body[data-store] .coll-head.mm-occ-dark.mm-occ-dark .crumbs,html body[data-store] .coll-head.mm-occ-dark.mm-occ-dark .crumbs a{color:#F6EFE2!important}
+html body[data-store] .coll-head.mm-occ-light.mm-occ-light h1{color:var(--oc-gold)!important}
+.mega .mcol a.mm-coll-link{font-weight:500}

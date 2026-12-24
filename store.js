@@ -233,6 +233,22 @@
     if (params.get("season")) setOne("season", params.get("season"));
     if (params.get("fabric")) form.querySelectorAll('input[name="fabric"]').forEach(function(i){ i.checked = i.value === params.get("fabric"); });
     var q = (params.get("q") || "").trim().toLowerCase();
+    // Collections (Ramadan, Eid...): only the ones turned on in the admin, with the pieces ticked for them
+    var OCCS = {
+      ramadan: ["The Ramadan edit", "Ramadan Kareem", "Soft, modest pieces for taraweeh, iftar and the evenings in between."],
+      eidfitr: ["The Eid al-Fitr collection", "Eid Mubarak", store === "men" ? "Djellabas, gandouras and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
+      eidadha: ["The Eid al-Adha collection", "Eid al-Adha Mubarak", "Elegant, comfortable and modest, for the prayer, the gatherings and the long days with family."],
+      weddings: ["Weddings & henna", "The celebration edit", "Pieces for henna nights, weddings and walimas. Dress the whole family in one color."],
+      spring: ["The spring collection", "Spring", "Lighter fabrics and softer colors for the new season."],
+      fall: ["The fall collection", "Fall", "Rich colors and a little more weight for cooler days."]
+    };
+    var occKey = params.get("occ") || "";
+    if (!OCCS[occKey] || !(((window.MM_SETTINGS || {}).coll_on || {})[occKey])) occKey = "";
+    var OCC_C = {ramadan: ["#0F1830", "#C9A24A", 1], eidfitr: ["#0A3326", "#D4AF5A", 1], eidadha: ["#163A33", "#C7A25A", 1], weddings: ["#5E2A36", "#D7B26A", 1], spring: ["#F4E1E3", "#A0495E", 0], fall: ["#EAD7C0", "#8A4A22", 0]};
+    if (occKey) { var ch0 = document.querySelector(".coll-head"), oc = OCC_C[occKey];
+      var arEl = document.querySelector("[data-coll-ar]"); if (arEl) arEl.textContent = {ramadan: "رمضان كريم", eidfitr: "عيد مبارك", eidadha: "عيد الأضحى مبارك", weddings: "مبروك", spring: "ربيع", fall: "خريف"}[occKey];
+      if (ch0) { ch0.classList.add("mm-occ", oc[2] ? "mm-occ-dark" : "mm-occ-light"); ch0.style.setProperty("--oc-bg", oc[0]); ch0.style.setProperty("--oc-gold", oc[1]);
+        ch0.style.setProperty("--oc-pat", 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><g fill="none" stroke="' + oc[1] + '" stroke-width="1" opacity=".55"><rect x="22" y="22" width="36" height="36"/><rect x="22" y="22" width="36" height="36" transform="rotate(45 40 40)"/><circle cx="40" cy="40" r="9"/><path d="M0 0l14 14M80 0L66 14M0 80l14-14M80 80L66 66M40 0v8M40 80v-8M0 40h8M80 40h-8"/></g></svg>') + '")'); } }
     window.mmMatch = function(p, qq){ var hay = [p.name, cats[p.cat], (FABRICS[p.fabric] || {}).name, SEASONS[p.season], (p.colors || []).concat((p.variants || []).map(function(v){ return v.name; })).join(" "), p.note, p.badge].join(" ").toLowerCase();
       return qq.split(/\s+/).filter(Boolean).every(function(w){ return hay.indexOf(w.replace(/s$/, "")) > -1; }); };
     // hide garments with no pieces
@@ -261,7 +277,7 @@
       kaftan: ["Wearing it to a wedding or a henna night? Try it on first at our next pop-up.", "Find our next pop-up →", "events.html"],
       kimono: ["Two pieces, one easy set. Tell us your height and we check the length before it ships.", "Or have one made to measure →", "custom.html"],
       abaya: ["Want a different sleeve or length? Our artisans can make it to your measurements.", "Design your own →", "custom.html"],
-      summer: ["Light weaves for Texas heat that still feel right at the masjid.", "Shop the winter pieces too →", "shop.html?season=winter"],
+      summer: ["Light weaves for summer heat that still feel right at the masjid.", "Shop the winter pieces too →", "shop.html?season=winter"],
       winter: ["Heavier weaves for cold mornings and walks to Fajr.", "Or have one made in your fabric →", "custom.html"],
       fabric: ["Love this fabric? Our artisans can sew it into any garment, to your measurements.", "Design your own →", "custom.html"],
       gift: ["Giving it as a gift? We add a handwritten note in Arabic, English or Urdu.", "Make it a gift →", "gift.html"],
@@ -314,7 +330,7 @@
     function apply(){
       var pick = function(k){ return Array.prototype.map.call(form.querySelectorAll('input[name="' + k + '"]:checked'), function(i){ return i.value; }).filter(Boolean); };
       var c = pick("cat"), s = pick("season"), t = pick("fabric"), cl = pick("color");
-      var base = function(p){ return (!s.length || s.indexOf(p.season) > -1 || p.season === "all") && (!t.length || t.indexOf(p.fabric) > -1) && (!q || mmMatch(p, q)); };
+      var base = function(p){ return (!occKey || (p.occ || []).indexOf(occKey) > -1) && (!s.length || s.indexOf(p.season) > -1 || p.season === "all") && (!t.length || t.indexOf(p.fabric) > -1) && (!q || mmMatch(p, q)); };
       var list = items.filter(function(p){ return (!c.length || c.indexOf(p.cat) > -1) && base(p); });
       var cards = [];
       // One garment picked and no fabric yet: show its fabrics first (Gabardine Djellaba, Sousdi Djellaba...).
@@ -350,6 +366,8 @@
       if (back) { back.hidden = !sub; if (sub) { back.href = "shop.html?cat=" + c[0]; back.textContent = "← All " + catPl(store, c[0]); } }
       if (s.length === 1) { if (c.length === 1) eb = SEASONS[s[0]] + " · " + baseEyebrow; else { head = SEASONS[s[0]] + " Collection"; it = INTRO[s[0]]; layer = "season-" + s[0]; } }
       if (!c.length && !s.length && t.length === 1 && FABRICS[t[0]]) { head = FABRICS[t[0]].name; it = FABRICS[t[0]].note || baseIntro; }
+      if (occKey) { var O = OCCS[occKey]; if (!c.length && !s.length && !t.length) { head = O[0]; eb = O[1]; it = O[2]; } else eb = O[0] + " · " + baseEyebrow;
+        if (cr) cr.innerHTML = '<a href="index.html">Home</a> / <a href="shop.html">Shop</a> / ' + (c.length === 1 ? '<a href="shop.html?occ=' + occKey + '">' + esc(O[0]) + '</a> / ' + esc(catPl(store, c[0])) : esc(O[0])); }
       if (q) { head = "Results for “" + params.get("q").trim() + "”"; }
       if (title && title.textContent !== head) { title.textContent = head; if (!first) { title.classList.remove("swap"); void title.offsetWidth; title.classList.add("swap"); } }
       if (eyebrow) eyebrow.textContent = eb; if (intro) intro.textContent = it;
@@ -358,7 +376,7 @@
       var ch = document.querySelector(".coll-head"); if (ch) ch.classList.toggle("has-img", hasImg);
       var rl = document.querySelector("[data-rule]"); if (rl) rl.src = rl.src.replace(/-rule(-light)?\.png/, hasImg ? "-rule-light.png" : "-rule.png");
       var any = c.length || s.length || t.length || cl.length || q; document.querySelector("[data-clear]").hidden = !any;
-      if (!first) { var u = new URLSearchParams(); if (c.length === 1) u.set("cat", c[0]); if (s.length === 1) u.set("season", s[0]); if (t.length === 1) u.set("fabric", t[0]); if (cl.length === 1) u.set("color", cl[0]); if (q) u.set("q", params.get("q"));
+      if (!first) { var u = new URLSearchParams(); if (c.length === 1) u.set("cat", c[0]); if (s.length === 1) u.set("season", s[0]); if (t.length === 1) u.set("fabric", t[0]); if (cl.length === 1) u.set("color", cl[0]); if (q) u.set("q", params.get("q")); if (occKey) u.set("occ", occKey);
         try { history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : "")); } catch(e){} }
       first = false;
     }
