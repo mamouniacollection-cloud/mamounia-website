@@ -68,6 +68,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     Object.keys(c.tokens || {}).forEach(function(t){ if (c.tokens[t]) tokens[t] = c.tokens[t]; });
     tokens["[YOUR CODE]"] = window.MM_SETTINGS.offer_code || "WELCOME10";
     window.MM_TOKENS = tokens;
+    document.querySelectorAll("[data-tok]").forEach(function(el){ var v = tokens[el.getAttribute("data-tok")]; if (v) el.textContent = v; });
     // fill in the [PLACEHOLDERS] everywhere (text, links and form hints)
     var keys = Object.keys(tokens);
     if (keys.length) {

@@ -932,9 +932,13 @@
   // Open by itself once, on the store home
   var sessionKey = "mamounia-nl-session-" + store, shownThisVisit = false;
   try { shownThisVisit = sessionStorage.getItem(sessionKey) === "1"; } catch(e){ shownThisVisit = !document.body.hasAttribute("data-home"); }
-  if (!shownThisVisit && !getFlag(joinedKey)) {
+  // Only on the store home, never for search/Pinterest robots or shoppers coming from a product link,
+  // and only after a few seconds, so nobody ever has to sign up to see the products.
+  var isBot = /bot|crawl|spider|slurp|pinterest|google|bing|facebookexternalhit|meta-externalagent|headless|lighthouse/i.test(navigator.userAgent || "") || navigator.webdriver;
+  var fromAd = /pinterest|pin\.it|google|facebook|instagram|tiktok/i.test(document.referrer || "") || /[?&](utm_|gclid|fbclid|epik)/.test(location.search);
+  if (!shownThisVisit && !getFlag(joinedKey) && document.body.hasAttribute("data-home") && !isBot && !fromAd) {
     try { sessionStorage.setItem(sessionKey, "1"); } catch(e){}
-    setTimeout(openNl, window.__arrived ? 700 : 350);
+    setTimeout(function(){ if (!document.querySelector(".nl-veil")) openNl(); }, 12000);
   }
 
   updateCount();
