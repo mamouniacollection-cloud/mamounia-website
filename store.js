@@ -26,7 +26,7 @@
   var items = PRODUCTS[store].filter(function(p){ return !p.hidden; }), cats = CATS[store];
   // Colors: each product can have colors, each color its own photos (set in the admin)
   // A color circle: one color, or two when the piece has a trim color (the name follows the main color)
-  function swStyle(v){ v = v || {}; var ok = function(h){ return /^#[0-9a-f]{3,8}$/i.test(h || ""); }; return "--c:" + (ok(v.hex) ? v.hex : "#ccc") + (ok(v.hex2) ? ";--c2:" + v.hex2 : ""); }
+  function swStyle(v){ v = v || {}; var ok = function(h){ return /^#[0-9a-f]{3,8}$/i.test(h || ""); }; return "--c:" + (ok(v.hex) ? v.hex : "#ccc") + (ok(v.hex2) ? ";--c2:" + v.hex2 + (v.split ? ";--sp:1" : "") : ""); }
   window.mmSwStyle = swStyle;
   function vlist(p){ return p.variants && p.variants.length ? p.variants : null; }
   function vfind(p, name){ var vs = vlist(p); if (!vs) return null; name = String(name || "").toLowerCase(); for (var i = 0; i < vs.length; i++) if (vs[i].name.toLowerCase() === name) return vs[i]; return vs[0]; }
@@ -299,7 +299,7 @@
       ps.forEach(function(p){
         var vs = vlist(p); nCards += vs ? vs.length : 1; if (p.price != null) prices.push(p.price);
         if (!vs) { var a0 = photo(p, 0); if (a0 && !first) first = [a0, photo(p, 1)]; return; }
-        vs.forEach(function(v){ var k = v.name.toLowerCase(); if (seen[k]) return; seen[k] = 1; var a = photo(p, 0, v); sw.push({name: v.name, hex: v.hex || "#ccc", hex2: v.hex2 || "", a: a, b: photo(p, 1, v)}); if (a && !first) first = [a, photo(p, 1, v)]; });
+        vs.forEach(function(v){ var k = v.name.toLowerCase(); if (seen[k]) return; seen[k] = 1; var a = photo(p, 0, v); sw.push({name: v.name, hex: v.hex || "#ccc", hex2: v.hex2 || "", split: !!v.split, a: a, b: photo(p, 1, v)}); if (a && !first) first = [a, photo(p, 1, v)]; });
       });
       var one = ps.length === 1 && nCards <= 1;
       var href = one ? "product.html?id=" + ps[0].id : "shop.html?cat=" + cat + "&fabric=" + f + (season ? "&season=" + season : "");

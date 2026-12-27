@@ -744,6 +744,8 @@ body.fitp-open{overflow:hidden}
 /* Two-color circles: the main color, with the trim color as a crescent on the right */
 .mm-swatch span{background:var(--c)}
 .sw[style*="--c2"],.swp[style*="--c2"],.swf span[style*="--c2"],.mm-swatch span[style*="--c2"]{background:radial-gradient(circle at 8% 50%,var(--c) 0 57%,var(--c2) calc(57% + .6px))}
+/* Two-color circles, half and half */
+.sw[style*="--sp"],.swp[style*="--sp"],.swf span[style*="--sp"],.mm-swatch span[style*="--sp"]{background:linear-gradient(135deg,var(--c) 0 50%,var(--c2) 50% 100%)}
 
 /* ---------- Phones: the header fits the screen (logo left, globe, search and bag right, menu row below) ---------- */
 body{overflow-x:clip}
