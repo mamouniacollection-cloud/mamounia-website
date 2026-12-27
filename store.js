@@ -37,11 +37,11 @@
     return '<span class="sw-row" aria-label="Colors">' + vs.map(function(v, i){ return '<span class="sw' + ((cur ? v === cur : i === 0) ? " on" : "") + '" data-sw="' + i + '" title="' + esc(v.name) + '" style="' + swStyle(v) + '"></span>'; }).join("") + (vs.length > 1 ? '<span class="sw-n">' + vs.length + ' colors</span>' : '<span class="sw-n">' + esc(vs[0].name) + '</span>') + '</span>';
   }
   window.mmVariant = {list: vlist, find: vfind, photos: vph};
-  // 5 or fewer pieces left (from the admin's count, the measured pieces or the stock by size): "Running out · only N left"
+  // 5 or fewer pieces left (from the admin's count, the measured pieces or the stock by size): "Running out" (we never show how many are left)
   var LOW = 5;
   function leftOf(x){ if (!x) return null; if (x.status === "left" && x.left > 0) return x.left; if (x.sizesLeft) { var n = 0; for (var k in x.sizesLeft) if (x.sizesLeft[k] > 0) n += x.sizesLeft[k]; return n; } return null; }
   function stockTag(v, p){ var x = v || p; if (!x || x.soldOut || (p && p.soldOut)) return ""; var n = leftOf(x); if (n == null && v && p) n = leftOf(p);
-    if (n > 0 && n <= LOW) return "Running out · only " + n + " left"; if (x.status === "left" || x.status === "limited") return "Limited stock"; return ""; }
+    if (n > 0 && n <= LOW) return "Running out"; if (x.status === "left" || x.status === "limited") return "Limited stock"; return ""; }
   window.mmStockTag = stockTag;
   function badge(p, v){ if (!p.soldOut && ((v && v.onClearance) || (!v && p.onClearance) || (v === null && vlist(p) && vlist(p)[0].onClearance))) return '<span class="badge clr">Clearance</span>'; if (p.preorder) return '<span class="badge pre">Pre-order</span>'; if (v && v.soldOut && !p.soldOut) return '<span class="badge sold">Out of stock</span>'; if (!p.soldOut && stockTag(v, p)) { var tg = stockTag(v, p); if (window.matchMedia && matchMedia("(max-width:700px)").matches) tg = tg.replace("Running out · only", "Only"); return '<span class="badge hot">' + tg + '</span>'; } return p.soldOut ? '<span class="badge sold">Out of stock</span>' : p.badge ? '<span class="badge hot">' + esc(p.badge) + '</span>' : (p.fabric && FABRICS[p.fabric] ? '<span class="badge ready">' + FABRICS[p.fabric].name + '</span>' : ''); }
   var KEY = "mamounia-cart-" + store;

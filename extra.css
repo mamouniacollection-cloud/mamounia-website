@@ -1131,7 +1131,7 @@ body:not([data-store]){--brand:#2A211C;--brand-dark:#1F1915}
 .main-nav a:hover,.main-nav a[aria-current="page"]{color:var(--brand)}
 .sizes button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand)}
 .card:hover h3{color:var(--brand)}
-.mm-ar{display:block;font-family:"Aref Ruqaa","Amiri",serif;font-size:38px;line-height:1;color:var(--accent);margin-bottom:2px;font-weight:400}
+.mm-ar{display:block;font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-size:38px;line-height:1;color:var(--accent);margin-bottom:2px;font-weight:400}
 /* signature horseshoe arches, sharp base, only on category tiles + story photos */
 .gtile{border-radius:50% 50% 0 0/ 24% 24% 0 0!important;overflow:hidden}
 .st-ch-img,.st-ch-img::after{border-radius:50% 50% 0 0/ 26% 26% 0 0!important}
@@ -1475,7 +1475,7 @@ html.th .hero .hv-shade{background:linear-gradient(to top,color-mix(in srgb,var(
 html.th-summer .hero .hv-shade,html.th-wedding .hero .hv-shade{background:linear-gradient(to top,color-mix(in srgb,var(--th-dark) 78%,transparent),color-mix(in srgb,var(--th-dark) 25%,transparent) 60%,transparent)!important}
 html.th .hero-copy>.eyebrow{display:none}
 .th-greet{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-bottom:18px}
-.th-ar{font-family:"Aref Ruqaa","Amiri",serif;font-size:clamp(44px,5.4vw,72px);line-height:1;color:var(--th-gold);text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.th-ar{font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-size:clamp(44px,5.4vw,72px);line-height:1;color:var(--th-gold);text-shadow:0 2px 18px rgba(0,0,0,.25)}
 .th-eye{font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--th-light);display:flex;align-items:center;gap:12px}
 .th-eye::before{content:"";width:34px;height:1px;background:var(--th-gold)}
 .th-heroart{position:absolute;right:max(3vw,24px);top:50%;transform:translateY(-42%);width:clamp(220px,30vw,430px);color:var(--th-gold);opacity:.55;pointer-events:none;z-index:1}
@@ -1489,7 +1489,7 @@ html.th .hero-copy>.eyebrow{display:none}
 .th-band-in{display:grid;grid-template-columns:minmax(180px,320px) 1fr;gap:clamp(32px,6vw,90px);align-items:center}
 .th-band-art{color:var(--th-gold);opacity:.9}
 .th-band-art svg{width:100%;height:auto;display:block}
-.th-band-ar{display:block;font-family:"Aref Ruqaa","Amiri",serif;font-size:46px;line-height:1;color:var(--th-gold);margin-bottom:20px}
+.th-band-ar{display:block;font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-size:46px;line-height:1;color:var(--th-gold);margin-bottom:20px}
 .th-band-k{display:block;font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--th-gold);margin-bottom:14px}
 .th-band h2{color:var(--th-light)!important;font-size:clamp(32px,3.6vw,50px);line-height:1.08;margin:0 0 16px;max-width:16em;font-style:italic}
 .th-band p{color:color-mix(in srgb,var(--th-light) 82%,transparent);max-width:34em;margin:0 0 28px;font-size:16.5px;line-height:1.65}
@@ -1516,7 +1516,7 @@ html.th .hero .btn:not(.light):not(.ghost){background:var(--th-gold)!important;b
 .foot-brandcol{display:inline-flex;flex-direction:column;align-items:center;align-self:flex-start;max-width:100%}
 .foot-brandcol .foot-tag{width:auto!important;margin:-2px 0 14px}
 /* fabric names in Moroccan calligraphy */
-.fab-ar{font-family:"Aref Ruqaa","Amiri",serif;font-weight:400;font-size:.95em;color:var(--accent);margin-left:12px;letter-spacing:0;white-space:nowrap;vertical-align:-2px}
+.fab-ar{font-family:"Maghribi Rabat","Aref Ruqaa","Amiri",serif;font-weight:400;font-size:.95em;color:var(--accent);margin-left:12px;letter-spacing:0;white-space:nowrap;vertical-align:-2px}
 
 /* size guide in / cm switch */
 .mm-sg{position:relative}
@@ -1560,3 +1560,9 @@ html body[data-store] .coll-head.mm-occ-light.mm-occ-light h1{color:var(--oc-gol
 /* phones: the top menu (Shop, Made to Order, Family Sets, Find Us, Contact) fits on one line */
 @media (max-width:640px){.site-header .main-nav{gap:4px 9px!important;font-size:11px;letter-spacing:.02em;justify-content:space-between}}
 @media (max-width:370px){.site-header .main-nav{gap:4px 7px!important;font-size:10.2px;letter-spacing:0}}
+
+@font-face{font-family:"Maghribi Rabat";src:url("maghribi-rabat.otf?v=2") format("opentype");font-display:swap}
+
+/* desktop header: five links (with Contact) keep clear space before the centered logo */
+@media (min-width:1081px){.site-header .main-nav{gap:4px clamp(14px,1.05vw,22px)!important;letter-spacing:.07em}}
+@media (min-width:1081px) and (max-width:1280px){.site-header .main-nav{gap:4px 14px!important;letter-spacing:.05em;font-size:12px}}
