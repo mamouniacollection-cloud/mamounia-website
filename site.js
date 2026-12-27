@@ -68,7 +68,9 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     Object.keys(c.tokens || {}).forEach(function(t){ if (c.tokens[t]) tokens[t] = c.tokens[t]; });
     tokens["[YOUR CODE]"] = window.MM_SETTINGS.offer_code || "WELCOME10";
     window.MM_TOKENS = tokens;
-    document.querySelectorAll("[data-tok]").forEach(function(el){ var v = tokens[el.getAttribute("data-tok")]; if (v) el.textContent = v; });
+    // the pages carry the default values (so robots never see a [PLACEHOLDER]); put in the admin's values and
+    // join each sentence back into one piece of text, so the Arabic and Urdu translations still match it
+    document.querySelectorAll("[data-tok]").forEach(function(el){ var v = tokens[el.getAttribute("data-tok")] || el.textContent, p = el.parentNode; if (!p) return; p.replaceChild(document.createTextNode(v), el); p.normalize(); });
     // fill in the [PLACEHOLDERS] everywhere (text, links and form hints)
     var keys = Object.keys(tokens);
     if (keys.length) {

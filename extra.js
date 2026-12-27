@@ -14,7 +14,7 @@ var MM = {
   // The store follows the Islamic calendar. These dates are only a backup: the site works out
   // Ramadan, Eid al-Fitr and Eid al-Adha by itself every year (see "the Islamic-calendar season" below).
   SEASONS: [
-    {from: "2026-11-01", to: "2027-01-08", key: "winter", text: "Djellaba season in DFW. Ramadan begins in about {days:2027-02-08} days.", cta: ["Shop winter", "shop.html?season=winter"]},
+    {from: "2026-11-01", to: "2027-01-08", key: "winter", text: "Ramadan begins in about {days:2027-02-08} days. Shop early for Ramadan and Eid.", cta: ["Shop now", "shop.html"]},
     {from: "2027-01-09", to: "2027-02-07", key: "preramadan", text: "Ramadan begins in {days:2027-02-08} days. Taraweeh pieces are in.", cta: ["Shop for Ramadan", "shop.html"]},
     {from: "2027-02-08", to: "2027-03-03", key: "ramadan", text: "Ramadan Mubarak. Order by March 3 to have it before Eid: {left:2027-03-03T23:59:00-06:00}", cta: ["Shop Eid outfits", "shop.html"]},
     {from: "2027-03-04", to: "2027-03-07", key: "pickup", text: "Too late for shipping? Reserve online and pick up in Allen before Eid.", cta: ["Reserve and pick up", "events.html"]},
@@ -24,8 +24,8 @@ var MM = {
     {from: "2027-05-07", to: "2027-05-11", key: "dhulhijjah", text: "The best ten days. Order by May 11 for Eid al-Adha: {left:2027-05-11T23:59:00-05:00}", cta: ["Shop for Eid", "shop.html"]},
     {from: "2027-05-12", to: "2027-05-15", key: "pickup", text: "Eid al-Adha is close. Reserve online and pick up in Allen.", cta: ["Reserve and pick up", "events.html"]},
     {from: "2027-05-16", to: "2027-05-18", key: "eid", text: "Eid al-Adha Mubarak from Mamounia.", cta: ["Send an Eid gift", "gift.html"]},
-    {from: "2027-05-19", to: "2027-09-30", key: "summer", text: "Summer in DFW: light gandouras, linen and crepe.", cta: ["Shop summer", "shop.html?season=summer"]},
-    {from: "2027-10-01", to: "2027-12-31", key: "winter", text: "Djellaba season is back. Ramadan begins around January 28.", cta: ["Shop winter", "shop.html?season=winter"]}
+    {from: "2027-05-19", to: "2027-09-30", key: "summer", text: "Summer is here: light gandouras, linen and crepe are in.", cta: ["Shop summer", "shop.html?season=summer"]},
+    {from: "2027-10-01", to: "2027-12-31", key: "winter", text: "Cold days are here: warm djellabas and wool are in.", cta: ["Shop winter", "shop.html?season=winter"]}
   ],
   // Notes for the person who prays in it. Edit per category.
   PRAY: {
@@ -194,8 +194,8 @@ var MM = {
           var m = d.getMonth() + 1, summer = m >= 5 && m <= 9, end = new Date(d.getFullYear(), summer ? 9 : (m >= 10 ? 16 : 4), 0);
           if (end > to) end = to;
           var soon = ram && (ram - d) / 864e5 < 120;
-          if (summer) put(d, end, "summer", "Summer in DFW: light gandouras, linen and crepe.", ["Shop summer", "shop.html?season=summer"]);
-          else put(d, end, "winter", soon ? "Djellaba season in DFW. Ramadan begins in about {days:" + ymd(ram) + "} days." : "Djellaba season is back in DFW. Warm melifa and wool are in.", ["Shop winter", "shop.html?season=winter"]);
+          if (summer) put(d, end, "summer", "Summer is here: light gandouras, linen and crepe are in.", ["Shop summer", "shop.html?season=summer"]);
+          else put(d, end, "winter", soon ? "Ramadan begins in about {days:" + ymd(ram) + "} days. Shop early for Ramadan and Eid." : "Cold days are here: warm djellabas and wool are in.", soon ? ["Shop now", "shop.html"] : ["Shop winter", "shop.html?season=winter"]);
           d = add(end, 1);
         }
       };
@@ -253,8 +253,10 @@ var MM = {
     if (list.length < 4 && (want === "winter" || want === "summer")) list = list.concat(items.filter(function(p){ return list.indexOf(p) < 0; }).sort(function(a, b){ return (b.cat === "djellaba") - (a.cat === "djellaba"); }));
     list = list.slice(0, 4);
     if (window.__mmFeatExclude && list.length) window.__mmFeatExclude(list.map(function(p){ return p.id; }));
-    var title = {winter: "Djellaba weather", preramadan: "Ready for Ramadan", ramadan: "For taraweeh and Eid", pickup: "Still time for Eid", chandraat: "Chand Raat picks", eid: "Eid Mubarak", spring: "For weddings and henna nights", dhulhijjah: "For Eid al-Adha", summer: "Made for DFW summers"}[season.key];
-    slot.innerHTML = '<div class="wrap"><div class="row-head"><div><span class="eyebrow">This season</span><h2>' + esc(title) + '</h2><p class="muted mm-season-sub">' + fill(season.text) + '</p></div><a class="btn ghost" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '</a></div><div class="grid" data-season-grid></div></div>';
+    // "Our Style Concierge": what to wear now, in plain words (the weather line under the hero adds today's temperature)
+    var title = "What should I wear?";
+    var sub = {winter: "For the cold days in DFW, our Style Concierge recommends warm djellabas.", preramadan: "For taraweeh and iftar, our Style Concierge recommends modest, easy pieces.", ramadan: "For taraweeh and Eid, our Style Concierge recommends these pieces.", pickup: "Still time for Eid: our Style Concierge recommends these ready-to-wear pieces.", chandraat: "For Chand Raat and Eid morning, our Style Concierge recommends these pieces.", eid: "For the days of Eid, our Style Concierge recommends these pieces.", spring: "For weddings and henna nights, our Style Concierge recommends these pieces.", dhulhijjah: "For Eid al-Adha, our Style Concierge recommends these pieces.", summer: "For the hot days in DFW, our Style Concierge recommends light, breathable pieces."}[season.key] || "Our Style Concierge recommends these pieces.";
+    slot.innerHTML = '<div class="wrap"><div class="row-head"><div><span class="eyebrow">Our Style Concierge</span><h2>' + esc(title) + '</h2><p class="muted mm-season-sub">' + esc(sub) + '</p></div><a class="btn ghost" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '</a></div><div class="grid" data-season-grid></div></div>';
     var g = $("[data-season-grid]");
     g.innerHTML = list.map(function(p){ return window.mmCard(p, null, true); }).join("");
     slot.hidden = !list.length; tick();
@@ -274,9 +276,10 @@ var MM = {
     var fits = Object.keys(mine).filter(function(k){ var c = MM.COMFORT[k]; return tf >= c.lo && tf <= c.hi; });
     var pick = fits.sort(function(a, b){ return (MM.COMFORT[a].hi - MM.COMFORT[a].lo) - (MM.COMFORT[b].hi - MM.COMFORT[b].lo); })[0];
     var name = pick ? FABRICS[pick].name : null;
-    wx.innerHTML = '<div class="wrap mm-wx-row"><span class="mm-temp">' + tf + '°F</span><span>Right now in ' + esc(MM.CITY.name) + '. ' +
-      (name ? '<b>' + esc(name) + ' weather.</b>' : '<b>Layer up or keep it light.</b>') + '</span>' +
-      (pick ? '<a href="shop.html?fabric=' + pick + '">Shop ' + esc(name) + ' →</a>' : '') + '</div>';
+    // every fixed phrase sits in its own element so the Arabic and Urdu sites translate it; names and numbers stay separate
+    wx.innerHTML = '<div class="wrap mm-wx-row"><span class="mm-temp" dir="ltr">' + tf + '°F</span><span><span>Today in DFW.</span> ' +
+      (name ? '<span>Our Style Concierge recommends:</span> <b>' + esc(name) + '</b>' : '<span>Layer up or keep it light.</span>') + '</span>' +
+      (pick ? '<a href="shop.html?fabric=' + pick + '"><span>Shop this fabric</span> →</a>' : '') + '</div>';
     wx.hidden = false;
   });
 
@@ -998,7 +1001,7 @@ var MM = {
 /* Footer: how customers can pay (matches what is turned on in Stripe), as small card logos */
 (function(){
   var bar = document.querySelector(".site-footer .copy"); if (!bar || bar.querySelector(".mm-pay")) return;
-  var L = {"Visa": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"24\" y=\"20\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"13\" font-weight=\"900\" font-style=\"italic\" fill=\"#1A1F71\" letter-spacing=\"-.3\">VISA</text></svg>", "Mastercard": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><circle cx=\"19.5\" cy=\"15\" r=\"8\" fill=\"#EB001B\"/><circle cx=\"28.5\" cy=\"15\" r=\"8\" fill=\"#F79E1B\"/><path d=\"M24 8.4a8 8 0 0 1 0 13.2 8 8 0 0 1 0-13.2z\" fill=\"#FF5F00\"/></svg>", "American Express": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#1F72CD\"/><text x=\"24\" y=\"14\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7\" font-weight=\"900\" fill=\"#fff\" letter-spacing=\".4\">AMERICAN</text><text x=\"24\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7\" font-weight=\"900\" fill=\"#fff\" letter-spacing=\".4\">EXPRESS</text></svg>", "Discover": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"4.5\" y=\"18.5\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7.6\" font-weight=\"700\" fill=\"#231F20\">DISC</text><circle cx=\"27.6\" cy=\"15.9\" r=\"3.5\" fill=\"#F48120\"/><text x=\"31.4\" y=\"18.5\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7.6\" font-weight=\"700\" fill=\"#231F20\">VER</text></svg>", "Apple Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#000\"/><path fill=\"#fff\" d=\"M15.3 10.6c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.4-.8 2.1.8.1 1.6-.4 2.2-1zm.7 1.2c-1.2-.1-2.2.7-2.7.7-.6 0-1.4-.6-2.3-.6-1.2 0-2.3.7-2.9 1.8-1.2 2.1-.3 5.3.9 7 .6.8 1.3 1.8 2.2 1.7.9 0 1.2-.6 2.3-.6s1.4.6 2.3.6c1 0 1.6-.9 2.1-1.7.7-1 1-1.9 1-1.9s-1.9-.8-2-3c0-1.9 1.5-2.7 1.6-2.8-.9-1.3-2.3-1.4-2.5-1.4z\"/><text x=\"31\" y=\"19.5\" text-anchor=\"middle\" font-family=\"-apple-system,Helvetica,Arial,sans-serif\" font-size=\"10\" font-weight=\"500\" fill=\"#fff\">Pay</text></svg>", "Google Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><path d=\"M17.6 15.2c0-.5 0-.9-.1-1.3H12v2.5h3.2a2.7 2.7 0 0 1-1.2 1.8v1.5h1.9c1.1-1 1.7-2.5 1.7-4.5z\" fill=\"#4285F4\"/><path d=\"M12 20.9c1.6 0 3-.5 3.9-1.4l-1.9-1.5c-.5.4-1.2.6-2 .6-1.6 0-2.9-1-3.3-2.4H6.7v1.5A5.9 5.9 0 0 0 12 20.9z\" fill=\"#34A853\"/><path d=\"M8.7 16.2a3.5 3.5 0 0 1 0-2.3v-1.5H6.7a5.9 5.9 0 0 0 0 5.3z\" fill=\"#FBBC04\"/><path d=\"M12 11.5c.9 0 1.6.3 2.2.9l1.7-1.7A5.9 5.9 0 0 0 6.7 12.4l2 1.5c.4-1.4 1.7-2.4 3.3-2.4z\" fill=\"#EA4335\"/><text x=\"30.5\" y=\"19.5\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"10\" font-weight=\"500\" fill=\"#5F6368\">Pay</text></svg>", "Amazon Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"24\" y=\"15\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"8.6\" font-weight=\"700\" fill=\"#232F3E\">amazon</text><path d=\"M14.5 18.2c5.5 3 13.5 3 19 0\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M31.6 17.3l2.2.7-.6 2.2\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><text x=\"24\" y=\"26.4\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"5.6\" font-weight=\"700\" fill=\"#232F3E\">pay</text></svg>", "Cash App Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#00D64F\"/><text x=\"24\" y=\"21\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"15\" font-weight=\"900\" fill=\"#fff\">$</text></svg>", "Link": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#00D66F\"/><text x=\"24\" y=\"19.5\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#011E0F\">link</text></svg>"};
+  var L = {"Visa": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"24\" y=\"20\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"13\" font-weight=\"900\" font-style=\"italic\" fill=\"#1A1F71\" letter-spacing=\"-.3\">VISA</text></svg>", "Mastercard": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><circle cx=\"19.5\" cy=\"15\" r=\"8\" fill=\"#EB001B\"/><circle cx=\"28.5\" cy=\"15\" r=\"8\" fill=\"#F79E1B\"/><path d=\"M24 8.4a8 8 0 0 1 0 13.2 8 8 0 0 1 0-13.2z\" fill=\"#FF5F00\"/></svg>", "American Express": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#1F72CD\"/><text x=\"24\" y=\"14\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7\" font-weight=\"900\" fill=\"#fff\" letter-spacing=\".4\">AMERICAN</text><text x=\"24\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7\" font-weight=\"900\" fill=\"#fff\" letter-spacing=\".4\">EXPRESS</text></svg>", "Discover": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"23.2\" y=\"18.4\" text-anchor=\"end\" direction=\"ltr\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7.2\" font-weight=\"700\" fill=\"#231F20\">DISC</text><circle cx=\"27.2\" cy=\"15.8\" r=\"3.4\" fill=\"#F48120\"/><text x=\"31\" y=\"18.4\" direction=\"ltr\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"7.2\" font-weight=\"700\" fill=\"#231F20\">VER</text></svg>", "Apple Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#000\"/><path fill=\"#fff\" d=\"M15.3 10.6c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.4-.8 2.1.8.1 1.6-.4 2.2-1zm.7 1.2c-1.2-.1-2.2.7-2.7.7-.6 0-1.4-.6-2.3-.6-1.2 0-2.3.7-2.9 1.8-1.2 2.1-.3 5.3.9 7 .6.8 1.3 1.8 2.2 1.7.9 0 1.2-.6 2.3-.6s1.4.6 2.3.6c1 0 1.6-.9 2.1-1.7.7-1 1-1.9 1-1.9s-1.9-.8-2-3c0-1.9 1.5-2.7 1.6-2.8-.9-1.3-2.3-1.4-2.5-1.4z\"/><text x=\"31\" y=\"19.5\" text-anchor=\"middle\" font-family=\"-apple-system,Helvetica,Arial,sans-serif\" font-size=\"10\" font-weight=\"500\" fill=\"#fff\">Pay</text></svg>", "Google Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><path d=\"M17.6 15.2c0-.5 0-.9-.1-1.3H12v2.5h3.2a2.7 2.7 0 0 1-1.2 1.8v1.5h1.9c1.1-1 1.7-2.5 1.7-4.5z\" fill=\"#4285F4\"/><path d=\"M12 20.9c1.6 0 3-.5 3.9-1.4l-1.9-1.5c-.5.4-1.2.6-2 .6-1.6 0-2.9-1-3.3-2.4H6.7v1.5A5.9 5.9 0 0 0 12 20.9z\" fill=\"#34A853\"/><path d=\"M8.7 16.2a3.5 3.5 0 0 1 0-2.3v-1.5H6.7a5.9 5.9 0 0 0 0 5.3z\" fill=\"#FBBC04\"/><path d=\"M12 11.5c.9 0 1.6.3 2.2.9l1.7-1.7A5.9 5.9 0 0 0 6.7 12.4l2 1.5c.4-1.4 1.7-2.4 3.3-2.4z\" fill=\"#EA4335\"/><text x=\"30.5\" y=\"19.5\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"10\" font-weight=\"500\" fill=\"#5F6368\">Pay</text></svg>", "Amazon Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#fff\"/><text x=\"24\" y=\"15\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"8.6\" font-weight=\"700\" fill=\"#232F3E\">amazon</text><path d=\"M14.5 18.2c5.5 3 13.5 3 19 0\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M31.6 17.3l2.2.7-.6 2.2\" fill=\"none\" stroke=\"#FF9900\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><text x=\"24\" y=\"26.4\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"5.6\" font-weight=\"700\" fill=\"#232F3E\">pay</text></svg>", "Cash App Pay": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#00D64F\"/><text x=\"24\" y=\"21\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"15\" font-weight=\"900\" fill=\"#fff\">$</text></svg>", "Link": "<svg viewBox=\"0 0 48 30\"><rect width=\"48\" height=\"30\" rx=\"3\" fill=\"#00D66F\"/><text x=\"24\" y=\"19.5\" text-anchor=\"middle\" font-family=\"Arial,Helvetica,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#011E0F\">link</text></svg>"};
   var d = document.createElement("span"); d.className = "mm-pay"; d.setAttribute("role", "list"); d.setAttribute("aria-label", "We accept: " + Object.keys(L).join(", "));
   d.innerHTML = '<em>Secure payment</em>' + Object.keys(L).map(function(k){ return '<i role="listitem" title="' + k + '">' + L[k].replace("<svg ", '<svg aria-label="' + k + '" ') + '</i>'; }).join("");
   var kids = bar.children; if (kids.length > 1) bar.insertBefore(d, kids[kids.length - 1]); else bar.appendChild(d);
@@ -1307,7 +1310,7 @@ var MM = {
 /* ===== Collections in the Shop menu: only the ones turned on in the admin that have pieces (never automatic) ===== */
 (function(){
   var store = document.body.getAttribute("data-store"); if (!store) return;
-  var NAMES = {ramadan: "The Ramadan edit", eidfitr: "Eid al-Fitr collection", eidadha: "Eid al-Adha collection", weddings: "Weddings & henna", spring: "Spring collection", fall: "Fall collection"};
+  var NAMES = {ramadan: "The Ramadan edit", eidfitr: "Eid al-Fitr collection", eidadha: "Eid al-Adha collection", weddings: "Weddings", henna: "Henna nights", everyday: "Everyday", spring: "Spring collection", fall: "Fall collection"};
   var on = ((window.MM_SETTINGS || {}).coll_on) || {};
   var has = function(k){ return typeof PRODUCTS !== "undefined" && (PRODUCTS[store] || []).some(function(p){ return !p.hidden && (p.occ || []).indexOf(k) > -1; }); };
   window.mmCollOn = function(k){ return !!on[k] && has(k); };
@@ -1317,5 +1320,30 @@ var MM = {
   Object.keys(NAMES).filter(window.mmCollOn).reverse().forEach(function(k){
     var a = document.createElement("a"); a.className = "mm-coll-link"; a.href = store + "-shop.html?occ=" + k; a.textContent = NAMES[k];
     if (after && after.nextSibling) col.insertBefore(a, after.nextSibling); else col.appendChild(a);
+  });
+})();
+
+/* ===== Contact page: the message goes to the admin's Requests and to the shop's email ===== */
+(function(){
+  var box = document.querySelector(".mm-contact"); if (!box) return;
+  var f = box.querySelector(".mm-ct-form"), done = box.querySelector(".mm-ct-done"), err = box.querySelector(".mm-err");
+  var ord = box.querySelector(".mm-ct-order"), no = box.querySelector(".mm-ct-no");
+  var q = new URLSearchParams(location.search).get("topic");
+  if (q) f.querySelectorAll('input[name="topic"]').forEach(function(r){ if (r.value.toLowerCase().indexOf(q.toLowerCase()) === 0 || (q === "order" && r.value === "My order")) r.checked = true; });
+  function topic(){ var r = f.querySelector('input[name="topic"]:checked'); return r ? r.value : "General question"; }
+  function show(){ var t = topic(); ord.hidden = t !== "My order"; no.hidden = !(t === "My order" || t === "A problem"); }
+  f.addEventListener("change", show); show();
+  f.addEventListener("submit", function(e){
+    e.preventDefault(); err.textContent = "";
+    var fd = {}; new FormData(f).forEach(function(v, k){ if (typeof v === "string" && v.trim()) fd[k] = v.trim(); });
+    var T = window.mmT || function(x){ return x; };
+    if (!fd.name || !fd.email || !fd.message) { err.textContent = T("Please fill in your name, email and message."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fd.email)) { err.textContent = T("Please check your email address."); return; }
+    var btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    (window.mmSend ? window.mmSend("contact", fd) : Promise.resolve({ok: true})).then(function(r){
+      btn.disabled = false;
+      if (r && r.ok) { f.hidden = true; done.hidden = false; done.scrollIntoView({block: "center", behavior: "smooth"}); }
+      else err.textContent = (r && r.error) || T("We couldn't send that. Please try again.");
+    });
   });
 })();

@@ -23,7 +23,6 @@
 <title>Mamounia | Moroccan Djellabas, Kaftans &amp; Abayas in the U.S.</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Aref+Ruqaa:wght@400;700&display=swap">
 <style>
-@font-face{font-family:"Maghribi Rabat";src:url("maghribi-rabat.otf?v=202612241240") format("opentype");font-display:swap}
 :root{--ivory:#FAF6F0;--gold:#C9A24A;--gold-lt:#E0C47E;--wine:#6B2340;--wine-dk:#4E1830;--green:#0E4A36;--green-dk:#0A3527;--f-d:"Cormorant Garamond",Georgia,serif;--f-b:"Jost",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:var(--f-b);background:var(--ivory);color:#2A211C}
@@ -39,7 +38,7 @@ body{font-family:var(--f-b);background:var(--ivory);color:#2A211C}
 .side::after{content:"";position:absolute;inset:26px;border:1px solid rgba(201,162,74,.42);pointer-events:none}
 .side.women::after{right:0;border-right:0}.side.men::after{left:0;border-left:0}
 .side:hover::before{opacity:.22}
-.s-ar{font-family:"Maghribi Rabat",var(--f-d);font-size:clamp(70px,7.2vw,118px);line-height:1;color:var(--gold-lt);margin-bottom:4px}
+.s-ar{font-family:"Aref Ruqaa",var(--f-d);font-size:clamp(70px,7.2vw,118px);line-height:1;color:var(--gold-lt);margin-bottom:4px}
 .s-en{font-family:var(--f-d);font-size:clamp(26px,2.4vw,34px);letter-spacing:.22em;text-transform:uppercase;font-weight:400}
 .s-rule{width:54px;height:1px;background:var(--gold)}
 .door-what{font-size:14px;font-weight:300;opacity:.86;max-width:310px;line-height:1.55}
@@ -68,13 +67,14 @@ body{font-family:var(--f-b);background:var(--ivory);color:#2A211C}
 }
 html[lang="ar"] body{font-family:"Noto Naskh Arabic",Tahoma,sans-serif}html[lang="ur"] body{font-family:"Noto Nastaliq Urdu",serif}
 html[lang="ar"] .star h1,html[lang="ur"] .star h1{font-style:normal}
+html[lang="ar"] .s-en{display:none}
 html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter-spacing:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* star v2 + hover takeover */
 .star{width:clamp(320px,24vw,400px);transition:left .9s cubic-bezier(.22,.8,.2,1),transform .9s cubic-bezier(.22,.8,.2,1)}
 .star svg{filter:drop-shadow(0 14px 30px rgba(0,0,0,.28))}
 .star img{width:56%;margin-top:0}
-.ask{position:absolute;left:50%;top:calc(50% + clamp(175px,13vw,215px));transform:translateX(-50%);z-index:5;margin:0;font-family:var(--f-d);font-style:italic;font-weight:400;font-size:clamp(17px,1.3vw,21px);color:rgba(250,246,240,.92);white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.35);transition:left .9s cubic-bezier(.22,.8,.2,1),opacity .5s}
+.ask{position:absolute;left:50%;top:calc(50% + clamp(195px,14.5vw,238px));transform:translateX(-50%);z-index:5;margin:0;font-family:var(--f-d);font-style:italic;font-weight:400;font-size:clamp(17px,1.3vw,21px);color:rgba(250,246,240,.92);white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.35);transition:left .9s cubic-bezier(.22,.8,.2,1),opacity .5s}
 @media (hover:hover) and (min-width:901px){
   .doors{transition:grid-template-columns .9s cubic-bezier(.22,.8,.2,1)}
   .doors.pick-women{grid-template-columns:72fr 28fr}.doors.pick-men{grid-template-columns:28fr 72fr}
@@ -93,7 +93,7 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
   .doors.pick-men .women{padding-right:170px}.doors.pick-women .men{padding-left:170px}
   .doors.pick-women .women{padding-right:calc(24px + 160px)}.doors.pick-men .men{padding-left:calc(24px + 160px)}
 }
-@media (max-width:900px){.star{width:230px}.ask{top:228px;color:#5a4f47;text-shadow:none;font-size:16px}.doors{padding-top:270px}}
+@media (max-width:900px){.star{width:230px}.ask{top:252px;color:#5a4f47;text-shadow:none;font-size:16px}.doors{padding-top:292px}}
 /* motion + blur */
 .side::before{animation:mmDrift 90s linear infinite}
 @keyframes mmDrift{to{background-position:260px 130px}}
@@ -128,15 +128,43 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
 .women .veil{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 200px);mask-image:linear-gradient(270deg,transparent 0,#000 200px)}
 .star .tagline{position:relative;display:block;font-family:var(--f-d),"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(15px,1.25vw,20px);line-height:1.2;color:#8E6C2C;margin-top:4px;letter-spacing:.06em}
 @media (max-width:900px){.star .tagline{font-size:14px}}
+
+/* language menu: our own list, so the chosen language is highlighted across the full width */
+.lang select.mm-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.mm-lsel{position:relative}
+.mm-lbtn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:118px;min-height:36px;padding:0 10px;border:1px solid rgba(250,246,240,.5);background:rgba(0,0,0,.15);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.mm-lbtn svg{flex:none;transition:transform .2s}.mm-lsel.open .mm-lbtn svg{transform:rotate(180deg)}
+.mm-llist{position:absolute;top:calc(100% + 4px);right:0;left:0;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid #D9CBB5;box-shadow:0 10px 26px rgba(0,0,0,.14);display:none;z-index:20}
+.mm-lsel.open .mm-llist{display:block}
+.mm-llist li{display:block;width:100%;padding:9px 12px;font-size:14px;color:#2A211C;cursor:pointer;text-align:start;box-sizing:border-box}
+.mm-llist li[aria-selected="true"]{background:#F3E9DA;color:#6B2340;font-weight:500}
+.mm-llist li:hover,.mm-llist li:focus{background:#F7F0E6;outline:0}
+@media (max-width:900px){.mm-lbtn{border-color:#D9CBB5;background:#fff;color:#2A211C}}
 </style>
 </head>
 <body>
 <main class="doors" aria-label="Choose a store">
 <label class="lang"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9"/></svg><span class="sr">Language</span><select id="lang"><option value="en">English</option><option value="ar">العربية</option><option value="ur">اردو</option></select></label>
-<a class="side women" href="women-index.html" data-store="women"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and two-piece sets</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">Eid · Weddings · Henna nights</span></a>
-<a class="side men" href="men-index.html" data-store="men"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, gandouras, jabadors and jackets</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">Jumu'ah · Eid · Every day</span></a>
+<a class="side women" href="women-index.html" data-store="women"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and more</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">For every occasion</span></a>
+<a class="side men" href="men-index.html" data-store="men"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, gandouras, jabadors and more</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">For every occasion</span></a>
 <div class="star"><span class="halo" aria-hidden="true"></span><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" fill="#FAF6F0"/><g fill="none" stroke="#C9A24A" stroke-linejoin="miter"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" stroke-width="1.2"/><polygon points="100.00,8.00 126.95,34.95 165.05,34.95 165.05,73.05 192.00,100.00 165.05,126.95 165.05,165.05 126.95,165.05 100.00,192.00 73.05,165.05 34.95,165.05 34.95,126.95 8.00,100.00 34.95,73.05 34.95,34.95 73.05,34.95" stroke-width=".45"/><circle cx="100" cy="100" r="62" stroke-width=".6"/><circle cx="100" cy="100" r="59" stroke-width=".3"/></g><g fill="#C9A24A"><circle cx="100.00" cy="16.00" r="1.5"/><circle cx="159.40" cy="40.60" r="1.5"/><circle cx="184.00" cy="100.00" r="1.5"/><circle cx="159.40" cy="159.40" r="1.5"/><circle cx="100.00" cy="184.00" r="1.5"/><circle cx="40.60" cy="159.40" r="1.5"/><circle cx="16.00" cy="100.00" r="1.5"/><circle cx="40.60" cy="40.60" r="1.5"/></g></svg><img src="mamounia-logo.png" alt="Mamounia" width="1100" height="319"><span class="tagline">Draped in Heritage</span></div><h1 class="ask">Which store would you like to visit?</h1>
 </main>
+<script>
+/* Language menu: a styled list on top of the real select (which the translator listens to) */
+(function(){var sel=document.getElementById("lang");if(!sel)return;var lab=sel.closest(".lang");sel.classList.add("mm-native");sel.tabIndex=-1;
+var box=document.createElement("div");box.className="mm-lsel";
+var btn=document.createElement("button");btn.type="button";btn.className="mm-lbtn";btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded","false");
+var ul=document.createElement("ul");ul.className="mm-llist";ul.setAttribute("role","listbox");
+[].forEach.call(sel.options,function(o){var li=document.createElement("li");li.setAttribute("role","option");li.tabIndex=0;li.dataset.v=o.value;li.textContent=o.textContent;li.lang=o.value;ul.appendChild(li);});
+function paint(){var o=sel.options[sel.selectedIndex];btn.innerHTML='<span>'+(o?o.textContent:"English")+'</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';[].forEach.call(ul.children,function(li){li.setAttribute("aria-selected",li.dataset.v===sel.value?"true":"false");});}
+function open(on){box.classList.toggle("open",on);btn.setAttribute("aria-expanded",on?"true":"false");}
+btn.addEventListener("click",function(e){e.preventDefault();open(!box.classList.contains("open"));});
+function pick(li){sel.value=li.dataset.v;sel.dispatchEvent(new Event("change",{bubbles:true}));paint();open(false);btn.focus();}
+ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li)pick(li);});
+ul.addEventListener("keydown",function(e){var li=e.target.closest("li");if(!li)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(li);}else if(e.key==="ArrowDown"&&li.nextSibling){e.preventDefault();li.nextSibling.focus();}else if(e.key==="ArrowUp"&&li.previousSibling){e.preventDefault();li.previousSibling.focus();}else if(e.key==="Escape"){open(false);btn.focus();}});
+document.addEventListener("click",function(e){if(!box.contains(e.target))open(false);});
+sel.addEventListener("change",paint);box.appendChild(btn);box.appendChild(ul);lab.appendChild(box);paint();setTimeout(paint,300);})();
+</script>
 <script>
 (function(){var D=document.querySelector(".doors");document.querySelectorAll(".side").forEach(function(d){var s=d.getAttribute("data-store");function on(){D.classList.remove("pick-men","pick-women");D.classList.add("pick-"+s);}function off(){D.classList.remove("pick-"+s);}d.addEventListener("mouseenter",on);d.addEventListener("focus",on);d.addEventListener("mouseleave",off);d.addEventListener("blur",off);d.addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();var href=d.href;try{sessionStorage.setItem("mm-switch",s)}catch(x){}if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=href;return;}var w=document.createElement("div");w.className="switcher";w.style.background=s==="men"?"#0E4A36":"#6B2340";w.style.setProperty("--x",(e.clientX||innerWidth/2)+"px");w.style.setProperty("--y",(e.clientY||innerHeight/2)+"px");w.innerHTML='<img src="'+s+'-logo-light.png" alt="">';document.body.appendChild(w);requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("in");});});setTimeout(function(){location.href=href;},780);});});window.addEventListener("pageshow",function(ev){if(ev.persisted){document.querySelectorAll(".switcher").forEach(function(x){x.remove();});}});})();
 </script>
@@ -155,7 +183,7 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
   fetch(API + "/api/public/site", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(c){ mark(c.settings); try { localStorage.setItem(CK, JSON.stringify({at: Date.now(), data: c})); } catch(e){} }).catch(function(){});
 })();
 </script>
-<script src="i18n.js?v=202612241240"></script>
+<script src="i18n.js?v=202612261630"></script>
 <script>try{var q=location.search;if(/[?&]notrack\b/.test(q))localStorage.setItem("mm-notrack","1");if(/[?&]track\b/.test(q))localStorage.removeItem("mm-notrack");}catch(e){}</script>
 </body>
 </html>

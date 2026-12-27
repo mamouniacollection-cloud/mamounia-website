@@ -238,15 +238,25 @@
       ramadan: ["The Ramadan edit", "Ramadan Kareem", "Soft, modest pieces for taraweeh, iftar and the evenings in between."],
       eidfitr: ["The Eid al-Fitr collection", "Eid Mubarak", store === "men" ? "Djellabas, gandouras and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
       eidadha: ["The Eid al-Adha collection", "Eid al-Adha Mubarak", "Elegant, comfortable and modest, for the prayer, the gatherings and the long days with family."],
-      weddings: ["Weddings & henna", "The celebration edit", "Pieces for henna nights, weddings and walimas. Dress the whole family in one color."],
+      eid: ["The Eid collection", "Eid Mubarak", store === "men" ? "Djellabas, gandouras and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
+      weddings: ["Weddings", "The celebration edit", "Elegant pieces for weddings and walimas. Dress the whole family in one color."],
+      henna: ["Henna nights", "The henna edit", "Light, colorful pieces for henna nights and evening gatherings."],
+      everyday: ["Everyday", "Every day", "Easy, modest pieces for work, errands, the masjid and everything in between."],
       spring: ["The spring collection", "Spring", "Lighter fabrics and softer colors for the new season."],
       fall: ["The fall collection", "Fall", "Rich colors and a little more weight for cooler days."]
     };
     var occKey = params.get("occ") || "";
-    if (!OCCS[occKey] || !(((window.MM_SETTINGS || {}).coll_on || {})[occKey])) occKey = "";
-    var OCC_C = {ramadan: ["#0F1830", "#C9A24A", 1], eidfitr: ["#0A3326", "#D4AF5A", 1], eidadha: ["#163A33", "#C7A25A", 1], weddings: ["#5E2A36", "#D7B26A", 1], spring: ["#F4E1E3", "#A0495E", 0], fall: ["#EAD7C0", "#8A4A22", 0]};
+    if (!OCCS[occKey]) occKey = "";
+    // "eid" = pieces ticked for either Eid; if nothing is ticked yet, use the garments that suit the occasion
+    var occKeys = occKey === "eid" ? ["eid", "eidfitr", "eidadha"] : [occKey];
+    var occHas = function(p){ return (p.occ || []).some(function(k){ return occKeys.indexOf(k) > -1; }); };
+    var OCC_FB = {eid: ["kaftan", "djellaba", "gandoura"], eidfitr: ["kaftan", "djellaba", "gandoura"], eidadha: ["kaftan", "djellaba", "gandoura"], ramadan: ["abaya", "jabador", "djellaba", "gandoura"],
+      weddings: ["kaftan"], henna: ["kimono", "kaftan"], everyday: ["abaya", "jabador", "djellaba", "gandoura"], spring: ["kaftan", "kimono", "gandoura"], fall: ["djellaba", "jacket", "abaya"]};
+    var occTicked = occKey && items.some(occHas);
+    var occMatch = function(p){ return !occKey || (occTicked ? occHas(p) : (OCC_FB[occKey] || []).indexOf(p.cat) > -1); };
+    var OCC_C = {eid: ["#0A3326", "#D4AF5A", 1], henna: ["#5E2A36", "#D7B26A", 1], everyday: ["#EFE6D3", "#8A5A2B", 0], ramadan: ["#0F1830", "#C9A24A", 1], eidfitr: ["#0A3326", "#D4AF5A", 1], eidadha: ["#163A33", "#C7A25A", 1], weddings: ["#5E2A36", "#D7B26A", 1], spring: ["#F4E1E3", "#A0495E", 0], fall: ["#EAD7C0", "#8A4A22", 0]};
     if (occKey) { var ch0 = document.querySelector(".coll-head"), oc = OCC_C[occKey];
-      var arEl = document.querySelector("[data-coll-ar]"); if (arEl) arEl.textContent = {ramadan: "رمضان كريم", eidfitr: "عيد مبارك", eidadha: "عيد الأضحى مبارك", weddings: "مبروك", spring: "ربيع", fall: "خريف"}[occKey];
+      var arEl = document.querySelector("[data-coll-ar]"); if (arEl) arEl.textContent = {ramadan: "رمضان كريم", eid: "عيد مبارك", eidfitr: "عيد مبارك", eidadha: "عيد أضحى مبارك", weddings: "أفراح", henna: "ليلة الحنّاء", everyday: "كل يوم", spring: "ربيع", fall: "خريف"}[occKey];
       if (ch0) { ch0.classList.add("mm-occ", oc[2] ? "mm-occ-dark" : "mm-occ-light"); ch0.style.setProperty("--oc-bg", oc[0]); ch0.style.setProperty("--oc-gold", oc[1]);
         ch0.style.setProperty("--oc-pat", 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><g fill="none" stroke="' + oc[1] + '" stroke-width="1" opacity=".55"><rect x="22" y="22" width="36" height="36"/><rect x="22" y="22" width="36" height="36" transform="rotate(45 40 40)"/><circle cx="40" cy="40" r="9"/><path d="M0 0l14 14M80 0L66 14M0 80l14-14M80 80L66 66M40 0v8M40 80v-8M0 40h8M80 40h-8"/></g></svg>') + '")'); } }
     window.mmMatch = function(p, qq){ var hay = [p.name, cats[p.cat], (FABRICS[p.fabric] || {}).name, SEASONS[p.season], (p.colors || []).concat((p.variants || []).map(function(v){ return v.name; })).join(" "), p.note, p.badge].join(" ").toLowerCase();
@@ -330,7 +340,7 @@
     function apply(){
       var pick = function(k){ return Array.prototype.map.call(form.querySelectorAll('input[name="' + k + '"]:checked'), function(i){ return i.value; }).filter(Boolean); };
       var c = pick("cat"), s = pick("season"), t = pick("fabric"), cl = pick("color");
-      var base = function(p){ return (!occKey || (p.occ || []).indexOf(occKey) > -1) && (!s.length || s.indexOf(p.season) > -1 || p.season === "all") && (!t.length || t.indexOf(p.fabric) > -1) && (!q || mmMatch(p, q)); };
+      var base = function(p){ return occMatch(p) && (!s.length || s.indexOf(p.season) > -1 || p.season === "all") && (!t.length || t.indexOf(p.fabric) > -1) && (!q || mmMatch(p, q)); };
       var list = items.filter(function(p){ return (!c.length || c.indexOf(p.cat) > -1) && base(p); });
       var cards = [];
       // One garment picked and no fabric yet: show its fabrics first (Gabardine Djellaba, Sousdi Djellaba...).
