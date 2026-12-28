@@ -20,11 +20,11 @@ var MM = {
     {from: "2027-03-04", to: "2027-03-07", key: "pickup", text: "Too late for shipping? Reserve online and pick up in Allen before Eid.", cta: ["Reserve and pick up", "events.html"]},
     {from: "2027-03-08", to: "2027-03-08", key: "chandraat", text: "Chand Raat tonight: last-minute Eid outfits, pick up in Allen.", cta: ["Reserve now", "events.html"]},
     {from: "2027-03-09", to: "2027-03-11", key: "eid", text: "Eid Mubarak from Mamounia. Share your Eid photos with #MamouniaEid", cta: ["Shop the collection", "shop.html"]},
-    {from: "2027-03-12", to: "2027-05-06", key: "spring", text: "Wedding and henna season. Dress the whole family in one color.", cta: ["Build a family set", "family.html"]},
+    {from: "2027-03-12", to: "2027-05-06", key: "spring", text: (document.body.getAttribute("data-store") === "men" ? "Wedding season is here." : "Wedding and henna season is here."), cta: ["Shop now", "shop.html"]},
     {from: "2027-05-07", to: "2027-05-11", key: "dhulhijjah", text: "The best ten days. Order by May 11 for Eid al-Adha: {left:2027-05-11T23:59:00-05:00}", cta: ["Shop for Eid", "shop.html"]},
     {from: "2027-05-12", to: "2027-05-15", key: "pickup", text: "Eid al-Adha is close. Reserve online and pick up in Allen.", cta: ["Reserve and pick up", "events.html"]},
-    {from: "2027-05-16", to: "2027-05-18", key: "eid", text: "Eid al-Adha Mubarak from Mamounia.", cta: ["Send an Eid gift", "gift.html"]},
-    {from: "2027-05-19", to: "2027-09-30", key: "summer", text: "Summer is here: light kaftans, linen and crepe are in.", cta: ["Shop summer", "shop.html?season=summer"]},
+    {from: "2027-05-16", to: "2027-05-18", key: "eid", text: "Eid al-Adha Mubarak from Mamounia.", cta: ["Send a gift", "gift.html"]},
+    {from: "2027-05-19", to: "2027-09-30", key: "summer", text: (document.body.getAttribute("data-store") === "men" ? "Summer is here: light Sousdi and Sha'ra djellabas are in." : "Summer is here: light crepe kaftans are in."), cta: ["Shop summer", "shop.html?season=summer"]},
     {from: "2027-10-01", to: "2027-12-31", key: "winter", text: "Cold days are here: warm djellabas and wool are in.", cta: ["Shop winter", "shop.html?season=winter"]}
   ],
   // Notes for the person who prays in it. Edit per category.
@@ -194,7 +194,7 @@ var MM = {
           var m = d.getMonth() + 1, summer = m >= 5 && m <= 9, end = new Date(d.getFullYear(), summer ? 9 : (m >= 10 ? 16 : 4), 0);
           if (end > to) end = to;
           var soon = ram && (ram - d) / 864e5 < 120;
-          if (summer) put(d, end, "summer", "Summer is here: light kaftans, linen and crepe are in.", ["Shop summer", "shop.html?season=summer"]);
+          if (summer) put(d, end, "summer", (document.body.getAttribute("data-store") === "men" ? "Summer is here: light Sousdi and Sha'ra djellabas are in." : "Summer is here: light crepe kaftans are in."), ["Shop summer", "shop.html?season=summer"]);
           else put(d, end, "winter", soon ? "Ramadan begins in about {days:" + ymd(ram) + "} days. Shop early for Ramadan and Eid." : "Cold days are here: warm djellabas and wool are in.", soon ? ["Shop now", "shop.html"] : ["Shop winter", "shop.html?season=winter"]);
           d = add(end, 1);
         }
@@ -205,10 +205,10 @@ var MM = {
       put(add(E, -6), add(E, -2), "pickup", "Too late for shipping? Reserve online and pick up in Allen before Eid.", ["Reserve and pick up", "events.html"]);
       put(add(E, -1), add(E, -1), "chandraat", "Chand Raat tonight: last-minute Eid outfits, pick up in Allen.", ["Reserve now", "events.html"]);
       put(E, add(E, 2), "eid", "Eid Mubarak from Mamounia. Share your Eid photos with #MamouniaEid", ["Shop the collection", "shop.html"]);
-      put(add(E, 3), add(A, -10), "spring", "Wedding and henna season. Dress the whole family in one color.", ["Build a family set", "family.html"]);
+      put(add(E, 3), add(A, -10), "spring", (document.body.getAttribute("data-store") === "men" ? "Wedding season is here." : "Wedding and henna season is here."), ["Shop now", "shop.html"]);
       put(add(A, -9), add(A, -5), "dhulhijjah", "The best ten days. Order by {date:" + ymd(add(A, -5)) + "} for Eid al-Adha: {left:" + ymd(add(A, -5)) + "T23:59:00}", ["Shop for Eid", "shop.html"]);
       put(add(A, -4), add(A, -1), "pickup", "Eid al-Adha is close. Reserve online and pick up in Allen.", ["Reserve and pick up", "events.html"]);
-      put(A, add(A, 2), "eid", "Eid al-Adha Mubarak from Mamounia.", ["Send an Eid gift", "gift.html"]);
+      put(A, add(A, 2), "eid", "Eid al-Adha Mubarak from Mamounia.", ["Send a gift", "gift.html"]);
       fillers(add(A, 3), add(A, 380), nextR);
       if (list.length) MM.SEASONS = list;
       MM.DATES = {ramadan: ymd(R), eid: ymd(E), adha: ymd(A)};
@@ -255,7 +255,7 @@ var MM = {
     if (window.__mmFeatExclude && list.length) window.__mmFeatExclude(list.map(function(p){ return p.id; }));
     // "Our Style Concierge": what to wear now, in plain words (the weather line under the hero adds today's temperature)
     var title = "What should I wear?";
-    var sub = {winter: "For the cold days in DFW, our Style Concierge recommends warm djellabas.", preramadan: "For taraweeh and iftar, our Style Concierge recommends modest, easy pieces.", ramadan: "For taraweeh and Eid, our Style Concierge recommends these pieces.", pickup: "Still time for Eid: our Style Concierge recommends these ready-to-wear pieces.", chandraat: "For Chand Raat and Eid morning, our Style Concierge recommends these pieces.", eid: "For the days of Eid, our Style Concierge recommends these pieces.", spring: "For weddings and henna nights, our Style Concierge recommends these pieces.", dhulhijjah: "For Eid al-Adha, our Style Concierge recommends these pieces.", summer: "For the hot days in DFW, our Style Concierge recommends light, breathable pieces."}[season.key] || "Our Style Concierge recommends these pieces.";
+    var sub = {winter: "For the cold days in DFW, our Style Concierge recommends warm djellabas.", preramadan: "For taraweeh and iftar, our Style Concierge recommends modest, easy pieces.", ramadan: "For taraweeh and Eid, our Style Concierge recommends these pieces.", pickup: "Still time for Eid: our Style Concierge recommends these ready-to-wear pieces.", chandraat: "For Chand Raat and Eid morning, our Style Concierge recommends these pieces.", eid: "For the days of Eid, our Style Concierge recommends these pieces.", spring: document.body.getAttribute("data-store") === "men" ? "For weddings, our Style Concierge recommends these pieces." : "For weddings and henna nights, our Style Concierge recommends these pieces.", dhulhijjah: "For Eid al-Adha, our Style Concierge recommends these pieces.", summer: "For the hot days in DFW, our Style Concierge recommends light, breathable pieces."}[season.key] || "Our Style Concierge recommends these pieces.";
     slot.innerHTML = '<div class="wrap"><div class="row-head"><div><span class="eyebrow">Our Style Concierge</span><h2>' + esc(title) + '</h2><p class="muted mm-season-sub">' + esc(sub) + '</p></div><a class="btn ghost" href="' + season.cta[1] + '">' + esc(season.cta[0]) + '</a></div><div class="grid" data-season-grid></div></div>';
     var g = $("[data-season-grid]");
     g.innerHTML = list.map(function(p){ return window.mmCard(p, null, true); }).join("");
@@ -758,7 +758,7 @@ var MM = {
     function show(list){
       var up = (list || []).filter(function(x){ return (x.end || x.date) >= today() && (!x.store || x.store === "both" || x.store === store); }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
       var sel = $("[name=event]", ev.parentNode);
-      if (!up.length) { ev.innerHTML = '<div class="mm-ev-soon"><span class="mm-ar" aria-hidden="true">قريبًا</span><h2>Our next pop-ups are on the way</h2><p>We set up at bazaars, Eid markets and community events around DFW. Be the first to know where we will be, or pick up your pieces in ' + esc(MM.CITY.name) + ' anytime.</p><div class="mm-ev-soon-acts"><a class="btn" href="#newsletter">Tell me first</a><a class="btn ghost" href="#reserve">Reserve for pickup in ' + esc(MM.CITY.name) + '</a></div><ul class="mm-ev-soon-list"><li><b>Try before you buy</b>Reserve your size and try it on in person.</li><li><b>Pay only if it fits</b>Nothing to pay until you are happy.</li><li><b>See every fabric</b>Touch the melifa, crepe and velour yourself.</li></ul></div>'; }
+      if (!up.length) { ev.innerHTML = '<div class="mm-ev-soon"><span class="mm-ar" aria-hidden="true">قريبًا</span><h2>Our next pop-ups are on the way</h2><p>We set up at bazaars, Eid markets and community events around DFW. Be the first to know where we will be, or pick up your pieces in ' + esc(MM.CITY.name) + ' anytime.</p><div class="mm-ev-soon-acts"><a class="btn" href="#newsletter">Tell me first</a><a class="btn ghost" href="#reserve">Reserve for pickup in ' + esc(MM.CITY.name) + '</a></div><ul class="mm-ev-soon-list"><li><b>Try before you buy</b>Reserve your size and try it on in person.</li><li><b>Pay only if it fits</b>Nothing to pay until you are happy.</li><li><b>See every fabric</b>Touch the melifa and every other fabric yourself.</li></ul></div>'; }
       else { ev.innerHTML = up.map(function(x, k){ var d = new Date(x.date + "T12:00:00"), e2 = x.end && x.end > x.date ? new Date(x.end + "T12:00:00") : null;
         var days = Math.round((d - new Date(today() + "T12:00:00")) / 864e5), when = days <= 0 ? (e2 ? "Happening now" : "Today") : days === 1 ? "Tomorrow" : "In " + days + " days";
         var dayTxt = d.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"}) + (e2 ? " – " + e2.toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"}) : "");
@@ -1228,17 +1228,17 @@ var MM = {
   var st = document.body.getAttribute("data-store") || "women", men = st === "men";
   var LOOKS = {
     ramadan: {ar: "رمضان كريم", eye: "Ramadan Kareem", art: "moon", c: ["#0F1830", "#C9A24A", "#E9DFC4"],
-      band: {k: "The Ramadan edit", h: "Dressed for taraweeh, iftar and the nights in between", p: "Soft, modest pieces for the blessed month, in the fabrics you'll reach for every evening.", a: ["Shop the Ramadan edit", "-shop.html"], b: ["Eid gift cards", "-gift.html"]}},
+      band: {k: "The Ramadan edit", h: "Dressed for taraweeh, iftar and the nights in between", p: "Soft, modest pieces for the blessed month, in the fabrics you'll reach for every evening.", a: ["Shop the Ramadan edit", "-shop.html"], b: ["Gift cards", "-gift.html"]}},
     eid: {ar: "عيد مبارك", eye: "Eid Mubarak", art: "rosette", c: ["#0A3326", "#D4AF5A", "#F3E7C4"],
-      band: {k: "The Eid edit", h: "Your Eid outfit, ready to ship", p: men ? "Djellabas, kaftans and jabadors for prayer, family and the whole day." : "Kaftans, djellabas and sets for the morning prayer, the family visits and the photos.", a: ["Shop for Eid", "-shop.html"], b: ["Matching family sets", "-family.html"]}},
+      band: {k: "The Eid edit", h: "Your Eid outfit, ready to ship", p: men ? "Djellabas, kaftans and jabadors for prayer, family and the whole day." : "Kaftans, djellabas and sets for the morning prayer, the family visits and the photos.", a: ["Shop for Eid", "-shop.html"], b: ["Gift cards", "-gift.html"]}},
     adha: {ar: "عيد الأضحى مبارك", eye: "Eid al-Adha Mubarak", art: "door", c: ["#163A33", "#C7A25A", "#E3ECE6"],
       band: {k: "For the blessed days", h: "Pieces for Eid al-Adha", p: "Elegant, comfortable and modest, for the prayer, the gatherings and the long days with family.", a: ["Shop the collection", "-shop.html"], b: ["Gift cards", "-gift.html"]}},
     winter: {ar: "دفء الشتاء", eye: "The winter edit", art: "star16", c: [men ? "#082A1F" : "#3E1426", "#C08A4A", "#EADBC8"],
-      band: {k: "Djellaba season", h: "Warm layers for cold days", p: "Melifa, velour and faux suede: soft, heavy fabrics that keep you warm and modest.", a: ["Shop winter", "-shop.html"], b: ["Our fabrics", "-fabrics.html"]}},
+      band: {k: "Djellaba season", h: "Warm layers for cold days", p: men ? "Heavy melifa, tweed and hebba: thick, soft fabrics that keep you warm." : "Melifa, velour and faux suede: soft, heavy fabrics that keep you warm and modest.", a: ["Shop winter", "-shop.html"], b: ["Our fabrics", "-fabrics.html"]}},
     summer: {ar: "صيف", eye: "The summer edit", art: "sun", c: ["#8A4626", "#E0A15E", "#FBF1E1"],
-      band: {k: "Light & breathable", h: "Easy pieces for warm days", p: "Crepe, linen and light gabardine that breathe in the summer heat and still look polished.", a: ["Shop summer", "-shop.html"], b: ["Care guide", "-care.html"]}},
-    wedding: {ar: "مبروك", eye: "Wedding & henna season", art: "henna", c: ["#5E2A36", "#C9A24A", "#F7E6E3"],
-      band: {k: "Weddings & henna nights", h: men ? "Dress the groom's side in one color" : "One color for the whole family", p: "Matching kaftans and djellabas for the bride's family, the henna night and the walima. Made to order if you need more sizes.", a: ["Shop family sets", "-family.html"], b: ["Design your own", "-custom.html"]}},
+      band: {k: "Light & breathable", h: "Easy pieces for warm days", p: men ? "Sousdi, Sha'ra and light melifa that breathe in the summer heat and still look polished." : "Light crepe that breathes in the summer heat and still looks polished.", a: ["Shop summer", "-shop.html"], b: ["Care guide", "-care.html"]}},
+    wedding: {ar: "مبروك", eye: men ? "Wedding season" : "Wedding & henna season", art: "henna", c: ["#5E2A36", "#C9A24A", "#F7E6E3"],
+      band: {k: men ? "Weddings" : "Weddings & henna nights", h: men ? "Dressed for the celebration" : "Weddings, henna nights and walimas", p: men ? "Jabadors, three pieces and djellabas for the groom, his family and the guests." : "Kaftans and djellabas for the henna night, the wedding and the walima.", a: ["Shop the collection", "-shop.html"], b: ["Design your own", "-custom.html"]}},
     sale: {ar: "تخفيضات", eye: "The sale is on", art: "pct", c: ["#5A1212", "#F0C9A8", "#FBE9E4"],
       band: {k: "Limited time", h: S.sale_text || "The sale is on", p: S.sale_code ? "Use code " + S.sale_code + " at checkout. While stock lasts." : "Selected pieces, while stock lasts.", a: ["Shop the sale", S.sale_link === "clearance" ? "-clearance.html" : "-shop.html"], b: ["See clearance", "-clearance.html"]}},
     opening: {ar: "مرحبا بكم", eye: "Now open", art: "door", c: ["#17110C", "#D4AF5A", "#F3E9D2"],
@@ -1313,7 +1313,7 @@ var MM = {
   var NAMES = {ramadan: "The Ramadan edit", eidfitr: "Eid al-Fitr collection", eidadha: "Eid al-Adha collection", weddings: "Weddings", henna: "Henna nights", everyday: "Everyday", spring: "Spring collection", fall: "Fall collection"};
   var on = ((window.MM_SETTINGS || {}).coll_on) || {};
   var has = function(k){ return typeof PRODUCTS !== "undefined" && (PRODUCTS[store] || []).some(function(p){ return !p.hidden && (p.occ || []).indexOf(k) > -1; }); };
-  window.mmCollOn = function(k){ return !!on[k] && has(k); };
+  window.mmCollOn = function(k){ if (k === "henna" && store === "men") return false; return !!on[k] && has(k); };
   var col = Array.prototype.filter.call(document.querySelectorAll(".mega .mcol"), function(c){ var h = c.querySelector("strong"); return h && /collections/i.test(h.textContent); })[0];
   if (!col || col.querySelector(".mm-coll-link")) return;
   var after = col.querySelector('a[href$="-shop.html"]');

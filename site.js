@@ -125,11 +125,28 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
         // a product saved with the fabric's name instead of its key still finds its fabric
         var keys = (F.order || []).concat(Object.keys(FABRICS)), nameOf = function(k){ return String((inf[k] || {}).name || (FABRICS[k] || {}).name || "").toLowerCase(); };
         (PRODUCTS[st] || []).forEach(function(p){ if (!p.fabric || FABRICS[p.fabric]) return; var v = String(p.fabric).toLowerCase(), h = keys.filter(function(k){ return nameOf(k) === v; })[0]; if (h) p.fabric = h; }); });
+      try { (function(){   // care table, Made to order fabrics and the weather guide
+        var F = store && (c.fabrics || {})[store]; if (!F || !Array.isArray(F.order)) return;
+        var inf = F.info || {}, P = (PRODUCTS[store] || []).filter(function(p){ return !p.hidden; });
+        var L = F.order.filter(function(k){ return !(inf[k] || {}).hidden && FABRICS[k] && P.some(function(p){ return p.fabric === k; }); }).map(function(k){ var f = inf[k] || {}; return {k: k, name: FABRICS[k].name, feel: f.feel || "", best: String(f.best || "").toLowerCase(), season: String(f.season || ""), care: String(f.care || "")}; });
+        if (!L.length) return;
+        var h = function(v){ return String(v == null ? "" : v).replace(/[&<>"]/g, function(q){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[q]; }); }, cap = function(v){ v = String(v || "").trim(); return v.charAt(0).toUpperCase() + v.slice(1); };
+        var when = function(f){ return /spring|summer/i.test(f.season) ? "summer" : /winter|fall/i.test(f.season) ? "winter" : "summer winter all"; };
+        var tb = document.querySelector(".care-table tbody"), rows = L.filter(function(f){ return f.care; });
+        if (tb && rows.length) tb.innerHTML = rows.map(function(f){ var p = f.care.split(/\s*·\s*/); return '<tr><th scope="row"><a href="' + store + '-fabrics.html#' + h(f.k) + '">' + h(f.name) + '</a></th>' + ["Washing", "Drying", "Ironing"].map(function(t, i){ return '<td data-label="' + t + '">' + (p[i] ? h(cap(i === 2 ? p.slice(2).join(", ") : p[i])) : "–") + '</td>'; }).join("") + '</tr>'; }).join("");
+        var fb = document.querySelector("[data-mto] [data-fabs]");
+        if (fb) { var G = [].map.call(document.querySelectorAll("[data-mto] [name=garment]"), function(i){ return i.getAttribute("data-gar"); }).filter(Boolean);
+          L.forEach(function(f){ f.when = when(f); f.g = G.filter(function(g){ return f.best.indexOf(g) > -1 || P.some(function(p){ return p.fabric === f.k && p.cat === g; }) || (g === "djellaba" && store === "men"); }); if (!f.g.length) f.g = G.slice(); });
+          // every garment has something to choose for every feel
+          G.forEach(function(g){ ["summer", "winter", "all"].forEach(function(w){ var fit = L.filter(function(f){ return f.when.indexOf(w) > -1; }); if (!fit.some(function(f){ return f.g.indexOf(g) > -1; })) { var a = fit.filter(function(f){ return f.when.indexOf("all") > -1; }); (a.length ? a : fit).forEach(function(f){ f.g.push(g); }); } }); });
+          fb.innerHTML = L.map(function(f){ return '<label class="choice ch-card ch-fab" data-feels="' + f.when + '" data-gars="' + h(f.g.join(" ")) + '"><input type="radio" name="fabric" value="' + h(f.name) + '"><span><b>' + h(f.name) + '</b><small>' + h(f.feel) + '</small></span></label>'; }).join(""); }
+        [["hot", "summer"], ["mild", "all"], ["cold", "winter"]].forEach(function(z){ var el = document.querySelector(".mm-wc-" + z[0] + " h3"); if (!el) return; var n = L.filter(function(f){ var w = when(f); return z[1] === "all" ? w.indexOf("all") > -1 : w === z[1]; }).slice(0, 5); if (n.length) el.innerHTML = n.map(function(f){ return "<span>" + h(f.name) + "</span>"; }).join(", "); });
+      })(); } catch (e) { try { console.error(e); } catch (x) {} }
       var FO = store && (c.fabrics || {})[store];
       if (FO && Array.isArray(FO.order)) {
         var fk = FO.order.filter(function(k){ return !((FO.info || {})[k] || {}).hidden && FABRICS[k] && (PRODUCTS[store] || []).some(function(p){ return !p.hidden && p.fabric === k; }); });
         if (fk.length) {
-          var fi = document.querySelectorAll('input[name="fabric"]:not([data-all])');
+          var fi = document.querySelectorAll('input[type="checkbox"][name="fabric"]:not([data-all])');
           if (fi.length) { var fl0 = fi[0].closest("label"), fp = fl0.parentNode, fn = fi[fi.length - 1].closest("label").nextSibling, ft = fl0.cloneNode(true);
             fi.forEach(function(i){ i.closest("label").remove(); });
             fk.forEach(function(k){ var l = ft.cloneNode(true), i = l.querySelector("input"), s = l.querySelector("span"); l.hidden = false; i.value = k; i.checked = false; if (s) s.textContent = FABRICS[k].name; fp.insertBefore(l, fn); }); }
@@ -230,7 +247,8 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     (cats || []).forEach(function(k){ pick("cat-" + k, [cat(k)]); });
     ["summer", "winter"].forEach(function(s){ pick("season-" + s, [function(p){ return p.season === s; }, function(p){ return p.season === "all"; }]); });
     pick("lines-ready", [any]); pick("lines-custom", [cat("djellaba"), any]);
-    pick("occ-eid", [cat("kaftan"), cat("djellaba")]); pick("occ-weddings", [cat("kaftan")]); pick("occ-henna", [cat("kimono"), cat("kaftan")]); pick("occ-everyday", [cat("abaya"), cat("jabador"), cat("djellaba")]);
+    var men = (cats || []).indexOf("gandoura") > -1;
+  if (!men) { pick("occ-eid", [cat("kaftan"), cat("djellaba")]); pick("occ-weddings", [cat("kaftan")]); pick("occ-henna", [cat("kimono"), cat("kaftan")]); pick("occ-everyday", [cat("abaya"), cat("jabador"), cat("djellaba")]); }   // Shop by occasion is on the women's home page only
     return out;
   }
   // photos on the page: your own first, product photos where there is none
@@ -242,6 +260,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       var id = imgs[el.getAttribute("data-slot")];
       if (!id) return;
       var bg = "url('" + MM_IMG(id) + "')"; if (el.getAttribute("data-bg") === bg) return; el.setAttribute("data-bg", bg);
+      if (el.classList.contains("coll-head")) { el.style.setProperty("--head-photo", bg); el.classList.add("mm-head-photo"); return; }   // page banner
       el.style.backgroundImage = bg;
       el.classList.add("mm-has-img");
     });

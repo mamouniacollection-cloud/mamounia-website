@@ -248,19 +248,20 @@
       eidfitr: ["The Eid al-Fitr collection", "Eid Mubarak", store === "men" ? "Djellabas, kaftans and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
       eidadha: ["The Eid al-Adha collection", "Eid al-Adha Mubarak", "Elegant, comfortable and modest, for the prayer, the gatherings and the long days with family."],
       eid: ["The Eid collection", "Eid Mubarak", store === "men" ? "Djellabas, kaftans and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
-      weddings: ["Weddings", "The celebration edit", "Elegant pieces for weddings and walimas. Dress the whole family in one color."],
+      weddings: ["Weddings", "The celebration edit", "Elegant pieces for weddings and walimas."],
       henna: ["Henna nights", "The henna edit", "Light, colorful pieces for henna nights and evening gatherings."],
       everyday: ["Everyday", "Every day", "Easy, modest pieces for work, errands, the masjid and everything in between."],
       spring: ["The spring collection", "Spring", "Lighter fabrics and softer colors for the new season."],
       fall: ["The fall collection", "Fall", "Rich colors and a little more weight for cooler days."]
     };
     var occKey = params.get("occ") || "";
-    if (!OCCS[occKey]) occKey = "";
+    if (!OCCS[occKey] || (occKey === "henna" && store === "men")) occKey = "";
     // "eid" = pieces ticked for either Eid; if nothing is ticked yet, use the garments that suit the occasion
     var occKeys = occKey === "eid" ? ["eid", "eidfitr", "eidadha"] : [occKey];
     var occHas = function(p){ return (p.occ || []).some(function(k){ return occKeys.indexOf(k) > -1; }); };
     var OCC_FB = {eid: ["kaftan", "djellaba", "gandoura"], eidfitr: ["kaftan", "djellaba", "gandoura"], eidadha: ["kaftan", "djellaba", "gandoura"], ramadan: ["abaya", "jabador", "djellaba", "gandoura"],
       weddings: ["kaftan"], henna: ["kimono", "kaftan"], everyday: ["abaya", "jabador", "djellaba", "gandoura"], spring: ["kaftan", "kimono", "gandoura"], fall: ["djellaba", "jacket", "abaya"]};
+    if (store === "men") { OCC_FB.eid = OCC_FB.eidfitr = OCC_FB.eidadha = ["djellaba", "jabador", "gandoura", "three-piece-jabador"]; OCC_FB.weddings = ["three-piece-jabador", "jabador"]; OCC_FB.everyday = ["djellaba", "gandoura", "jabador"]; }
     var occTicked = occKey && items.some(occHas);
     var occMatch = function(p){ return !occKey || (occTicked ? occHas(p) : (OCC_FB[occKey] || []).indexOf(p.cat) > -1); };
     var OCC_C = {eid: ["#0A3326", "#D4AF5A", 1], henna: ["#5E2A36", "#D7B26A", 1], everyday: ["#EFE6D3", "#8A5A2B", 0], ramadan: ["#0F1830", "#C9A24A", 1], eidfitr: ["#0A3326", "#D4AF5A", 1], eidadha: ["#163A33", "#C7A25A", 1], weddings: ["#5E2A36", "#D7B26A", 1], spring: ["#F4E1E3", "#A0495E", 0], fall: ["#EAD7C0", "#8A4A22", 0]};
@@ -292,7 +293,7 @@
       djellaba: ["A djellaba should fall just above the ankle. Send us your height and we'll tell you which size does.", "Need another length? Have one made →", "custom.html"],
       "three-piece-jabador": ["Three pieces that already go together. Tell us your height and we check the length before it ships.", "Or have one made to measure →", "custom.html"],
       gandoura: ["Made loose on purpose, with room for sujood. Tell us your height and we confirm the size before it ships.", "Or have one made to measure →", "custom.html"],
-      jabador: ["Dressing the whole family for Eid? Pick one color and we match the set for everyone.", "See family sets →", "family.html"],
+      jabador: store === "men" ? ["Wear it on its own, or as the layer under a djellaba.", "See the djellabas →", "shop.html?cat=djellaba"] : ["Not sure of your size? Send us your height and bust and we pick it for you.", "Contact us →", "contact.html"],
       jacket: ["The hood and trim of a djellaba, cut short to wear over a thobe or with jeans.", "Want it in another fabric? →", "custom.html"],
       kaftan: ["Wearing it to a wedding or a henna night? Try it on first at our next pop-up.", "Find our next pop-up →", "events.html"],
       kimono: ["Two pieces, one easy set. Tell us your height and we check the length before it ships.", "Or have one made to measure →", "custom.html"],
@@ -991,7 +992,7 @@
   var fromAd = /pinterest|pin\.it|google|facebook|instagram|tiktok/i.test(document.referrer || "") || /[?&](utm_|gclid|fbclid|epik)/.test(location.search);
   if (!shownThisVisit && !getFlag(joinedKey) && document.body.hasAttribute("data-home") && !isBot && !fromAd) {
     try { sessionStorage.setItem(sessionKey, "1"); } catch(e){}
-    setTimeout(function(){ if (!document.querySelector(".nl-veil")) openNl(); }, 12000);
+    setTimeout(function(){ if (!document.querySelector(".nl-veil")) openNl(); }, 5000);
   }
 
   updateCount();
