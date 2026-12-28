@@ -115,6 +115,37 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       var jump = document.querySelector(".fab-jump");
       if (jump) { jump.innerHTML = ""; links.forEach(function(l){ var a = document.createElement("a"); a.href = "#" + l[0]; a.textContent = l[1]; jump.appendChild(a); }); }
     }
+    // website categories edited in the admin: names, order, hidden, new ones (menus, tiles, shop filters)
+    try { if (c.webcats && typeof CATS !== "undefined") ["men", "women"].forEach(function(st){
+      var L = c.webcats[st]; if (!Array.isArray(L) || !L.length) return;
+      var vis = L.filter(function(x){ return x && x.k && !x.hidden; }); CATS[st] = {}; CATS_PL[st] = {};
+      vis.forEach(function(x){ var nm = x.name || x.k, pl = x.pl || nm + "s"; CATS[st][x.k] = nm; CATS_PL[st][x.k] = pl;
+        window.MM_EXTRA_ROWS = window.MM_EXTRA_ROWS || [];
+        if (x.ar || x.ur) MM_EXTRA_ROWS.push([nm, x.ar || "", x.ur || ""]);
+        if (x.arPl || x.urPl) MM_EXTRA_ROWS.push([pl, x.arPl || "", x.urPl || ""]); });
+      if (PRODUCTS[st]) PRODUCTS[st].forEach(function(p){ if (!CATS[st][p.cat]) p.hidden = true; });
+      var pre = st + "-shop.html?cat=", keyOf = function(a){ var m = (a.getAttribute("href") || "").split("?cat=")[1] || ""; return m.split(/[&#]/)[0]; };
+      // links and tiles, grouped by their parent
+      var groups = [];
+      document.querySelectorAll('a[href*="' + pre + '"]').forEach(function(a){ if (/[&?](fabric|season)=/.test(a.getAttribute("href"))) return; var g = groups.filter(function(x){ return x.p === a.parentNode; })[0]; if (!g) groups.push(g = {p: a.parentNode, els: []}); g.els.push(a); });
+      groups.forEach(function(g){
+        var after = g.els[g.els.length - 1].nextSibling, tpl = g.els.slice();
+        g.els.forEach(function(a){ a.remove(); });
+        vis.forEach(function(x, i){ var src = tpl[Math.min(i, tpl.length - 1)], a = src.cloneNode(true), pl = x.pl || (x.name || x.k) + "s";
+          a.setAttribute("href", (src.getAttribute("href") || "").replace(/\?cat=[^&#]*/, "?cat=" + encodeURIComponent(x.k)));
+          var b = a.querySelector(".mt-label b") || a.querySelector("b"), ph = a.querySelector("[data-slot]");
+          if (ph) { ph.setAttribute("data-slot", "cat-" + x.k); if (!ph.querySelector("img")) ph.textContent = "Photo · " + (x.name || x.k); }
+          if (b) b.textContent = pl; else if (!a.children.length) a.textContent = pl;
+          if (i > 0 && tpl.length > 1 && i >= tpl.length) a.classList.remove("big");
+          g.p.insertBefore(a, after); });
+        if (g.p.style && /repeat\(\d+/.test(g.p.style.gridTemplateColumns || "")) g.p.style.gridTemplateColumns = "repeat(" + Math.min(vis.length, 4) + ",minmax(0,1fr))";
+      });
+      // shop page filters
+      if (store === st) { var ins = document.querySelectorAll('input[name="cat"]:not([data-all])');
+        if (ins.length) { var lab = ins[0].closest("label"), par = lab.parentNode, nxt = ins[ins.length - 1].closest("label").nextSibling, tl = lab.cloneNode(true);
+          ins.forEach(function(i){ i.closest("label").remove(); });
+          vis.forEach(function(x){ var l = tl.cloneNode(true), i = l.querySelector("input"), s = l.querySelector("span"); i.value = x.k; i.checked = false; if (s) s.textContent = x.pl || (x.name || x.k) + "s"; var cc = l.querySelector("[data-ccount]"); if (cc) { cc.setAttribute("data-ccount", x.k); cc.textContent = ""; } l.classList.remove("mm-soon"); par.insertBefore(l, nxt); }); } }
+    }); } catch (e) { try { console.error(e); } catch (x) {} }
     // photos on the page (hero, category tiles, seasons, story...)
     var imgs = (c.images || {})[store] || {};
     document.querySelectorAll("[data-slot]").forEach(function(el){
@@ -163,7 +194,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
         if (more) { var u = g && g.url; if (u && /^https:\/\//.test(u)) { more.hidden = false; more.innerHTML = '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener">See all our reviews on Google</a>'; } else more.hidden = true; }
       });
     })();
-    window.MM_EXTRA_ROWS = extra;
+    window.MM_EXTRA_ROWS = (window.MM_EXTRA_ROWS || []).concat(extra);
   }
   function go(c){ if (started) return; started = true; try { apply(c); } catch(e){ try { console.error(e); } catch(x){} } boot(); }
 
