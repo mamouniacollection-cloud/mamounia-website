@@ -610,19 +610,31 @@
       if (window.mmOpenBag) window.mmOpenBag(p.id + "|" + size + "|" + color);
       else { var t = document.querySelector(".toast"); t.classList.add("show"); clearTimeout(window.__tt); window.__tt = setTimeout(function(){ t.classList.remove("show"); }, 3500); }
     });
-    // cards under "Wear it with": the jabador that goes with the color on screen comes first, in its own color
-    function lookCards(list){ var o = overOf(curV), l = list.slice(); if (o) { l = [o.p].concat(l.filter(function(x){ return x !== o.p; })).slice(0, 3); } return l.map(function(x){ return o && x === o.p ? card(x, o.v) : card(x, null, true); }).join(""); }
+    // "Wear it with": a small card under the photos. The match for the color on screen comes first, in its own color.
+    function wearList(){
+      var out = [], used = {}, add = function(q, v){ if (q && q.id !== p.id && !used[q.id] && !q.hidden && !q.soldOut && q.price && !(v && v.soldOut)) { used[q.id] = 1; out.push({p: q, v: v || (vlist(q) || [])[0] || null}); } };
+      var o = overOf(curV), others = {};
+      if (o) { add(o.p, o.v); (vlist(p) || []).forEach(function(v){ var x = overOf(v); if (x && x.p.id !== o.p.id) others[x.p.id] = 1; }); }
+      else if (curV) items.forEach(function(q){ var m = (vlist(q) || []).filter(function(v){ return v.over === p.id + "|" + curV.name; })[0]; if (m) add(q, m); });
+      (p.pairs || []).forEach(function(id){ if (!others[id]) add(items.filter(function(q){ return q.id === id; })[0]); });
+      if (!out.length) lookFor(p, 3).forEach(function(q){ add(q); });
+      return out.slice(0, 3);
+    }
+    function wearBox(){
+      var gal = pp.querySelector(".gallery"), col = pp.querySelector(".pcol"), box = pp.querySelector("[data-wear]"), l = wearList();
+      if (gal && !col) { col = document.createElement("div"); col.className = "pcol"; gal.parentNode.insertBefore(col, gal); col.appendChild(gal); }
+      if (!l.length) { if (box) box.remove(); return l; }
+      if (!box && col) { box = document.createElement("aside"); box.className = "mm-wear"; box.setAttribute("data-wear", ""); box.setAttribute("aria-label", "Wear it with"); col.appendChild(box); }
+      if (box) box.innerHTML = '<div class="mm-wear-h"><span>Wear it with</span></div><div class="mm-wear-l">' + l.map(function(x){ var im = photo(x.p, 0, x.v);
+        return '<a class="mm-wear-i" href="product.html?id=' + encodeURIComponent(x.p.id) + (x.v ? "&color=" + encodeURIComponent(x.v.name) : "") + '"><span class="mm-wear-ph">' + (im ? '<img src="' + im + '" alt="" loading="lazy">' : "") + '</span><span class="mm-wear-t"><b>' + esc(x.p.name) + '</b>' + (x.v ? '<em><i class="sw" style="' + swStyle(x.v) + '"></i><span>' + esc(x.v.name) + '</span></em>' : "") + '<span class="price">' + priceHtml(x.p, x.v) + '</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>'; }).join("") + '</div>';
+      return l;
+    }
     function overLine(){ var box = pp.querySelector("[data-over]"), o = overOf(curV); if (!o) { if (box) box.remove(); return; }
       if (!box) { box = document.createElement("p"); box.className = "mm-over"; box.setAttribute("data-over", ""); colBox.appendChild(box); }
       box.innerHTML = '<span>Worn here over the</span> <a href="product.html?id=' + encodeURIComponent(o.p.id) + '&color=' + encodeURIComponent(o.v.name) + '"><span>' + esc(o.p.name) + '</span> · <span>' + esc(o.v.name) + '</span></a>. <span>Sold separately.</span>'; }
-    var rel = document.querySelector("[data-related]"), look = lookFor(p, 3);
-    window.__mmOver = function(){ overLine(); var g = document.querySelector(".mm-look-grid"); if (g && look.length) g.innerHTML = lookCards(look); };
+    var rel = document.querySelector("[data-related]"), look = wearBox().map(function(x){ return x.p; });
+    window.__mmOver = function(){ overLine(); wearBox(); };
     overLine();
-    if (look.length && rel) {
-      var lsec = document.createElement("section"); lsec.className = "section mm-look";
-      lsec.innerHTML = '<div class="wrap"><div class="section-head"><span class="eyebrow">Complete the look</span><h2>Wear it with</h2><p class="muted">' + esc(lookLine(p)) + '</p></div><div class="grid mm-look-grid">' + lookCards(look) + '</div></div>';
-      var rsec = rel.closest("section"); if (rsec && rsec.parentNode) rsec.parentNode.insertBefore(lsec, rsec);
-    }
     if (rel) rel.innerHTML = items.filter(function(x){ return x.id !== p.id && look.indexOf(x) < 0; }).slice(0, 4).map(function(x){ return card(x, null, true); }).join("");
   }
 
