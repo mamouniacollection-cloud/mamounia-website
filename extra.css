@@ -1568,3 +1568,9 @@ html body[data-store] .coll-head.mm-occ-light.mm-occ-light h1{color:var(--oc-gol
 /* desktop header: five links (with Contact) keep clear space before the centered logo */
 @media (min-width:1081px){.site-header .main-nav{gap:4px clamp(14px,1.05vw,22px)!important;letter-spacing:.07em}}
 @media (min-width:1081px) and (max-width:1280px){.site-header .main-nav{gap:4px 14px!important;letter-spacing:.05em;font-size:12px}}
+
+/* Product page: Fabric and care, one row per fact */
+.mm-fabfacts{margin:0;display:grid;gap:8px}
+.mm-fabfacts div{display:grid;grid-template-columns:84px 1fr;gap:12px}
+.mm-fabfacts dt{color:var(--ink,inherit);font-weight:500}
+.mm-fabfacts dd{margin:0}

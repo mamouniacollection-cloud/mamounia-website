@@ -494,7 +494,10 @@
       }).join("") + '<p class="mm-pdesc-ship">' + esc(shipLine) + '</p>';
       var box = document.createElement("div"); box.className = "mm-pdesc"; box.setAttribute("data-desc", ""); box.innerHTML = html; dEl.parentNode.replaceChild(box, dEl);
     } else dEl.innerHTML = parts.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join(" ");
-    var fab = pp.querySelector("[data-fabric]"); if (fab) fab.textContent = f.name || "[FABRIC]";
+    var fab = pp.querySelector("[data-fabric]"); if (fab) { var fbox = fab.parentNode;
+      if (f.name && f.care) fbox.innerHTML = '<dl class="mm-fabfacts">' + [["Fabric", f.name], ["Feel", f.feel], ["Season", f.season], ["Care", f.care]].filter(function(x){ return x[1]; }).map(function(x){ return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>";
+      else if (f.name) fab.textContent = f.name;
+      else { if (fab.previousSibling) fab.previousSibling.nodeValue = ""; fab.remove(); if (fbox.firstChild) { var ln = fbox.lastChild; ln.nodeValue = String(ln.nodeValue || "").replace(/^\.\s*/, ""); } } }
     var sel = pp.querySelector("[data-colors]"), colBox = sel.closest("div");
     var vsP = vlist(p);
     if (vsP) {

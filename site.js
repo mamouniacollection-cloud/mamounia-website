@@ -115,11 +115,30 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       var jump = document.querySelector(".fab-jump");
       if (jump) { jump.innerHTML = ""; links.forEach(function(l){ var a = document.createElement("a"); a.href = "#" + l[0]; a.textContent = l[1]; jump.appendChild(a); }); }
     }
-    // fabrics added in the admin (e.g. Sha'ra, Tweed): give the site their names, so products with them show
-    try { if (typeof FABRICS !== "undefined") ["men", "women"].forEach(function(st){ var F = (c.fabrics || {})[st]; if (!F || !F.info) return;
-      Object.keys(F.info).forEach(function(k){ var f = F.info[k] || {}, t = ((c.text || {})[st] || {})["fabric_" + k] || {};
-        if (!FABRICS[k]) FABRICS[k] = {name: f.name || k.replace(/-/g, " ").replace(/\b\w/g, function(m){ return m.toUpperCase(); }), note: t.en || ""};
-        else if (f.name && st === store) FABRICS[k].name = f.name; }); }); } catch (e) {}
+    // fabrics from the admin: names, feel, season and care for the product pages, the shop filter and the menu
+    try { if (typeof FABRICS !== "undefined") {
+      (store ? [store === "men" ? "women" : "men", store] : ["women", "men"]).forEach(function(st){ var F = (c.fabrics || {})[st]; if (!F) return; var inf = F.info || {};
+        (F.order || []).concat(Object.keys(inf)).forEach(function(k){ var f = inf[k] || {}, t = ((c.text || {})[st] || {})["fabric_" + k] || {};
+          if (!FABRICS[k]) FABRICS[k] = {name: f.name || k.replace(/-/g, " ").replace(/\b\w/g, function(m){ return m.toUpperCase(); }), note: t.en || ""};
+          else if (f.name && st === store) FABRICS[k].name = f.name;
+          if (st === store) ["feel", "season", "care"].forEach(function(x){ if (f[x]) FABRICS[k][x] = f[x]; }); });
+        // a product saved with the fabric's name instead of its key still finds its fabric
+        var keys = (F.order || []).concat(Object.keys(FABRICS)), nameOf = function(k){ return String((inf[k] || {}).name || (FABRICS[k] || {}).name || "").toLowerCase(); };
+        (PRODUCTS[st] || []).forEach(function(p){ if (!p.fabric || FABRICS[p.fabric]) return; var v = String(p.fabric).toLowerCase(), h = keys.filter(function(k){ return nameOf(k) === v; })[0]; if (h) p.fabric = h; }); });
+      var FO = store && (c.fabrics || {})[store];
+      if (FO && Array.isArray(FO.order)) {
+        var fk = FO.order.filter(function(k){ return !((FO.info || {})[k] || {}).hidden && FABRICS[k] && (PRODUCTS[store] || []).some(function(p){ return !p.hidden && p.fabric === k; }); });
+        if (fk.length) {
+          var fi = document.querySelectorAll('input[name="fabric"]:not([data-all])');
+          if (fi.length) { var fl0 = fi[0].closest("label"), fp = fl0.parentNode, fn = fi[fi.length - 1].closest("label").nextSibling, ft = fl0.cloneNode(true);
+            fi.forEach(function(i){ i.closest("label").remove(); });
+            fk.forEach(function(k){ var l = ft.cloneNode(true), i = l.querySelector("input"), s = l.querySelector("span"); l.hidden = false; i.value = k; i.checked = false; if (s) s.textContent = FABRICS[k].name; fp.insertBefore(l, fn); }); }
+          document.querySelectorAll(".mcol").forEach(function(col){ var as = col.querySelectorAll('a[href^="' + store + '-shop.html?fabric="]'); if (!as.length) return;
+            var ta = as[0].cloneNode(true), nx = as[as.length - 1].nextSibling; as.forEach(function(a){ a.remove(); });
+            fk.slice(0, 8).forEach(function(k){ var a = ta.cloneNode(true); a.href = store + "-shop.html?fabric=" + encodeURIComponent(k); a.textContent = FABRICS[k].name; col.insertBefore(a, nx); }); });
+        }
+      }
+    } } catch (e) { try { console.error(e); } catch (x) {} }
     // website categories edited in the admin: names, order, hidden, new ones (menus, tiles, shop filters)
     try { if (c.webcats && typeof CATS !== "undefined") ["men", "women"].forEach(function(st){
       var L = c.webcats[st]; if (!Array.isArray(L) || !L.length) return;
