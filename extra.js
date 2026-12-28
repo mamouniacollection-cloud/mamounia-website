@@ -961,10 +961,10 @@ var MM = {
     var st = document.body.getAttribute("data-store"); if (!st || !PRODUCTS[st]) return;
     var list = PRODUCTS[st].filter(function(p){ return !p.hidden; });
     document.querySelectorAll('a.mtile[href*="cat="], a.gtile[href*="cat="]').forEach(function(a){
-      var m = a.getAttribute("href").match(/cat=([a-z]+)/); if (!m) return;
+      var m = a.getAttribute("href").match(/cat=([^&#]+)/); if (!m) return; m[1] = decodeURIComponent(m[1]);
       var has = list.some(function(p){ return p.cat === m[1]; });
       var em = a.querySelector(".mt-label em"); if (!em) return;
-      if (!has) { em.textContent = "Coming soon"; a.classList.add("mm-soon"); }
+      if (!has) { em.textContent = "Coming soon"; a.classList.add("mm-soon"); } else a.classList.remove("mm-soon");
     });
   }
   window.addEventListener("load", function(){ run(); setTimeout(run, 1500); setTimeout(run, 4000); });

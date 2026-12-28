@@ -174,14 +174,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
           vis.forEach(function(x){ var l = tl.cloneNode(true), i = l.querySelector("input"), s = l.querySelector("span"); i.value = x.k; i.checked = false; if (s) s.textContent = x.pl || (x.name || x.k) + "s"; var cc = l.querySelector("[data-ccount]"); if (cc) { cc.setAttribute("data-ccount", x.k); cc.textContent = ""; } l.classList.remove("mm-soon"); par.insertBefore(l, nxt); }); } }
     }); } catch (e) { try { console.error(e); } catch (x) {} }
     // photos on the page (hero, category tiles, seasons, story...)
-    var imgs = Object.assign({}, (c.images || {})[store] || {});
-    try { imgs = Object.assign(mmAutoPhotos(PRODUCTS[store], Object.keys(CATS[store] || {}), imgs), imgs); } catch (e) {}
-    document.querySelectorAll("[data-slot]").forEach(function(el){
-      var id = imgs[el.getAttribute("data-slot")];
-      if (!id) return;
-      el.style.backgroundImage = "url('" + MM_IMG(id) + "')";
-      el.classList.add("mm-has-img");
-    });
+    paintPhotos(c);
     var vid = (c.video || {})[store], v = document.querySelector("[data-hero-video]");
     if (v && vid) {
       var src = v.querySelector("source");
@@ -243,6 +236,19 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     pick("story-journey", [cat("djellaba"), any]); pick("story-dfw", [cat("jabador"), cat("kaftan"), any]);
     return out;
   }
+  // photos on the page: your own first, product photos where there is none
+  function paintPhotos(c){
+    var imgs = Object.assign({}, (c.images || {})[store] || {});
+    if (store === "men" && imgs["cat-jacket"] && !imgs["cat-three-piece-jabador"]) imgs["cat-three-piece-jabador"] = imgs["cat-jacket"];
+    try { imgs = Object.assign(mmAutoPhotos(PRODUCTS[store], Object.keys(CATS[store] || {}), imgs), imgs); } catch (e) {}
+    document.querySelectorAll("[data-slot]").forEach(function(el){
+      var id = imgs[el.getAttribute("data-slot")];
+      if (!id) return;
+      var bg = "url('" + MM_IMG(id) + "')"; if (el.getAttribute("data-bg") === bg) return; el.setAttribute("data-bg", bg);
+      el.style.backgroundImage = bg;
+      el.classList.add("mm-has-img");
+    });
+  }
   function go(c){ if (started) return; started = true; try { apply(c); } catch(e){ try { console.error(e); } catch(x){} } boot(); }
 
   // ?mmcheck at the end of any page address shows whether the site can reach the admin
@@ -276,9 +282,11 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     if (!started) { used = c; go(c); return; }
     // the page started with older (or no) content: swap in the new content once
     if (JSON.stringify(used || null) !== json) {
-      var k = "mm-swapped-" + location.pathname;
-      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch(e){ return; }
-      if (window.scrollY < 200 && Date.now() - t0 < 90e3) location.reload();
+      try { paintPhotos(c); } catch (e) {}   // changed photos show right away, on the first visit
+      // anything else that changed: load the page again once for each change (never twice in a row)
+      var k = "mm-swapped-" + location.pathname, h = 0; for (var i = 0; i < json.length; i++) h = (h * 31 + json.charCodeAt(i)) | 0;
+      try { var last = JSON.parse(sessionStorage.getItem(k) || "{}") || {}; if (last.h === h || Date.now() - (last.at || 0) < 8000) return; if (window.scrollY >= 200 || Date.now() - t0 >= 90e3) return; sessionStorage.setItem(k, JSON.stringify({h: h, at: Date.now()})); } catch(e){ return; }
+      location.reload();
     }
   }).catch(function(e){
     clearTimeout(timer);
