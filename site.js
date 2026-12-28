@@ -115,6 +115,11 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       var jump = document.querySelector(".fab-jump");
       if (jump) { jump.innerHTML = ""; links.forEach(function(l){ var a = document.createElement("a"); a.href = "#" + l[0]; a.textContent = l[1]; jump.appendChild(a); }); }
     }
+    // fabrics added in the admin (e.g. Sha'ra, Tweed): give the site their names, so products with them show
+    try { if (typeof FABRICS !== "undefined") ["men", "women"].forEach(function(st){ var F = (c.fabrics || {})[st]; if (!F || !F.info) return;
+      Object.keys(F.info).forEach(function(k){ var f = F.info[k] || {}, t = ((c.text || {})[st] || {})["fabric_" + k] || {};
+        if (!FABRICS[k]) FABRICS[k] = {name: f.name || k.replace(/-/g, " ").replace(/\b\w/g, function(m){ return m.toUpperCase(); }), note: t.en || ""};
+        else if (f.name && st === store) FABRICS[k].name = f.name; }); }); } catch (e) {}
     // website categories edited in the admin: names, order, hidden, new ones (menus, tiles, shop filters)
     try { if (c.webcats && typeof CATS !== "undefined") ["men", "women"].forEach(function(st){
       var L = c.webcats[st]; if (!Array.isArray(L) || !L.length) return;

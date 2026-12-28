@@ -275,7 +275,7 @@ var MM = {
     var mine = {}; items.forEach(function(p){ if (MM.COMFORT[p.fabric]) mine[p.fabric] = true; });
     var fits = Object.keys(mine).filter(function(k){ var c = MM.COMFORT[k]; return tf >= c.lo && tf <= c.hi; });
     var pick = fits.sort(function(a, b){ return (MM.COMFORT[a].hi - MM.COMFORT[a].lo) - (MM.COMFORT[b].hi - MM.COMFORT[b].lo); })[0];
-    var name = pick ? FABRICS[pick].name : null;
+    var name = pick && FABRICS[pick] ? FABRICS[pick].name : null;
     // every fixed phrase sits in its own element so the Arabic and Urdu sites translate it; names and numbers stay separate
     wx.innerHTML = '<div class="wrap mm-wx-row"><span class="mm-temp" dir="ltr">' + tf + '°F</span><span><span>Today in DFW.</span> ' +
       (name ? '<span>Our Style Concierge recommends:</span> <b>' + esc(name) + '</b>' : '<span>Layer up or keep it light.</span>') + '</span>' +

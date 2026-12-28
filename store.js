@@ -452,7 +452,7 @@
       if (k === "price") el.innerHTML = priceHtml(p, vfind(p, params.get("color")));
       if (k === "photo") el.setAttribute("data-photo-slot", "");
       if (k === "cat") { el.textContent = catPl(store, p.cat); el.href = "shop.html?cat=" + p.cat; }
-      if (k === "badge") { if (p.preorder) { el.textContent = "Pre-order"; el.className = "badge pre"; } else if (p.soldOut) { el.textContent = "Out of stock"; el.className = "badge sold"; } else if (p.badge) { el.textContent = p.badge; el.className = "badge hot"; } else if (p.fabric) { el.textContent = FABRICS[p.fabric].name; el.className = "badge ready"; } else el.hidden = true; }
+      if (k === "badge") { if (p.preorder) { el.textContent = "Pre-order"; el.className = "badge pre"; } else if (p.soldOut) { el.textContent = "Out of stock"; el.className = "badge sold"; } else if (p.badge) { el.textContent = p.badge; el.className = "badge hot"; } else if (p.fabric && FABRICS[p.fabric]) { el.textContent = FABRICS[p.fabric].name; el.className = "badge ready"; } else el.hidden = true; }
     });
     // Gallery: shows the photos of the chosen color
     var thumbs = pp.querySelector(".thumbs"), slot = pp.querySelector("[data-photo-slot]"), curV = vfind(p, params.get("color")), shown = [];
