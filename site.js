@@ -81,6 +81,16 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       });
       document.title = swap(document.title);
     }
+    // contact details typed in the admin (Website > Text and settings) replace the ones in the pages
+    var ct = c.tokens || {}, http = function(u){ return /^https:\/\//i.test(u || "") ? u : ""; };
+    [["[INSTAGRAM LINK]", "instagram.com/"], ["[TIKTOK LINK]", "tiktok.com/"]].forEach(function(x){ var u = http(ct[x[0]]); if (u) document.querySelectorAll('a[href*="' + x[1] + 'mamouniacollection"],a[href*="' + x[1] + '@mamouniacollection"]').forEach(function(a){ a.href = u; }); });
+    var em = String(ct["[YOUR EMAIL]"] || "").trim(), tel = String(ct["[YOUR NUMBER]"] || "").trim(), dig = tel.replace(/[^\d+]/g, "");
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) document.querySelectorAll('a[href^="mailto:mamouniacollection@"]').forEach(function(a){ a.href = "mailto:" + em; if (a.textContent.indexOf("@") > -1) a.textContent = em; });
+    if (dig.replace(/\D/g, "").length >= 10 && !document.querySelector(".mm-tel")) {
+      var telA = function(){ var a = document.createElement("a"); a.className = "mm-tel"; a.href = "tel:" + dig; a.dir = "ltr"; a.textContent = tel; return a; };
+      document.querySelectorAll('.site-footer a[href$="-contact.html"]').forEach(function(a){ a.insertAdjacentElement("afterend", telA()); });
+      document.querySelectorAll(".mm-tr-help").forEach(function(p){ if (!p.querySelector('a[href^="mailto:"]')) return; var q = document.createElement("p"); q.className = "mm-tr-help"; q.appendChild(telA()); p.insertAdjacentElement("afterend", q); });
+    }
     // contact links not filled in yet: hide them instead of showing a broken link
     document.querySelectorAll("a[href*='[']").forEach(function(a){ var li = a.closest("li"); (li || a).style.display = "none"; });
     eachText(document.body, function(n){ if (/\[(YOUR EMAIL|YOUR NUMBER|WHATSAPP LINK|INSTAGRAM LINK|TIKTOK LINK)\]/.test(n.nodeValue)) { var el = n.parentNode && n.parentNode.closest ? n.parentNode.closest("li,p,span,div") : null; if (el) el.style.display = "none"; } });
