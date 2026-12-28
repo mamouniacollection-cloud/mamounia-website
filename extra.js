@@ -29,7 +29,7 @@ var MM = {
   ],
   // Notes for the person who prays in it. Edit per category.
   PRAY: {
-    men: {djellaba: ["Hood for Fajr", "Room for sujood"], gandoura: ["Wudu-friendly sleeves", "Cool for Jumu'ah"],
+    men: {djellaba: ["Hood for Fajr", "Room for sujood"], gandoura: ["Full length", "Room for sujood"], "three-piece-jabador": ["Robe, top and trousers", "Room for sujood"],
           jabador: ["Tunic and serwal", "Room for sujood"], jacket: ["Layers over a thobe"]},
     women: {djellaba: ["Hooded, full length", "Modest in sujood"], kaftan: ["Full length", "For Eid and weddings"], kimono: ["Top and pants", "Easy to pray in"], abaya: ["Full length, loose", "Fits any hijab"], jabador: ["Tunic and pants"]}
   },
@@ -973,7 +973,7 @@ var MM = {
 /* Collection header: a gold Moroccan word that follows the chosen garment or season */
 (function(){
   var ar = document.querySelector("[data-coll-ar]"); if (!ar) return;
-  var W = {djellaba: "جلابة", kaftan: "قفطان", kimono: "كيمونو", abaya: "عباية", jabador: "جابادور", gandoura: "قندورة", jacket: "جاكيت", summer: "صيف", winter: "شتاء"};
+  var W = {djellaba: "جلابة", kaftan: "قفطان", kimono: "كيمونو", abaya: "عباية", jabador: "جابادور", gandoura: /men-/.test(location.pathname) && !/women-/.test(location.pathname) ? "قفطان" : "قندورة", jacket: "جاكيت", "three-piece-jabador": "جبادور", summer: "صيف", winter: "شتاء"};
   function set(){ var c = document.querySelector('input[name="cat"]:checked:not([data-all])'), s = document.querySelector('input[name="season"]:checked');
     var k = (c && c.value) || (s && s.value) || ""; ar.textContent = W[k] || "أناقة"; }
   document.addEventListener("change", function(e){ if (e.target && /^(cat|season)$/.test(e.target.name)) setTimeout(set, 30); });

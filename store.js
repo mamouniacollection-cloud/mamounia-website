@@ -66,7 +66,7 @@
   // Complete the look: which pieces are worn together. The admin can set its own rules (Website > Settings) and
   // pick exact pieces per product ("Goes with"); otherwise these traditional pairings are used.
   var PAIR_DEFAULT = {men: {djellaba: ["jabador", "belgha", "tarbouch"], jabador: ["djellaba", "selham", "belgha"], kaftan: ["selham", "belgha"], selham: ["kaftan", "jabador", "djellaba"],
-    gandoura: ["belgha", "tarbouch"], jacket: ["jabador", "belgha"], belgha: [], tarbouch: []}, women: {}};
+    gandoura: ["belgha", "tarbouch"], jacket: ["jabador", "belgha"], "three-piece-jabador": ["belgha", "tarbouch"], belgha: [], tarbouch: []}, women: {}};
   function pairRules(){ var r = ((window.MM_SETTINGS || {}).pairs || {})[store]; return r && typeof r === "object" && Object.keys(r).length ? r : (PAIR_DEFAULT[store] || {}); }
   function lookFor(p, n){
     var ok = function(x){ return x && x.id !== p.id && !x.hidden && !x.soldOut && x.price; }, out = [];
@@ -75,6 +75,9 @@
     cats0.forEach(function(c){ var x = items.filter(function(q){ return q.cat === c && ok(q) && out.indexOf(q) < 0; }).sort(function(a, b){ return (a.season === p.season ? 0 : 1) - (b.season === p.season ? 0 : 1); })[0]; if (x) out.push(x); });
     return out.slice(0, n || 3);
   }
+  // the jabador shown under a djellaba color ("Worn over" in the admin): {p, v}
+  function overOf(v){ var o = String((v && v.over) || "").split("|"); if (!o[1]) return null; var q = items.filter(function(x){ return x.id === o[0]; })[0]; if (!q) return null;
+    var w = (vlist(q) || []).filter(function(x){ return x.name === o[1]; })[0]; return w ? {p: q, v: w} : null; }
   function lookLine(p){ var names = (pairRules()[p.cat] || []).map(function(c){ return (cats[c] || c).toLowerCase(); }); return names.length ? "A " + (cats[p.cat] || "piece").toLowerCase() + " is traditionally worn with a " + names.slice(0, 2).join(" or a ") + "." : "Pieces chosen to go with this one."; }
   window.mmLookFor = lookFor;
   function card(p, v, withSw){
@@ -217,7 +220,7 @@
     var baseEyebrow = eyebrow ? eyebrow.textContent : "", baseIntro = intro ? intro.textContent : "";
     var INTRO = {
       djellaba: store === "men" ? "The hooded Moroccan robe, for Jumu'ah, Eid and every day." : "The hooded Moroccan robe, for every day and every occasion.",
-      gandoura: "Light, loose robes made for hot days.", jabador: "A matching tunic and trousers, the classic Eid set.",
+      gandoura: store === "men" ? "Full-length robes without a hood, with embroidery at the neck and chest." : "Light, loose robes made for hot days.", "three-piece-jabador": "A robe, a top and trousers, made to be worn together.", jabador: "A matching tunic and trousers, the classic Eid set.",
       jacket: "The djellaba's hood and trim, cut as a jacket.", kaftan: "Flowing kaftans for Eid, weddings and henna nights.",
       kimono: "Two-piece sets with an easy, open cut.", abaya: "Full-length abayas for every day.",
       summer: "Light, breathable fabrics made for hot summers.", winter: "Warmer, heavier fabrics for cold months."
@@ -281,7 +284,8 @@
     var NOTE = {
       all: ["Cut and sewn in Morocco. Not sure of your size? Tell us your height and we check it before we ship.", "Or have one made to your measurements →", "custom.html"],
       djellaba: ["A djellaba should fall just above the ankle. Send us your height and we'll tell you which size does.", "Need another length? Have one made →", "custom.html"],
-      gandoura: ["Made loose on purpose, for hot days and for sujood. Tell us your height and we confirm the size before it ships.", "Or have one made to measure →", "custom.html"],
+      "three-piece-jabador": ["Three pieces that already go together. Tell us your height and we check the length before it ships.", "Or have one made to measure →", "custom.html"],
+      gandoura: ["Made loose on purpose, with room for sujood. Tell us your height and we confirm the size before it ships.", "Or have one made to measure →", "custom.html"],
       jabador: ["Dressing the whole family for Eid? Pick one color and we match the set for everyone.", "See family sets →", "family.html"],
       jacket: ["The hood and trim of a djellaba, cut short to wear over a thobe or with jeans.", "Want it in another fabric? →", "custom.html"],
       kaftan: ["Wearing it to a wedding or a henna night? Try it on first at our next pop-up.", "Find our next pop-up →", "events.html"],
@@ -508,7 +512,7 @@
         curV = vsP[+b.getAttribute("data-i")];
         pp.querySelectorAll('[data-p="price"]').forEach(function(el){ el.innerHTML = priceHtml(p, curV); });
         colBox.querySelectorAll(".swp").forEach(function(x){ x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
-        colBox.querySelector("[data-cname]").textContent = curV.name; gallery(curV); if (window.__mmStockUI) window.__mmStockUI();
+        colBox.querySelector("[data-cname]").textContent = curV.name; gallery(curV); if (window.__mmOver) window.__mmOver(); if (window.__mmStockUI) window.__mmStockUI();
         try { var u = new URL(location.href); u.searchParams.set("color", curV.name); history.replaceState(null, "", u); } catch(x){}
       });
       colBox.addEventListener("mouseover", function(e){ var b = e.target.closest(".swp"); if (b) colBox.querySelector("[data-cname]").textContent = vsP[+b.getAttribute("data-i")].name; });
@@ -606,10 +610,17 @@
       if (window.mmOpenBag) window.mmOpenBag(p.id + "|" + size + "|" + color);
       else { var t = document.querySelector(".toast"); t.classList.add("show"); clearTimeout(window.__tt); window.__tt = setTimeout(function(){ t.classList.remove("show"); }, 3500); }
     });
+    // cards under "Wear it with": the jabador that goes with the color on screen comes first, in its own color
+    function lookCards(list){ var o = overOf(curV), l = list.slice(); if (o) { l = [o.p].concat(l.filter(function(x){ return x !== o.p; })).slice(0, 3); } return l.map(function(x){ return o && x === o.p ? card(x, o.v) : card(x, null, true); }).join(""); }
+    function overLine(){ var box = pp.querySelector("[data-over]"), o = overOf(curV); if (!o) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement("p"); box.className = "mm-over"; box.setAttribute("data-over", ""); colBox.appendChild(box); }
+      box.innerHTML = '<span>Worn here over the</span> <a href="product.html?id=' + encodeURIComponent(o.p.id) + '&color=' + encodeURIComponent(o.v.name) + '"><span>' + esc(o.p.name) + '</span> · <span>' + esc(o.v.name) + '</span></a>. <span>Sold separately.</span>'; }
     var rel = document.querySelector("[data-related]"), look = lookFor(p, 3);
+    window.__mmOver = function(){ overLine(); var g = document.querySelector(".mm-look-grid"); if (g && look.length) g.innerHTML = lookCards(look); };
+    overLine();
     if (look.length && rel) {
       var lsec = document.createElement("section"); lsec.className = "section mm-look";
-      lsec.innerHTML = '<div class="wrap"><div class="section-head"><span class="eyebrow">Complete the look</span><h2>Wear it with</h2><p class="muted">' + esc(lookLine(p)) + '</p></div><div class="grid mm-look-grid">' + look.map(function(x){ return card(x, null, true); }).join("") + '</div></div>';
+      lsec.innerHTML = '<div class="wrap"><div class="section-head"><span class="eyebrow">Complete the look</span><h2>Wear it with</h2><p class="muted">' + esc(lookLine(p)) + '</p></div><div class="grid mm-look-grid">' + lookCards(look) + '</div></div>';
       var rsec = rel.closest("section"); if (rsec && rsec.parentNode) rsec.parentNode.insertBefore(lsec, rsec);
     }
     if (rel) rel.innerHTML = items.filter(function(x){ return x.id !== p.id && look.indexOf(x) < 0; }).slice(0, 4).map(function(x){ return card(x, null, true); }).join("");

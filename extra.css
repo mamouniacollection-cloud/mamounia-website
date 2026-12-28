@@ -1574,3 +1574,7 @@ html body[data-store] .coll-head.mm-occ-light.mm-occ-light h1{color:var(--oc-gol
 .mm-fabfacts div{display:grid;grid-template-columns:84px 1fr;gap:12px}
 .mm-fabfacts dt{color:var(--ink,inherit);font-weight:500}
 .mm-fabfacts dd{margin:0}
+
+/* Product page: the jabador worn under this color */
+.mm-over{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.mm-over a{color:var(--ink,inherit);text-decoration:underline;text-underline-offset:3px}
