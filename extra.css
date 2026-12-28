@@ -1602,3 +1602,7 @@ html[dir="rtl"] .mm-wear-i>svg{transform:scaleX(-1)}
 @media (max-width:1000px){.pcol{display:contents}.pcol .gallery{order:0;flex:1 1 100%}.product .info{order:1;flex:1 1 100%}.mm-wear{order:2;flex:1 1 100%}}
 /* No matching piece: the two photos under the main one go large, so the left side is not left empty */
 @media (min-width:1001px){.pcol:not(:has(.mm-wear)) .thumbs:has(.thumb:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Our story: a photo spot that is still empty shows a quiet pattern, never placeholder words */
+.st-ch-img .ph:not(.mm-has-img){color:transparent!important;font-size:0;background:url("zellige-men.svg") center/110px,rgba(201,162,74,.10)!important}
+body[data-store="women"] .st-ch-img .ph:not(.mm-has-img){background:url("zellige-women.svg") center/110px,rgba(201,162,74,.10)!important}

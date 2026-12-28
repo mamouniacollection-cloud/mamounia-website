@@ -229,11 +229,8 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
     var cat = function(c){ return function(p){ return p.cat === c; }; }, any = function(){ return true; };
     (cats || []).forEach(function(k){ pick("cat-" + k, [cat(k)]); });
     ["summer", "winter"].forEach(function(s){ pick("season-" + s, [function(p){ return p.season === s; }, function(p){ return p.season === "all"; }]); });
-    var close = [], own2 = own || {}; L.forEach(function(p){ (p.variants && p.variants.length ? p.variants : [p]).forEach(function(v){ if (v.photos && v.photos[1]) close.push(v.photos[1]); }); });
-    if (!own2["story-craft"] && close.length) out["story-craft"] = close[0]; else pick("story-craft", [any]);
     pick("lines-ready", [any]); pick("lines-custom", [cat("djellaba"), any]);
     pick("occ-eid", [cat("kaftan"), cat("djellaba")]); pick("occ-weddings", [cat("kaftan")]); pick("occ-henna", [cat("kimono"), cat("kaftan")]); pick("occ-everyday", [cat("abaya"), cat("jabador"), cat("djellaba")]);
-    pick("story-journey", [cat("djellaba"), any]); pick("story-dfw", [cat("jabador"), cat("kaftan"), any]);
     return out;
   }
   // photos on the page: your own first, product photos where there is none
