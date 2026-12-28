@@ -78,6 +78,12 @@
   // the jabador shown under a djellaba color ("Worn over" in the admin): {p, v}
   function overOf(v){ var o = String((v && v.over) || "").split("|"); if (!o[1]) return null; var q = items.filter(function(x){ return x.id === o[0]; })[0]; if (!q) return null;
     var w = (vlist(q) || []).filter(function(x){ return x.name === o[1]; })[0]; return w ? {p: q, v: w} : null; }
+  // A jabador that comes in several trims (grey, red, gold) is only suggested with the stripe of its own color.
+  function trimmed(q){ return !!q && q.cat === "jabador" && (vlist(q) || []).length > 1; }
+  function striped(q){ return !!q && q.cat === "djellaba" && (/strip/i.test(q.name || "") || /^sha/i.test(q.fabric || "")); }
+  function tone(n){ return String(n || "").trim().toLowerCase().split(/\s+/)[0]; }
+  function trimFor(dj, v){ var o = overOf(v); if (o) return trimmed(o.p) ? o : null; if (!striped(dj) || !v || !v.name) return null; var hit = null;
+    items.forEach(function(q){ if (!hit && trimmed(q) && !q.hidden) (vlist(q) || []).forEach(function(w){ if (!hit && tone(w.name) === tone(v.name)) hit = {p: q, v: w}; }); }); return hit; }
   function lookLine(p){ var names = (pairRules()[p.cat] || []).map(function(c){ return (cats[c] || c).toLowerCase(); }); return names.length ? "A " + (cats[p.cat] || "piece").toLowerCase() + " is traditionally worn with a " + names.slice(0, 2).join(" or a ") + "." : "Pieces chosen to go with this one."; }
   window.mmLookFor = lookFor;
   function card(p, v, withSw){
@@ -239,9 +245,9 @@
     // Collections (Ramadan, Eid...): only the ones turned on in the admin, with the pieces ticked for them
     var OCCS = {
       ramadan: ["The Ramadan edit", "Ramadan Kareem", "Soft, modest pieces for taraweeh, iftar and the evenings in between."],
-      eidfitr: ["The Eid al-Fitr collection", "Eid Mubarak", store === "men" ? "Djellabas, gandouras and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
+      eidfitr: ["The Eid al-Fitr collection", "Eid Mubarak", store === "men" ? "Djellabas, kaftans and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
       eidadha: ["The Eid al-Adha collection", "Eid al-Adha Mubarak", "Elegant, comfortable and modest, for the prayer, the gatherings and the long days with family."],
-      eid: ["The Eid collection", "Eid Mubarak", store === "men" ? "Djellabas, gandouras and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
+      eid: ["The Eid collection", "Eid Mubarak", store === "men" ? "Djellabas, kaftans and jabadors for the Eid prayer, the family visits and the whole day." : "Kaftans, djellabas and sets for the Eid prayer, the family visits and the photos."],
       weddings: ["Weddings", "The celebration edit", "Elegant pieces for weddings and walimas. Dress the whole family in one color."],
       henna: ["Henna nights", "The henna edit", "Light, colorful pieces for henna nights and evening gatherings."],
       everyday: ["Everyday", "Every day", "Easy, modest pieces for work, errands, the masjid and everything in between."],
@@ -613,11 +619,20 @@
     // "Wear it with": a small card under the photos. The match for the color on screen comes first, in its own color.
     function wearList(){
       var out = [], used = {}, add = function(q, v){ if (q && q.id !== p.id && !used[q.id] && !q.hidden && !q.soldOut && q.price && !(v && v.soldOut)) { used[q.id] = 1; out.push({p: q, v: v || (vlist(q) || [])[0] || null}); } };
-      var o = overOf(curV), others = {};
+      var o = overOf(curV) || (p.cat === "djellaba" ? trimFor(p, curV) : null);
+      if (p.cat === "djellaba") {
+        if (o) { add(o.p, o.v); return out; }
+        (p.pairs || []).forEach(function(id){ var q = items.filter(function(x){ return x.id === id; })[0]; if (q && !trimmed(q)) add(q); });
+        if (!out.some(function(x){ return x.p.cat === "jabador"; })) { var pl = items.filter(function(q){ return q.cat === "jabador" && !trimmed(q) && !q.hidden && !q.soldOut && q.price; })[0]; if (pl) { out.unshift({p: pl, v: (vlist(pl) || [])[0] || null}); used[pl.id] = 1; } }
+        if (!out.length) lookFor(p, 3).forEach(function(q){ if (!trimmed(q)) add(q); });
+        return out.slice(0, 3);
+      }
+      if (trimmed(p)) { items.forEach(function(q){ if (q.cat === "djellaba") (vlist(q) || []).forEach(function(v){ var h = trimFor(q, v); if (h && curV && h.p.id === p.id && h.v.name === curV.name) add(q, v); }); }); return out.slice(0, 3); }
+      var others = {};
       if (o) { add(o.p, o.v); (vlist(p) || []).forEach(function(v){ var x = overOf(v); if (x && x.p.id !== o.p.id) others[x.p.id] = 1; }); }
       else if (curV) items.forEach(function(q){ var m = (vlist(q) || []).filter(function(v){ return v.over === p.id + "|" + curV.name; })[0]; if (m) add(q, m); });
       (p.pairs || []).forEach(function(id){ if (!others[id]) add(items.filter(function(q){ return q.id === id; })[0]); });
-      if (!out.length) lookFor(p, 3).forEach(function(q){ add(q); });
+      if (!out.length) lookFor(p, 3).forEach(function(q){ if (!trimmed(q)) add(q, q.cat === "djellaba" ? (vlist(q) || []).filter(function(v){ return !trimFor(q, v); })[0] : null); });
       return out.slice(0, 3);
     }
     function wearBox(){
@@ -758,8 +773,10 @@
     }).join("") + '</ul>';
     // complete the look: pieces not already in the bag
     var inBag = c.map(function(it){ return it.id; }), recs = [];
-    c.forEach(function(it){ var bp = items.filter(function(q){ return q.id === it.id; })[0]; if (bp) lookFor(bp, 3).forEach(function(x){ if (inBag.indexOf(x.id) < 0 && recs.indexOf(x) < 0) recs.push(x); }); });
-    if (!recs.length) recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut; });
+    c.forEach(function(it){ var bp = items.filter(function(q){ return q.id === it.id; })[0]; if (!bp) return; var bv = (vlist(bp) || []).filter(function(v){ return v.name === it.color; })[0], tm = bp.cat === "djellaba" ? trimFor(bp, bv) : null, l = lookFor(bp, 9).filter(function(x){ return !trimmed(x); });
+      if (tm) l = [Object.assign({}, tm.p, {variants: [tm.v]})]; else if (bp.cat === "djellaba" && !l.some(function(x){ return x.cat === "jabador"; })) { var pj = items.filter(function(x){ return x.cat === "jabador" && !trimmed(x) && !x.hidden && !x.soldOut && x.price; })[0]; if (pj) l.unshift(pj); }
+      l.forEach(function(x){ if (inBag.indexOf(x.id) < 0 && !recs.some(function(r){ return r.id === x.id; })) recs.push(x); }); });
+    if (!recs.length) recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut && !trimmed(p); });
     recs = recs.slice(0, 2);
     if (recs.length) body.innerHTML += '<div class="bag-recs"><span class="bag-eyebrow">Complete the look</span><div class="bag-rec-row">' + recs.map(recCard).join("") + '</div></div>';
     foot.innerHTML = fsBar(known ? total : null) + '<div class="bag-sub"><span>Subtotal</span><strong>' + (known ? money(total) : "—") + '</strong></div>' +
@@ -778,7 +795,7 @@
   window.mmFsBar = fsBar;
   function recCard(p){
     var img = photo(p, 0);
-    return '<a class="bag-rec" href="product.html?id=' + encodeURIComponent(p.id) + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="ph"></span>') +
+    return '<a class="bag-rec" href="product.html?id=' + encodeURIComponent(p.id) + ((vlist(p) || []).length === 1 ? "&color=" + encodeURIComponent(vlist(p)[0].name) : "") + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="ph"></span>') +
       '<span class="bag-rec-n">' + esc(p.name) + '</span><span class="bag-rec-p">' + money(p.price) + '</span></a>';
   }
   function openBag(){

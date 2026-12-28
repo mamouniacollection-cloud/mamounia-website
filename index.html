@@ -73,61 +73,60 @@ html[lang="ar"] .s-en{display:none}
 html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter-spacing:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* star v2 + hover takeover */
-.star{width:clamp(320px,24vw,400px);transition:left .9s cubic-bezier(.22,.8,.2,1),transform .9s cubic-bezier(.22,.8,.2,1)}
+.star{width:clamp(320px,24vw,400px);}
 .star svg{filter:drop-shadow(0 14px 30px rgba(0,0,0,.28))}
 .star img{width:56%;margin-top:0}
-.ask{position:absolute;left:50%;top:calc(50% + clamp(195px,14.5vw,238px));transform:translateX(-50%);z-index:5;margin:0;font-family:var(--f-d);font-style:italic;font-weight:400;font-size:clamp(17px,1.3vw,21px);color:rgba(250,246,240,.92);white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.35);transition:left .9s cubic-bezier(.22,.8,.2,1),opacity .5s}
-@media (hover:hover) and (min-width:901px){
-  .doors{transition:grid-template-columns .9s cubic-bezier(.22,.8,.2,1)}
-  .doors.pick-women{grid-template-columns:72fr 28fr}.doors.pick-men{grid-template-columns:28fr 72fr}
-  .doors.pick-women .star{left:72%;transform:translate(-50%,-50%) scale(.82)}.doors.pick-men .star{left:28%;transform:translate(-50%,-50%) scale(.82)}
-  .doors.pick-women .ask,.doors.pick-men .ask{opacity:0}
-  .side>.s-rule,.side>.door-what,.side>.door-go,.side>.side-cats{transition:opacity .5s ease,transform .8s cubic-bezier(.22,.8,.2,1)}
-  .side .s-ar{transition:transform .8s cubic-bezier(.22,.8,.2,1),opacity .5s}
-  .doors.pick-men .women>.s-rule,.doors.pick-men .women>.door-what,.doors.pick-men .women>.door-go,.doors.pick-men .women>.side-cats,.doors.pick-women .men>.s-rule,.doors.pick-women .men>.door-what,.doors.pick-women .men>.door-go,.doors.pick-women .men>.side-cats{opacity:0;transform:translateY(8px)}
-  .doors.pick-men .women .s-ar,.doors.pick-women .men .s-ar{transform:scale(.7);opacity:.55}
-  .doors.pick-men .women .s-en,.doors.pick-women .men .s-en{opacity:.55}
-  .doors.pick-women .women .s-ar,.doors.pick-men .men .s-ar{transform:scale(1.12)}
-  .side .veil{position:absolute;inset:0;z-index:-1;background:#000;opacity:0;transition:opacity .9s;pointer-events:none}
-  .doors.pick-men .women .veil,.doors.pick-women .men .veil{opacity:.32}
-  .doors.pick-women .women::before,.doors.pick-men .men::before{opacity:.22}
-  .side.women{transition:padding .9s cubic-bezier(.22,.8,.2,1)}.side.men{transition:padding .9s cubic-bezier(.22,.8,.2,1)}
-  .doors.pick-men .women{padding-right:170px}.doors.pick-women .men{padding-left:170px}
-  .doors.pick-women .women{padding-right:calc(24px + 160px)}.doors.pick-men .men{padding-left:calc(24px + 160px)}
-}
+.ask{position:absolute;left:50%;top:calc(50% + clamp(195px,14.5vw,238px));transform:translateX(-50%);z-index:5;margin:0;font-family:var(--f-d);font-style:italic;font-weight:400;font-size:clamp(17px,1.3vw,21px);color:rgba(250,246,240,.92);white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 @media (max-width:900px){.star{width:230px}.ask{top:252px;color:#5a4f47;text-shadow:none;font-size:16px}.doors{padding-top:292px}}
-/* motion + blur */
-.side::before{animation:mmDrift 90s linear infinite}
-@keyframes mmDrift{to{background-position:260px 130px}}
-.glow{position:absolute;z-index:-1;width:46vw;height:46vw;max-width:720px;max-height:720px;border-radius:50%!important;filter:blur(70px);opacity:.55;pointer-events:none;will-change:transform}
-.women .g1{background:radial-gradient(circle,#B0486F 0,transparent 65%);left:-12%;top:-18%;animation:mmFloat1 16s ease-in-out infinite alternate}
-.women .g2{background:radial-gradient(circle,#C9A24A 0,transparent 62%);left:20%;bottom:-30%;opacity:.16;animation:mmFloat2 20s ease-in-out infinite alternate}
-.men .g1{background:radial-gradient(circle,#2E7A5A 0,transparent 65%);right:-12%;top:-18%;animation:mmFloat2 17s ease-in-out infinite alternate}
-.men .g2{background:radial-gradient(circle,#C9A24A 0,transparent 62%);right:18%;bottom:-30%;opacity:.14;animation:mmFloat1 21s ease-in-out infinite alternate}
-@keyframes mmFloat1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(9vw,7vh) scale(1.15)}100%{transform:translate(3vw,16vh) scale(.95)}}
-@keyframes mmFloat2{0%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-8vw,9vh) scale(.92)}100%{transform:translate(-2vw,-6vh) scale(1.12)}}
-.side>.s-ar,.side>.s-en,.side>.s-rule,.side>.door-what,.side>.door-go,.side>.side-cats,.star,.ask{animation:mmIn 1.4s cubic-bezier(.22,.8,.2,1) backwards}
-.side>.s-en{animation-delay:.12s}.side>.s-rule{animation-delay:.2s}.side>.door-what{animation-delay:.28s}.side>.door-go{animation-delay:.36s}.side>.side-cats{animation-delay:.44s}.ask{animation-delay:.5s}
-@keyframes mmIn{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:blur(0)}}
-.star{animation-name:mmStarIn}@keyframes mmStarIn{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
-.star .halo{position:absolute;inset:-14%;border-radius:50%!important;background:radial-gradient(circle,rgba(224,196,126,.45),transparent 62%);filter:blur(18px);z-index:-1;animation:mmPulse 5s ease-in-out infinite alternate}
-@keyframes mmPulse{from{opacity:.35;transform:scale(.92)}to{opacity:.85;transform:scale(1.06)}}
-@media (hover:hover) and (min-width:901px){
-  .side .veil{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:opacity .9s,backdrop-filter .9s,-webkit-backdrop-filter .9s}
-  .doors.pick-men .women .veil,.doors.pick-women .men .veil{opacity:1;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-  .side>.s-ar,.side>.s-en{transition:transform .8s cubic-bezier(.22,.8,.2,1),opacity .6s,filter .8s}
-  .doors.pick-men .women .s-ar,.doors.pick-women .men .s-ar,.doors.pick-men .women .s-en,.doors.pick-women .men .s-en{filter:blur(2.5px)}
-  .doors.pick-women .women .glow,.doors.pick-men .men .glow{opacity:.75}
+/* motion: only finished layers move (transform and opacity), so the page never has to be redrawn */
+.side .inn,.side .txt{display:contents}
+.glow{position:absolute;z-index:-1;width:62vw;height:62vw;max-width:980px;max-height:980px;border-radius:50%!important;opacity:.55;pointer-events:none}
+.women .g1{background:radial-gradient(circle,rgba(176,72,111,.8) 0,rgba(176,72,111,.5) 25%,rgba(176,72,111,.18) 48%,rgba(176,72,111,0) 70%);left:-16%;top:-30%}
+.women .g2{background:radial-gradient(circle,rgba(201,162,74,.8) 0,rgba(201,162,74,.45) 25%,rgba(201,162,74,.15) 46%,rgba(201,162,74,0) 68%);left:12%;bottom:-42%;opacity:.16}
+.men .g1{background:radial-gradient(circle,rgba(46,122,90,.8) 0,rgba(46,122,90,.5) 25%,rgba(46,122,90,.18) 48%,rgba(46,122,90,0) 70%);right:-16%;top:-30%}
+.men .g2{background:radial-gradient(circle,rgba(201,162,74,.8) 0,rgba(201,162,74,.45) 25%,rgba(201,162,74,.15) 46%,rgba(201,162,74,0) 68%);right:10%;bottom:-42%;opacity:.16}
+.txt>*,.star,.ask{animation:mmIn 1s ease backwards}
+.txt>.s-en{animation-delay:.1s}.txt>.s-rule{animation-delay:.16s}.txt>.door-what{animation-delay:.22s}.txt>.door-go{animation-delay:.28s}.txt>.side-cats{animation-delay:.34s}.ask{animation-delay:.4s}
+@keyframes mmIn{from{opacity:0}}
+.star .halo{position:absolute;inset:-22%;border-radius:50%!important;background:radial-gradient(circle,rgba(224,196,126,.42),rgba(224,196,126,.16) 45%,rgba(224,196,126,0) 68%);z-index:-1;opacity:.7}
+.seam,.veil{display:none}
+@media (min-width:901px){
+  .doors{display:block;height:100vh;min-height:620px;overflow:hidden;direction:ltr;--e:.8s cubic-bezier(.22,.8,.2,1)}
+  .side,.side.women,.side.men{position:absolute;top:0;bottom:0;padding:0;display:block}
+  .side::after{display:none}
+  .doors::after{content:"";position:absolute;inset:26px;border:1px solid rgba(201,162,74,.42);pointer-events:none;z-index:4}
+  /* the men's side is the still background; the women's side slides over it */
+  .side.men{left:0;width:100%}
+  .side.women{left:0;width:72vw;z-index:2;background:none;transform:translate3d(-22vw,0,0);transition:transform var(--e);will-change:transform}
+  .side .inn{display:block;position:absolute;top:0;bottom:0;left:0;width:100vw}
+  .women .inn{background:var(--wine);transform:translate3d(22vw,0,0);transition:transform var(--e);will-change:transform}
+  .side::before{display:none}
+  .side .inn::before{content:"";position:absolute;inset:0;opacity:.15;background:url("zellige-women-dark.svg") 0 0/130px}
+  .side.men .inn::before{background-image:url("zellige-men-dark.svg")}
+  .glow{z-index:0}
+  .seam{display:block;position:absolute;top:0;bottom:0;left:50vw;width:360px;margin-left:-180px;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(60,54,56,0),#3C3638 50%,rgba(60,54,56,0));transition:transform var(--e);will-change:transform}
+  .side .veil{display:block;position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none;will-change:opacity}
+  .side .txt{position:absolute;top:0;bottom:0;width:340px;margin-left:-170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:transform var(--e);will-change:transform}
+  .women .txt{left:calc(25vw - 95px)}.men .txt{left:calc(75vw + 95px)}
+  html[dir="rtl"] .side .txt{direction:rtl}
+  .txt>*{transition:opacity .4s ease}.txt>.s-ar{transition:opacity .4s,transform var(--e)}.txt>.door-go{transition:opacity .4s,background .35s,color .35s}
+  .star,.ask{transition:transform var(--e),opacity .4s;will-change:transform}
 }
-@media (prefers-reduced-motion:reduce){.glow,.side::before,.star .halo{animation:none!important}.side>*,.star,.ask{animation:none!important}}
-/* soft blend where the two stores meet (no hard line) */
-.fade{position:absolute;top:0;bottom:0;width:180px;z-index:-1;pointer-events:none}
-.women .fade{right:0;background:linear-gradient(90deg,rgba(60,54,56,0),#3C3638)}
-.men .fade{left:0;background:linear-gradient(270deg,rgba(60,54,56,0),#3C3638)}
-.side.women::after{right:-1px}.side.men::after{left:-1px}
-@media (max-width:900px){.fade{display:none}}
-.men .veil{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 200px);mask-image:linear-gradient(90deg,transparent 0,#000 200px)}
-.women .veil{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 200px);mask-image:linear-gradient(270deg,transparent 0,#000 200px)}
+@media (hover:hover) and (min-width:901px){
+  .pick-women .side.women,.pick-women .women .inn{transform:translate3d(0,0,0)}
+  .pick-men .side.women{transform:translate3d(-44vw,0,0)}.pick-men .women .inn{transform:translate3d(44vw,0,0)}
+  .pick-women .seam{transform:translate3d(22vw,0,0)}.pick-men .seam{transform:translate3d(-22vw,0,0)}
+  .pick-women .star{transform:translate(calc(-50% + 22vw),-50%) scale(.82)}.pick-men .star{transform:translate(calc(-50% - 22vw),-50%) scale(.82)}
+  .pick-women .ask,.pick-men .ask{opacity:0}
+  .pick-women .women .txt{transform:translate3d(calc(11vw + 15px),0,0)}.pick-men .women .txt{transform:translate3d(calc(22px - 11vw),0,0)}
+  .pick-men .men .txt{transform:translate3d(calc(-11vw - 15px),0,0)}.pick-women .men .txt{transform:translate3d(calc(11vw - 22px),0,0)}
+  .pick-women .men .txt>*,.pick-men .women .txt>*{opacity:0}
+  .pick-women .men .txt>.s-ar,.pick-men .women .txt>.s-ar,.pick-women .men .txt>.s-en,.pick-men .women .txt>.s-en{opacity:.5}
+  .pick-women .men .s-ar,.pick-men .women .s-ar{transform:scale(.7)}
+  .pick-women .women .s-ar,.pick-men .men .s-ar{transform:scale(1.12)}
+  .pick-women .men .veil,.pick-men .women .veil{opacity:.3}
+}
+@media (prefers-reduced-motion:reduce){.glow,.txt>*,.star,.ask{animation:none!important}}
 .star .tagline{position:relative;display:block;font-family:var(--f-d),"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(15px,1.25vw,20px);line-height:1.2;color:#8E6C2C;margin-top:4px;letter-spacing:.06em}
 @media (max-width:900px){.star .tagline{font-size:14px}}
 
@@ -147,8 +146,9 @@ html[dir="rtl"] .door-go,html[dir="rtl"] .s-en,html[dir="rtl"] .side-cats{letter
 <body>
 <main class="doors" aria-label="Choose a store">
 <label class="lang"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9"/></svg><span class="sr">Language</span><select id="lang"><option value="en">English</option><option value="ar">العربية</option><option value="ur">اردو</option></select></label>
-<a class="side women" href="women-index.html" data-store="women"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and more</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">For every occasion</span></a>
-<a class="side men" href="men-index.html" data-store="men"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="fade" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, gandouras, jabadors and more</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">For every occasion</span></a>
+<a class="side women" href="women-index.html" data-store="women"><span class="inn"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="txt"><span class="s-ar" aria-hidden="true">نساء</span><span class="s-en">Women</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, abayas and more</span><span class="door-go">Enter the Women's store <i aria-hidden="true">→</i></span><span class="side-cats">For every occasion</span></span></span></a>
+<a class="side men" href="men-index.html" data-store="men"><span class="inn"><span class="glow g1" aria-hidden="true"></span><span class="glow g2" aria-hidden="true"></span><span class="veil" aria-hidden="true"></span><span class="txt"><span class="s-ar" aria-hidden="true">رجال</span><span class="s-en">Men</span><span class="s-rule"></span><span class="door-what">Djellabas, kaftans, jabadors and more</span><span class="door-go">Enter the Men's store <i aria-hidden="true">→</i></span><span class="side-cats">For every occasion</span></span></span></a>
+<span class="seam" aria-hidden="true"></span>
 <div class="star"><span class="halo" aria-hidden="true"></span><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" fill="#FAF6F0"/><g fill="none" stroke="#C9A24A" stroke-linejoin="miter"><polygon points="100.00,2.00 128.70,30.70 169.30,30.70 169.30,71.30 198.00,100.00 169.30,128.70 169.30,169.30 128.70,169.30 100.00,198.00 71.30,169.30 30.70,169.30 30.70,128.70 2.00,100.00 30.70,71.30 30.70,30.70 71.30,30.70" stroke-width="1.2"/><polygon points="100.00,8.00 126.95,34.95 165.05,34.95 165.05,73.05 192.00,100.00 165.05,126.95 165.05,165.05 126.95,165.05 100.00,192.00 73.05,165.05 34.95,165.05 34.95,126.95 8.00,100.00 34.95,73.05 34.95,34.95 73.05,34.95" stroke-width=".45"/><circle cx="100" cy="100" r="62" stroke-width=".6"/><circle cx="100" cy="100" r="59" stroke-width=".3"/></g><g fill="#C9A24A"><circle cx="100.00" cy="16.00" r="1.5"/><circle cx="159.40" cy="40.60" r="1.5"/><circle cx="184.00" cy="100.00" r="1.5"/><circle cx="159.40" cy="159.40" r="1.5"/><circle cx="100.00" cy="184.00" r="1.5"/><circle cx="40.60" cy="159.40" r="1.5"/><circle cx="16.00" cy="100.00" r="1.5"/><circle cx="40.60" cy="40.60" r="1.5"/></g></svg><img src="mamounia-logo.png" alt="Mamounia" width="1100" height="319"><span class="tagline">Draped in Heritage</span></div><h1 class="ask">Which store would you like to visit?</h1>
 </main>
 <script>
@@ -185,7 +185,7 @@ sel.addEventListener("change",paint);box.appendChild(btn);box.appendChild(ul);la
   fetch(API + "/api/public/site", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(c){ mark(c.settings); try { localStorage.setItem(CK, JSON.stringify({at: Date.now(), data: c})); } catch(e){} }).catch(function(){});
 })();
 </script>
-<script src="i18n.js?v=202612281245"></script>
+<script src="i18n.js?v=202612281400"></script>
 <script>try{var q=location.search;if(/[?&]notrack\b/.test(q))localStorage.setItem("mm-notrack","1");if(/[?&]track\b/.test(q))localStorage.removeItem("mm-notrack");}catch(e){}</script>
 </body>
 </html>

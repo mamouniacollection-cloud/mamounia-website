@@ -154,7 +154,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       var pre = st + "-shop.html?cat=", keyOf = function(a){ var m = (a.getAttribute("href") || "").split("?cat=")[1] || ""; return m.split(/[&#]/)[0]; };
       // links and tiles, grouped by their parent
       var groups = [];
-      document.querySelectorAll('a[href*="' + pre + '"]').forEach(function(a){ if (/[&?](fabric|season)=/.test(a.getAttribute("href"))) return; var g = groups.filter(function(x){ return x.p === a.parentNode; })[0]; if (!g) groups.push(g = {p: a.parentNode, els: []}); g.els.push(a); });
+      document.querySelectorAll('a[href*="' + pre + '"]').forEach(function(a){ var hr = a.getAttribute("href"); if (/[&?](fabric|season)=/.test(hr) || hr.split("/").pop().indexOf(pre) !== 0) return; var g = groups.filter(function(x){ return x.p === a.parentNode; })[0]; if (!g) groups.push(g = {p: a.parentNode, els: []}); g.els.push(a); });
       groups.forEach(function(g){
         var after = g.els[g.els.length - 1].nextSibling, tpl = g.els.slice();
         g.els.forEach(function(a){ a.remove(); });
@@ -174,7 +174,8 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
           vis.forEach(function(x){ var l = tl.cloneNode(true), i = l.querySelector("input"), s = l.querySelector("span"); i.value = x.k; i.checked = false; if (s) s.textContent = x.pl || (x.name || x.k) + "s"; var cc = l.querySelector("[data-ccount]"); if (cc) { cc.setAttribute("data-ccount", x.k); cc.textContent = ""; } l.classList.remove("mm-soon"); par.insertBefore(l, nxt); }); } }
     }); } catch (e) { try { console.error(e); } catch (x) {} }
     // photos on the page (hero, category tiles, seasons, story...)
-    var imgs = (c.images || {})[store] || {};
+    var imgs = Object.assign({}, (c.images || {})[store] || {});
+    try { imgs = Object.assign(mmAutoPhotos(PRODUCTS[store], Object.keys(CATS[store] || {}), imgs), imgs); } catch (e) {}
     document.querySelectorAll("[data-slot]").forEach(function(el){
       var id = imgs[el.getAttribute("data-slot")];
       if (!id) return;
@@ -222,6 +223,25 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       });
     })();
     window.MM_EXTRA_ROWS = (window.MM_EXTRA_ROWS || []).concat(extra);
+  }
+  function mmAutoPhotos(products, cats, own) {
+    // Every garment tile without its own photo uses one from the products, each tile a different one when possible
+    var L = (products || []).filter(function(p){ return p && !p.hidden; }), used = {}, out = {};
+    Object.keys(own || {}).forEach(function(k){ if (own[k]) used[own[k]] = 1; });
+    var shots = function(p){ var a = []; (p.variants || []).forEach(function(v){ if (v.photos && v.photos[0]) a.push(v.photos[0]); }); if (!a.length && p.photos && p.photos[0]) a.push(p.photos[0]); return a; };
+    var pick = function(key, tests){ if ((own || {})[key]) return; var spare = null;
+      for (var t = 0; t < tests.length; t++) { var all = []; L.filter(tests[t]).forEach(function(p){ all = all.concat(shots(p)); });
+        for (var i = 0; i < all.length; i++) if (!used[all[i]]) { used[all[i]] = 1; out[key] = all[i]; return; } spare = spare || all[0]; }
+      if (spare) out[key] = spare; };
+    var cat = function(c){ return function(p){ return p.cat === c; }; }, any = function(){ return true; };
+    (cats || []).forEach(function(k){ pick("cat-" + k, [cat(k)]); });
+    ["summer", "winter"].forEach(function(s){ pick("season-" + s, [function(p){ return p.season === s; }, function(p){ return p.season === "all"; }]); });
+    var close = [], own2 = own || {}; L.forEach(function(p){ (p.variants && p.variants.length ? p.variants : [p]).forEach(function(v){ if (v.photos && v.photos[1]) close.push(v.photos[1]); }); });
+    if (!own2["story-craft"] && close.length) out["story-craft"] = close[0]; else pick("story-craft", [any]);
+    pick("lines-ready", [any]); pick("lines-custom", [cat("djellaba"), any]);
+    pick("occ-eid", [cat("kaftan"), cat("djellaba")]); pick("occ-weddings", [cat("kaftan")]); pick("occ-henna", [cat("kimono"), cat("kaftan")]); pick("occ-everyday", [cat("abaya"), cat("jabador"), cat("djellaba")]);
+    pick("story-journey", [cat("djellaba"), any]); pick("story-dfw", [cat("jabador"), cat("kaftan"), any]);
+    return out;
   }
   function go(c){ if (started) return; started = true; try { apply(c); } catch(e){ try { console.error(e); } catch(x){} } boot(); }
 

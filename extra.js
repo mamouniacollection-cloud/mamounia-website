@@ -24,7 +24,7 @@ var MM = {
     {from: "2027-05-07", to: "2027-05-11", key: "dhulhijjah", text: "The best ten days. Order by May 11 for Eid al-Adha: {left:2027-05-11T23:59:00-05:00}", cta: ["Shop for Eid", "shop.html"]},
     {from: "2027-05-12", to: "2027-05-15", key: "pickup", text: "Eid al-Adha is close. Reserve online and pick up in Allen.", cta: ["Reserve and pick up", "events.html"]},
     {from: "2027-05-16", to: "2027-05-18", key: "eid", text: "Eid al-Adha Mubarak from Mamounia.", cta: ["Send an Eid gift", "gift.html"]},
-    {from: "2027-05-19", to: "2027-09-30", key: "summer", text: "Summer is here: light gandouras, linen and crepe are in.", cta: ["Shop summer", "shop.html?season=summer"]},
+    {from: "2027-05-19", to: "2027-09-30", key: "summer", text: "Summer is here: light kaftans, linen and crepe are in.", cta: ["Shop summer", "shop.html?season=summer"]},
     {from: "2027-10-01", to: "2027-12-31", key: "winter", text: "Cold days are here: warm djellabas and wool are in.", cta: ["Shop winter", "shop.html?season=winter"]}
   ],
   // Notes for the person who prays in it. Edit per category.
@@ -194,7 +194,7 @@ var MM = {
           var m = d.getMonth() + 1, summer = m >= 5 && m <= 9, end = new Date(d.getFullYear(), summer ? 9 : (m >= 10 ? 16 : 4), 0);
           if (end > to) end = to;
           var soon = ram && (ram - d) / 864e5 < 120;
-          if (summer) put(d, end, "summer", "Summer is here: light gandouras, linen and crepe are in.", ["Shop summer", "shop.html?season=summer"]);
+          if (summer) put(d, end, "summer", "Summer is here: light kaftans, linen and crepe are in.", ["Shop summer", "shop.html?season=summer"]);
           else put(d, end, "winter", soon ? "Ramadan begins in about {days:" + ymd(ram) + "} days. Shop early for Ramadan and Eid." : "Cold days are here: warm djellabas and wool are in.", soon ? ["Shop now", "shop.html"] : ["Shop winter", "shop.html?season=winter"]);
           d = add(end, 1);
         }
@@ -826,7 +826,7 @@ var MM = {
     panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Search");
     panel.innerHTML = '<div class="wrap"><form class="mm-s-form" role="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
       '<input type="search" name="q" autocomplete="off" placeholder="Search djellabas, kaftans, colors, fabrics…" aria-label="Search"><button type="button" class="mm-s-x" aria-label="Close search">×</button></form>' +
-      '<div class="mm-s-hints"><span>Try:</span>' + (store === "men" ? ["Djellaba", "Gandoura", "Melifa", "Summer", "White"] : ["Kaftan", "Abaya", "Kimono", "Crepe", "Winter"]).map(function(h){ return '<button type="button">' + h + '</button>'; }).join("") + '</div>' +
+      '<div class="mm-s-hints"><span>Try:</span>' + (store === "men" ? ["Djellaba", "Kaftan", "Melifa", "Summer", "White"] : ["Kaftan", "Abaya", "Kimono", "Crepe", "Winter"]).map(function(h){ return '<button type="button">' + h + '</button>'; }).join("") + '</div>' +
       '<div class="mm-s-res" aria-live="polite"></div></div>';
     document.querySelector(".site-header").appendChild(panel);
     var inp = panel.querySelector("input"), res = panel.querySelector(".mm-s-res");
@@ -1230,7 +1230,7 @@ var MM = {
     ramadan: {ar: "رمضان كريم", eye: "Ramadan Kareem", art: "moon", c: ["#0F1830", "#C9A24A", "#E9DFC4"],
       band: {k: "The Ramadan edit", h: "Dressed for taraweeh, iftar and the nights in between", p: "Soft, modest pieces for the blessed month, in the fabrics you'll reach for every evening.", a: ["Shop the Ramadan edit", "-shop.html"], b: ["Eid gift cards", "-gift.html"]}},
     eid: {ar: "عيد مبارك", eye: "Eid Mubarak", art: "rosette", c: ["#0A3326", "#D4AF5A", "#F3E7C4"],
-      band: {k: "The Eid edit", h: "Your Eid outfit, ready to ship", p: men ? "Djellabas, gandouras and jabadors for prayer, family and the whole day." : "Kaftans, djellabas and sets for the morning prayer, the family visits and the photos.", a: ["Shop for Eid", "-shop.html"], b: ["Matching family sets", "-family.html"]}},
+      band: {k: "The Eid edit", h: "Your Eid outfit, ready to ship", p: men ? "Djellabas, kaftans and jabadors for prayer, family and the whole day." : "Kaftans, djellabas and sets for the morning prayer, the family visits and the photos.", a: ["Shop for Eid", "-shop.html"], b: ["Matching family sets", "-family.html"]}},
     adha: {ar: "عيد الأضحى مبارك", eye: "Eid al-Adha Mubarak", art: "door", c: ["#163A33", "#C7A25A", "#E3ECE6"],
       band: {k: "For the blessed days", h: "Pieces for Eid al-Adha", p: "Elegant, comfortable and modest, for the prayer, the gatherings and the long days with family.", a: ["Shop the collection", "-shop.html"], b: ["Gift cards", "-gift.html"]}},
     winter: {ar: "دفء الشتاء", eye: "The winter edit", art: "star16", c: [men ? "#082A1F" : "#3E1426", "#C08A4A", "#EADBC8"],
@@ -1242,7 +1242,7 @@ var MM = {
     sale: {ar: "تخفيضات", eye: "The sale is on", art: "pct", c: ["#5A1212", "#F0C9A8", "#FBE9E4"],
       band: {k: "Limited time", h: S.sale_text || "The sale is on", p: S.sale_code ? "Use code " + S.sale_code + " at checkout. While stock lasts." : "Selected pieces, while stock lasts.", a: ["Shop the sale", S.sale_link === "clearance" ? "-clearance.html" : "-shop.html"], b: ["See clearance", "-clearance.html"]}},
     opening: {ar: "مرحبا بكم", eye: "Now open", art: "door", c: ["#17110C", "#D4AF5A", "#F3E9D2"],
-      band: {k: "Grand opening", h: S.opening_text || "Welcome to Mamounia", p: "Moroccan djellabas, kaftans and gandouras, shipped from the U.S. Thank you for being here from the start.", a: ["Shop the collection", "-shop.html"], b: ["Find us at events", "-events.html"]}}
+      band: {k: "Grand opening", h: S.opening_text || "Welcome to Mamounia", p: "Moroccan djellabas, kaftans and jabadors, shipped from the U.S. Thank you for being here from the start.", a: ["Shop the collection", "-shop.html"], b: ["Find us at events", "-events.html"]}}
   };
   var key = pick;
   if (pick === "auto") key = "classic";   // never automatic: only the look chosen in the admin is shown

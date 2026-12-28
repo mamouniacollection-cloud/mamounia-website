@@ -5,19 +5,21 @@
    season: "summer" | "winter" | "all"   fabric: one of the keys in FABRICS below. */
 var PRODUCTS = {
   men: [
-    {id:"m1",  name:"Premium Striped Djellaba",        cat:"djellaba", season:"all",    fabric:"striped",   note:"Hand-stitched banda trim", price:null, colors:[]},
-    {id:"m2",  name:"Summer Gabardine Djellaba",       cat:"djellaba", season:"summer", fabric:"gabardine", price:null, colors:[]},
-    {id:"m3",  name:"Thick Sousdi Djellaba",           cat:"djellaba", season:"all",    fabric:"sousdi",    price:null, colors:[]},
-    {id:"m4",  name:"Light Sousdi Djellaba",           cat:"djellaba", season:"all",    fabric:"sousdi",    price:null, colors:[]},
-    {id:"m5",  name:"Gabardine Jabador",               cat:"jabador",  season:"all",    fabric:"gabardine", price:null, colors:[]},
-    {id:"m6",  name:"Gabardine Gandoura",              cat:"gandoura", season:"summer", fabric:"gabardine", price:null, colors:[]},
-    {id:"m7",  name:"Designed Gabardine Gandoura",     cat:"gandoura", season:"summer", fabric:"gabardine", price:null, colors:[]},
-    {id:"m8",  name:"Jim Gandoura",                    cat:"gandoura", season:"summer", fabric:"jim",       price:null, colors:[]},
-    {id:"m9",  name:"Linen Gandoura",                  cat:"gandoura", season:"summer", fabric:"linen",     price:null, colors:[]},
-    {id:"m10", name:"Light Melifa Djellaba",           cat:"djellaba", season:"winter", fabric:"melifa",    price:null, colors:[]},
-    {id:"m11", name:"Thick Melifa Djellaba",           cat:"djellaba", season:"winter", fabric:"melifa",    price:null, colors:[]},
-    {id:"m12", name:"Bouclette Djellaba",              cat:"djellaba", season:"winter", fabric:"bouclette", price:null, colors:[]},
-    {id:"m13", name:"Bouclette Djellaba Jacket",       cat:"jacket",   season:"winter", fabric:"bouclette", price:null, colors:[]}
+    {id:"m1", name:"Sha'ra Striped Djellaba", cat:"djellaba", season:"all", fabric:"striped", price:null, colors:[]},
+    {id:"m2", name:"Sousdi Djellaba", cat:"djellaba", season:"all", fabric:"sousdi", price:null, colors:[]},
+    {id:"m3", name:"Light Melifa Djellaba", cat:"djellaba", season:"all", fabric:"melifa", price:null, colors:[]},
+    {id:"m4", name:"Gabardine Jabador", cat:"jabador", season:"all", fabric:"gabardine", price:null, colors:[]},
+    {id:"m5", name:"Plain Gabardine Jabador", cat:"jabador", season:"all", fabric:"gabardine", price:null, colors:[]},
+    {id:"m6", name:"Tweed Kaftan", cat:"gandoura", season:"all", fabric:"", price:null, colors:[]},
+    {id:"m7", name:"Coarse Tweed Kaftan", cat:"gandoura", season:"all", fabric:"", price:null, colors:[]},
+    {id:"m8", name:"Light Melifa Kaftan", cat:"gandoura", season:"all", fabric:"melifa", price:null, colors:[]},
+    {id:"m9", name:"Gabardine Kaftan", cat:"gandoura", season:"all", fabric:"gabardine", price:null, colors:[]},
+    {id:"m10", name:"Heavy Melifa Djellaba", cat:"djellaba", season:"all", fabric:"melifa", price:null, colors:[]},
+    {id:"m11", name:"Tweed Bouclette Djellaba", cat:"djellaba", season:"all", fabric:"bouclette", price:null, colors:[]},
+    {id:"m12", name:"Tweed Lined Djellaba", cat:"djellaba", season:"all", fabric:"", price:null, colors:[]},
+    {id:"m13", name:"Hebba Djellaba", cat:"djellaba", season:"all", fabric:"", price:null, colors:[]},
+    {id:"m14", name:"Gabardine Three Piece Jabador", cat:"three-piece-jabador", season:"all", fabric:"gabardine", price:null, colors:[]},
+    {id:"m15", name:"Hebba Striped Djellaba", cat:"djellaba", season:"all", fabric:"", price:null, colors:[]}
   ],
   women: [
     {id:"w1",  name:"Faux Suede Djellaba",             cat:"djellaba", season:"winter", fabric:"suede",     price:null, colors:[]},
@@ -32,7 +34,7 @@ var PRODUCTS = {
   ]
 };
 var CATS = {
-  men: {djellaba:"Djellaba", gandoura:"Gandoura", jabador:"Jabador", jacket:"Djellaba Jacket"},
+  men: {djellaba:"Djellaba", gandoura:"Kaftan", jabador:"Jabador", "three-piece-jabador":"Three Pieces Jabador"},
   women: {djellaba:"Djellaba", abaya:"Abaya & Dress", kimono:"Kimono", kaftan:"Kaftan", jabador:"Jabador"}
 };
 // Plural names where adding "s" is wrong
