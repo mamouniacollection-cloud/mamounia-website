@@ -41,6 +41,12 @@ var MM = {
     bouclette: {m: [12,1,2], lo: 25, hi: 55}, suede: {m: [11,12,1,2], lo: 35, hi: 65},
     crepe: {m: [3,4,5,6,7,8,9,10,11], lo: 55, hi: 95}, mobra: {m: [11,12,1,2,3], lo: 40, hi: 70}
   },
+  // the fabrics of today come from the admin's Fabrics page: their season decides the months and the temperatures
+  comfortOf: function(season){ var s = String(season || "");
+    if (/spring|summer/i.test(s)) return {m: [4,5,6,7,8,9], lo: 70, hi: 115};
+    if (/fall|autumn/i.test(s)) return {m: [10,11,12,1,2,3], lo: 25, hi: 65};
+    if (/winter/i.test(s)) return {m: [11,12,1,2], lo: 5, hi: 58};
+    return {m: [1,2,3,4,5,6,7,8,9,10,11,12], lo: 50, hi: 95}; },
   // Starting size guide by height (inches). It gets better as customers send "how it fit" reports.
   FIT: {men: [["S", 0, 65], ["M", 65, 69], ["L", 69, 72], ["XL", 72, 75], ["XXL", 75, 99]],
         women: [["S", 0, 61], ["M", 61, 64], ["L", 64, 67], ["XL", 67, 70], ["XXL", 70, 99]]},
@@ -269,10 +275,11 @@ var MM = {
       .then(function(r){ return r.json(); }).then(function(j){ return Math.round(j.current.temperature_2m); }).catch(function(){ return null; });
     return weather.p;
   }
+  (function(){ var fi = (window.MM_FINFO || {})[store] || {}; Object.keys(fi).forEach(function(k){ if (fi[k] && fi[k].season) MM.COMFORT[k] = MM.comfortOf(fi[k].season); }); })();
   var wx = $("[data-weather]");
   if (wx) weather().then(function(tf){
     if (tf == null) return;
-    var mine = {}; items.forEach(function(p){ if (MM.COMFORT[p.fabric]) mine[p.fabric] = true; });
+    var mine = {}; items.forEach(function(p){ if (MM.COMFORT[p.fabric] && !p.hidden && !p.soldOut) mine[p.fabric] = true; });
     var fits = Object.keys(mine).filter(function(k){ var c = MM.COMFORT[k]; return tf >= c.lo && tf <= c.hi; });
     var pick = fits.sort(function(a, b){ return (MM.COMFORT[a].hi - MM.COMFORT[a].lo) - (MM.COMFORT[b].hi - MM.COMFORT[b].lo); })[0];
     var name = pick && FABRICS[pick] ? FABRICS[pick].name : null;
@@ -299,7 +306,7 @@ var MM = {
     // Tags at the top, next to the fabric: each kind has its own color
     var kindOf = function(n){ return /fajr|sujood|wudu|jumu|pray|hijab/i.test(n) ? "pray" : /eid|wedding|henna/i.test(n) ? "occ" : "cut"; };
     var tags = [];
-    tags.push([p.season === "summer" ? "sum" : p.season === "winter" ? "win" : "alls", p.season === "summer" ? "Summer · light" : p.season === "winter" ? "Winter · warm" : "All season"]);
+    tags.push([p.season === "summer" ? "sum" : p.season === "winter" ? "win" : "alls", p.season === "summer" ? "Summer · light" : p.season === "winter" ? "Winter · warm" : "All seasons"]);
     notes.forEach(function(n){ if (kindOf(n) !== "pray") tags.push([kindOf(n), n]); });   // no fabric chip, no prayer chips
     var top = document.createElement("div"); top.className = "mm-top";
     top.innerHTML = '<div class="mm-tags" aria-label="About this piece">' + tags.map(function(t, i){ return '<span class="mm-tag t-' + t[0] + '" style="--i:' + i + '">' + esc(t[1]) + '</span>'; }).join("") + '</div>' +
@@ -795,7 +802,9 @@ var MM = {
       r.innerHTML = '<select class="field" name="r_store" aria-label="Store"><option value="men">Men</option><option value="women">Women</option></select><select class="field" name="r_piece" aria-label="Piece"></select><select class="field" name="r_size" aria-label="Size">' + SIZES + '</select><button type="button" class="mm-x" aria-label="Remove">×</button>';
       var st = r.querySelector("[name=r_store]"), pc = r.querySelector("[name=r_piece]");
       st.value = item ? storeOf(item) : store; pc.innerHTML = productOptions(st.value, item);
-      st.addEventListener("change", function(){ pc.innerHTML = productOptions(st.value); });
+      var sz = r.querySelector("[name=r_size]"), sizesOf = function(){ var x = findAny(pc.value), l = (x && x.sizes) || []; if (l.length) sz.innerHTML = '<option value="">Size</option>' + l.map(function(z){ return "<option>" + esc(z) + "</option>"; }).join("") + '<option value="Not sure">Not sure</option>'; else sz.innerHTML = SIZES; };
+      sizesOf(); pc.addEventListener("change", sizesOf);
+      st.addEventListener("change", function(){ pc.innerHTML = productOptions(st.value); sizesOf(); });
       r.querySelector(".mm-x").addEventListener("click", function(){ r.remove(); });
       rrows.appendChild(r);
     }
@@ -928,12 +937,18 @@ var MM = {
       ar: ["اغسل يدويًا بماء بارد وصابون لطيف.", "جففه مفرودًا بعيدًا عن الشمس المباشرة.", "اكوِه على حرارة منخفضة من الداخل.", "احفظه مطويًا، فالقطع الثقيلة تتمدد على العلاقة."],
       ur: ["ہلکے صابن اور ٹھنڈے پانی میں ہاتھ سے دھوئیں۔", "سیدھا پھیلا کر، دھوپ سے دور سکھائیں۔", "اندر کی طرف سے ہلکی آنچ پر استری کریں۔", "تہہ کر کے رکھیں، بھاری کپڑے ہینگر پر کھنچ جاتے ہیں۔"]
     };
+    // the same care as the Care guide: what the admin's Fabrics page says for this fabric
+    var fcare = String((((window.MM_FINFO || {})[xs] || {})[x.fabric] || {}).care || "").split("·").map(function(t){ t = t.trim(); return t.charAt(0).toUpperCase() + t.slice(1); }).filter(Boolean);
+    if (fcare.length) { fcare.push("Keep pieces on a hanger in a breathable cover, away from sun and damp."); care.en = fcare; }
+    function careOf(l){ if (!fcare.length || l === "en" || !window.mmT) return fcare.length ? fcare : care[l];
+      return fcare.map(function(t){ var o = mmT(t, l); return o === t ? mmT(t.charAt(0).toLowerCase() + t.slice(1), l) : o; }); }
     var tabs = $("[data-care-tabs]"), list = $("[data-care]");
-    function careIn(l){ list.innerHTML = care[l].map(function(s){ return "<li>" + esc(s) + "</li>"; }).join(""); list.dir = l === "en" ? "ltr" : "rtl"; list.setAttribute("data-no-i18n", "");
+    function careIn(l){ list.innerHTML = careOf(l).map(function(s){ return "<li>" + esc(s) + "</li>"; }).join(""); list.dir = l === "en" ? "ltr" : "rtl"; list.setAttribute("data-no-i18n", "");
       tabs.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-l") === l ? "true" : "false"); }); }
     tabs.addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) careIn(b.getAttribute("data-l")); });
     careIn("en");
     var ff = $("[data-fit]");
+    var fz = ff && ff.querySelector("select[name=size]"); if (fz && x.sizes && x.sizes.length) fz.innerHTML = '<option value="">Choose</option>' + x.sizes.map(function(z){ return "<option>" + esc(z) + "</option>"; }).join("");
     wire(ff, "fit", function(d){ d.piece = x.name; }, "fit-done");
     var ig = $("[data-ig]"); if (ig) { if (MM.INSTAGRAM && MM.INSTAGRAM.indexOf("[") < 0) ig.href = MM.INSTAGRAM; else ig.style.display = "none"; }
   }

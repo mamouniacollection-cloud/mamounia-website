@@ -59,6 +59,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       });
     });
     window.MM_SETTINGS = c.settings || {};
+    window.MM_FINFO = {}; ["men", "women"].forEach(function(st){ window.MM_FINFO[st] = (((c.fabrics || {})[st]) || {}).info || {}; });
     window.MM_PAY = c.pay || {};
     if (store) { if (window.MM_SETTINGS["locked_" + store]) lockPage(store, window.MM_SETTINGS); else unlockPage(); }
     // sensible defaults, so the site never shows a [PLACEHOLDER] when a field is left empty in the admin
@@ -110,6 +111,10 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
           card.querySelector("h2").textContent = nm; card.querySelector(".fab-shop").textContent = "Shop " + String(nm).toLowerCase() + " pieces →";
         }
         if (f.name) { card.querySelector("h2").textContent = f.name; }
+        // the Arabic name beside it, on both stores
+        var h2 = card.querySelector("h2"), en = String(f.name || (h2.firstChild || {}).textContent || nm).trim();
+        if (!h2.querySelector(".fab-ar")) (function(h, en, n){ (function go2(){ if (!window.mmT) { if (n++ < 40) setTimeout(go2, 100); return; } if ((document.documentElement.lang || "en") !== "en" || h.querySelector(".fab-ar")) return;
+          var arn = mmT(en, "ar"); if (!arn || arn === en) return; var sp = document.createElement("span"); sp.className = "fab-ar"; sp.lang = "ar"; sp.dir = "rtl"; sp.textContent = arn; h.appendChild(document.createTextNode(" ")); h.appendChild(sp); })(); })(h2, en, 0);
         var dl = card.querySelector(".fab-facts");
         if (dl) [["Feel", f.feel], ["Best for", f.best], ["Season", f.season], ["Care", f.care]].forEach(function(x){
           if (!x[1]) return;
@@ -118,7 +123,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
           row.querySelector("dd").textContent = x[1];
         });
         if (dl && !dl.children.length) dl.remove();
-        cards.push(card); links.push([k, card.querySelector("h2").textContent]);
+        cards.push(card); links.push([k, en]);
       });
       fl.innerHTML = "";
       cards.forEach(function(cd, i){ var e = cd.querySelector(".eyebrow"); if (e) e.textContent = "Fabric " + (i < 9 ? "0" : "") + (i + 1); fl.appendChild(cd); });
@@ -294,6 +299,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
   }
 
   if (!API) { report("No admin address is set, so the site uses its built-in content.", false); go(null); return; }
+  var leaving = false; ["pointerdown", "keydown", "beforeunload", "pagehide"].forEach(function(e){ addEventListener(e, function(){ leaving = true; }, {passive: true}); });
   var cache = null; try { cache = JSON.parse(localStorage.getItem(CK)); } catch(e){}
   var fresh = cache && Date.now() - cache.at < 10 * 60e3, used = null;
   if (fresh) { used = cache.data; go(cache.data); }        // fast path: recent content, refresh quietly
@@ -312,6 +318,7 @@ var MM_API = "https://mamounia-admin.onrender.com";   // your admin address, e.g
       // anything else that changed: load the page again once for each change (never twice in a row)
       var k = "mm-swapped-" + location.pathname, h = 0; for (var i = 0; i < json.length; i++) h = (h * 31 + json.charCodeAt(i)) | 0;
       try { var last = JSON.parse(sessionStorage.getItem(k) || "{}") || {}; if (last.h === h || Date.now() - (last.at || 0) < 8000) return; if (window.scrollY >= 200 || Date.now() - t0 >= 90e3) return; sessionStorage.setItem(k, JSON.stringify({h: h, at: Date.now()})); } catch(e){ return; }
+      if (leaving) return;   // the visitor already clicked something: never pull the page from under them
       location.reload();
     }
   }).catch(function(e){

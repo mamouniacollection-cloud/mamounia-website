@@ -303,7 +303,7 @@
       summer: ["Light weaves for summer heat that still feel right at the masjid.", "Shop the winter pieces too →", "shop.html?season=winter"],
       winter: ["Heavier weaves for cold mornings and walks to Fajr.", "Or have one made in your fabric →", "custom.html"],
       fabric: ["Love this fabric? Our artisans can sew it into any garment, to your measurements.", "Design your own →", "custom.html"],
-      gift: ["Giving it as a gift? We add a handwritten note in Arabic, English or Urdu.", "Make it a gift →", "gift.html"],
+      gift: ["Giving it as a gift? We add your message in Arabic, English or Urdu.", "Make it a gift →", "gift.html"],
       popup: ["See it in person before you buy: we bring the collection to pop-ups across DFW.", "Find us →", "events.html"]
     };
     // A fabric inside a garment: one photo, and the color circles of every piece in it
@@ -376,7 +376,7 @@
       grid.classList.remove("enter"); void grid.offsetWidth; grid.classList.add("enter");
       document.querySelector("[data-count]").textContent = grouped ? n + (n === 1 ? " style" : " styles") + " · pick one to see every color" : n + (n === 1 ? " piece" : " pieces");
       // counts on the garment doors
-      form.querySelectorAll("[data-ccount]").forEach(function(el){ var k = el.getAttribute("data-ccount"); var nn = items.filter(function(p){ return (!k || p.cat === k) && base(p); }).length; el.textContent = (k && !items.some(function(p){ return p.cat === k; })) ? "Coming soon" : nn; });
+      form.querySelectorAll("[data-ccount]").forEach(function(el){ var k = el.getAttribute("data-ccount"); var nn = items.filter(function(p){ return (!k || p.cat === k) && base(p); }).reduce(function(n, p){ var v = vlist(p); return n + (v ? v.filter(function(x){ return !cl.length || cl.indexOf(x.name.toLowerCase()) > -1; }).length : 1); }, 0); el.textContent = (k && !items.some(function(p){ return p.cat === k; })) ? "Coming soon" : nn; });
       dds.forEach(function(d){ var k = d.querySelectorAll("input:checked").length; d.querySelector("[data-dd-n]").textContent = k ? k : ""; d.classList.toggle("has", k > 0); });
       // the heading follows what you picked
       var head = "Shop All", eb = baseEyebrow, it = baseIntro, layer = "all";
@@ -976,6 +976,8 @@
   tab.hidden = getFlag(joinedKey);
   tab.addEventListener("click", openNl);
   document.body.appendChild(tab);
+  // at the very bottom the tab steps aside, so it never covers the copyright line
+  (function(){ var ft = document.querySelector(".site-footer .copy"); if (ft && window.IntersectionObserver) new IntersectionObserver(function(e){ tab.classList.toggle("away", e[e.length - 1].isIntersecting); }).observe(ft); })();
 
   // Signup band above the footer
   document.querySelectorAll("[data-nl-inline]").forEach(function(f){

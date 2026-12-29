@@ -1654,3 +1654,7 @@ html body[data-store] .coll-head.mm-head-photo.mm-head-photo .mm-ar{color:#E7C97
 .mm-stick-t s{color:#8A7D72}
 /* phones, Arabic and Urdu: the logo sits at the right edge, clear of the icons */
 @media (max-width:820px){[dir="rtl"] .site-header .logo img{left:auto!important;right:0!important;margin-left:auto!important;margin-right:0!important}}
+
+.nl-tab{transition:opacity .25s ease,transform .25s ease}
+.nl-tab.away{opacity:0;pointer-events:none;transform:translateY(12px)}
+.hero .eyebrow{color:#F3DDA6;text-shadow:0 1px 10px rgba(20,10,4,.55)}
