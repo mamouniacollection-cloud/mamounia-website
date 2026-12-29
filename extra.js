@@ -1040,7 +1040,7 @@ var MM = {
     function sync(){
       real = pp.querySelector("[data-add]") || real;
       var h = pp.querySelector("h1"), pr = pp.querySelector("[data-price], .price");
-      bar.querySelector("b").textContent = h ? h.textContent : ""; bar.querySelector("span").textContent = pr ? pr.textContent : "";
+      bar.querySelector("b").textContent = h ? h.textContent : ""; var sp = bar.querySelector("span"), sh = pr ? Array.prototype.filter.call(pr.childNodes, function(n){ return !(n.classList && n.classList.contains("mm-deal")); }).map(function(n){ return n.nodeName === "S" ? "<s>" + n.textContent + "</s>" : n.textContent.replace(/</g, "&lt;"); }).join("").trim() : ""; if (sp.innerHTML !== sh) sp.innerHTML = sh;
       bt.textContent = real.textContent; bt.disabled = real.disabled;
     }
     sync(); mo = new MutationObserver(sync); mo.observe(pp, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["disabled"]});

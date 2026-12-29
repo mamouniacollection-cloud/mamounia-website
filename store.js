@@ -50,7 +50,9 @@
   // a color can have its own price (clearance) and its own old price; otherwise the product's are used
   function unitOf(p, v){ return v && v.price != null ? v.price : p.price; }
   function wasOf(p, v){ return v && v.wasPrice ? v.wasPrice : v && v.price != null ? (p.wasPrice || (p.price > v.price ? p.price : null)) : p.wasPrice; }
-  function priceHtml(p, v){ var now = unitOf(p, v), was = wasOf(p, v); return was && now && was > now ? '<s class="was">' + money(was) + '</s> <span class="now">' + money(now) + '</span>' : money(now); }
+  // the small label on every crossed-out price: its words are typed in the admin (Website > Crossed-out prices). Empty = no label
+  function dealTag(){ var t = (window.MM_SETTINGS || {}).deal_text; t = String(t == null ? "Opening discount" : t).trim(); return t ? ' <span class="mm-deal">' + esc(t) + '</span>' : ""; }
+  function priceHtml(p, v){ var now = unitOf(p, v), was = wasOf(p, v); return was && now && was > now ? '<s class="was">' + money(was) + '</s> <span class="now">' + money(now) + '</span>' + dealTag() : money(now); }
   function unitFor(p, color){ return unitOf(p, vlist(p) ? vfind(p, color) : null); }
   window.mmUnitFor = unitFor;
   window.mmPriceHtml = priceHtml;
