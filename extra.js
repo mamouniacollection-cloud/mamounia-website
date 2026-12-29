@@ -1364,3 +1364,39 @@ var MM = {
     });
   });
 })();
+
+/* ===== Moving top bar: short messages that slide to the right and loop. Wording comes from the admin (one message per line) ===== */
+(function(){
+  var DEF = "We're open\nOpening discounts for men and women\n{shipping}";
+  function init(){
+    var S = window.MM_SETTINGS || {}, st = document.body.getAttribute("data-store"), bar = document.querySelector(".announce"), box = document.querySelector(".announce .ann-row > span");
+    if (!st || !box || S.strip_on === false) return;
+    var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+    var over = String(S.free_ship_over || "99").replace(/[^\d.]/g, "") || "99";
+    var list = String(S.strip_text == null || !String(S.strip_text).trim() ? DEF : S.strip_text).split("\n").map(function(t){ return t.trim(); }).filter(Boolean)
+      .map(function(t){ return t.replace("{shipping}", "Free US shipping over $" + over + ", or on qualifying orders."); });
+    if (document.documentElement.classList.contains("th-sale") && S.sale_text) list.unshift(S.sale_text);   // the sale look keeps its own message, first in line
+    if (!list.length) return;
+    var one = list.map(function(t){ return '<span class="mm-ms"><bdi>' + esc(t) + '</bdi></span>'; }).join("");
+    box.className = "mm-strip";
+    box.innerHTML = '<a class="mm-mq" href="' + st + '-shop.html"><span class="mm-mh">' + one + '</span></a>';
+    bar.classList.add("has-strip"); setTimeout(function(){ window.dispatchEvent(new Event("scroll")); }, 0);   // the clear header re-measures the bar
+    var mq = box.firstChild, last = "";
+    // two identical halves, each wider than the bar: when the first has slid across, the loop starts again without a jump
+    function fit(){
+      var h = mq.querySelector(".mm-mh"), w = box.clientWidth; if (!w) return;
+      var set = 0; Array.prototype.slice.call(h.children, 0, list.length).forEach(function(x){ set += x.getBoundingClientRect().width; }); if (!set) return;
+      var n = Math.max(1, Math.ceil(w / set)), half = Math.round(n * set), sig = n + "|" + half; if (sig === last) return; last = sig;
+      while (h.children.length > n * list.length) h.removeChild(h.lastChild);
+      while (h.children.length < n * list.length) { var c = h.children[h.children.length % list.length].cloneNode(true); c.setAttribute("aria-hidden", "true"); h.appendChild(c); }
+      while (mq.children.length > 1) mq.removeChild(mq.lastChild);
+      var d = h.cloneNode(true); d.setAttribute("aria-hidden", "true"); mq.appendChild(d);
+      mq.style.setProperty("--mq", (half / 45).toFixed(1) + "s"); mq.classList.add("go");
+    }
+    fit(); var t; function later(){ clearTimeout(t); t = setTimeout(fit, 150); }
+    window.addEventListener("resize", later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+    new MutationObserver(function(){ setTimeout(later, 400); }).observe(document.documentElement, {attributes: true, attributeFilter: ["lang", "dir"]});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

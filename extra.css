@@ -1658,3 +1658,19 @@ html body[data-store] .coll-head.mm-head-photo.mm-head-photo .mm-ar{color:#E7C97
 .nl-tab{transition:opacity .25s ease,transform .25s ease}
 .nl-tab.away{opacity:0;pointer-events:none;transform:translateY(12px)}
 .hero .eyebrow{color:#F3DDA6;text-shadow:0 1px 10px rgba(20,10,4,.55)}
+
+/* Moving top bar */
+.announce.has-strip{padding:0;overflow:hidden}
+.announce.has-strip .ann-row{display:flex;flex-wrap:nowrap;align-items:center;gap:0;max-width:none;width:100%;padding:0}
+.mm-strip{flex:1 1 0;min-width:0;overflow:hidden;direction:ltr;display:block;padding:9px 0}
+.mm-mq{display:flex;width:max-content;color:inherit!important;text-decoration:none!important}
+.mm-mh{display:flex;flex:none}
+.mm-ms{display:inline-flex;align-items:center;white-space:nowrap}
+.mm-ms::after{content:"✦";color:var(--accent,#C9A24A);margin:0 28px;letter-spacing:0}
+.mm-mq.go{animation:mmMq var(--mq,40s) linear infinite}
+@keyframes mmMq{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@media (hover:hover) and (pointer:fine){.mm-strip:hover .mm-mq{animation-play-state:paused}}
+.mm-mq:focus-visible{animation-play-state:paused}
+.announce.has-strip .switch-store,html[dir="rtl"] .announce.has-strip .switch-store{position:static;flex:none;margin:4px 24px}
+@media (max-width:760px){.mm-ms::after{margin:0 18px}.mm-strip{padding:7px 0}}
+@media (prefers-reduced-motion:reduce){.mm-mq.go{animation:none}}
