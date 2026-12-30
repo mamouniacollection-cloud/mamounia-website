@@ -696,7 +696,42 @@
     if (fsEl) fsEl.innerHTML = c.length && known ? fsBar(total) : "";
     document.querySelector("[data-checkout]").disabled = !c.length;
   }
+  // Instagram / Facebook shop: their checkout opens this page as ?products=ID:QTY,ID:QTY (the IDs of the product feed).
+  // The pieces go in the bag with their size and color. Another store's pieces open (or are linked to) that store's bag.
+  function fromShop(){
+    var raw = params.get("products"); if (!raw) return;
+    var slug = function(v){ return String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30); };
+    var map = Object.create(null), oth = store === "men" ? "women" : "men";
+    [store, oth].forEach(function(st){ (PRODUCTS[st] || []).forEach(function(p){
+      if (p.hidden) return;
+      (p.variants && p.variants.length ? p.variants : [null]).forEach(function(v){
+        var col = v ? v.name : (p.colors || [])[0] || "", zs = {}; [v && v.sizes, p.sizes, ["S", "M", "L", "XL", "XXL"]].forEach(function(l){ (Array.isArray(l) ? l : []).forEach(function(z){ zs[z] = 1; }); });
+        [v && v.sizesLeft, p.sizesLeft].forEach(function(o){ for (var z in (o || {})) zs[z] = 1; });
+        for (var z in zs) { var id = [p.id, slug(col), slug(z)].filter(Boolean).join("-").slice(0, 50); if (!map[id]) map[id] = {st: st, id: p.id, size: z, color: col}; }
+      });
+    }); });
+    var mine = [], rest = [], lost = 0;
+    raw.split(",").slice(0, 40).forEach(function(x){
+      var k = x.lastIndexOf(":"), id = (k > 0 ? x.slice(0, k) : x).trim(), q = Math.min(20, Math.max(1, parseInt(k > 0 ? x.slice(k + 1) : 1, 10) || 1)), m = map[id]; if (!id) return;
+      if (!m) lost++; else if (m.st === store) mine.push({m: m, q: q}); else rest.push(id + ":" + q);
+    });
+    var there = oth + "-cart.html?products=" + encodeURIComponent(rest.join(","));
+    if (!mine.length && rest.length) { location.replace(there); return; }
+    if (mine.length) {
+      var c = readCart();
+      mine.forEach(function(x){ var hit = null; c.forEach(function(it){ if (it.id === x.m.id && it.size === x.m.size && it.color === x.m.color) hit = it; });
+        if (hit) hit.qty = x.q; else c.push({id: x.m.id, size: x.m.size, color: x.m.color, qty: x.q}); });
+      writeCart(c);
+      params.delete("products"); params.delete("cart_origin"); var qs = params.toString();   // so a refresh never puts removed pieces back
+      try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "")); } catch (e) {}
+    }
+    var say = [];
+    if (rest.length) say.push('Your ' + oth + '\u2019s pieces are in the ' + oth + '\u2019s bag, with their own checkout. <a href="' + esc(there) + '">Open the ' + oth + '\u2019s bag</a>');
+    if (lost) say.push((lost > 1 ? lost + " pieces are" : "One piece is") + ' no longer available. <a href="shop.html">See the shop</a>');
+    if (say.length) { var n = document.createElement("p"); n.className = "muted mm-from-shop"; n.setAttribute("role", "status"); n.innerHTML = say.join("<br>"); cartBox.parentNode.insertBefore(n, cartBox); }
+  }
   if (cartBox) {
+    try { fromShop(); } catch (e) {}
     cartBox.addEventListener("click", function(e){
       var c = readCart(), b = e.target;
       if (b.dataset.inc) c[b.dataset.inc].qty++;
