@@ -136,6 +136,14 @@ var MM_ROWS = [
   ["Enter your height to see your size.", "أدخل طولك لترى مقاسك.", "اپنا سائز دیکھنے کے لیے قد درج کریں۔"],
   ["Your size", "مقاسك", "آپ کا سائز"],
   ["Choose my size", "اختر مقاسي", "میرا سائز چنیں"],
+  ["Weight (optional)", "الوزن (اختياري)", "وزن (اختیاری)"],
+  ["Enter your height and bust, or tap a size to see its real measurements.", "أدخلي طولك ومحيط صدرك، أو اختاري مقاسًا لرؤية قياساته الحقيقية.", "اپنا قد اور سینہ درج کریں، یا اصل پیمائش دیکھنے کے لیے سائز پر ٹیپ کریں۔"],
+  ["Enter your height and chest, or tap a size to see its real measurements.", "أدخل طولك ومحيط صدرك، أو اختر مقاسًا لترى قياساته الحقيقية.", "اپنا قد اور سینہ درج کریں، یا اصل پیمائش دیکھنے کے لیے سائز پر ٹیپ کریں۔"],
+  ["No size in this color fits you well. Try another color, or have it made to measure.", "لا يوجد مقاس مناسب بهذا اللون. جرّب لونًا آخر أو اطلب تفصيلها على المقاس.", "اس رنگ میں کوئی سائز موزوں نہیں۔ دوسرا رنگ آزمائیں یا ناپ پر بنوائیں۔"],
+  ["Every piece is measured by hand. Want an exact fit?", "كل قطعة مقاسة يدويًا. تريد قياسًا دقيقًا؟", "ہر پیس ہاتھ سے ناپا گیا ہے۔ بالکل درست فٹنگ چاہیے؟"],
+  ["Best for bust", "مناسب لمحيط صدر", "سینے کے لیے موزوں"],
+  ["Best for chest", "مناسب لمحيط صدر", "سینے کے لیے موزوں"],
+  ["Sleeve from the neck", "الكم من الرقبة", "گردن سے آستین"],
   ["One size up for comfort across the shoulders.", "مقاس أكبر براحة أكثر عند الكتفين.", "کندھوں میں آرام کے لیے ایک سائز بڑا۔"],
   ["A starting guide based on height. Between two sizes or want an exact fit?", "دليل مبدئي حسب الطول. بين مقاسين أو تريد قياسًا دقيقًا؟", "قد کی بنیاد پر ابتدائی رہنمائی۔ دو سائز کے بیچ میں ہیں یا بالکل درست فٹنگ چاہیے؟"],
   ["Have it made to measure", "اطلب تفصيلها على المقاس", "ناپ پر بنوائیں"],
@@ -1508,7 +1516,7 @@ var MM_ROWS = [
     if ((m = key.match(/^\/ (.+)$/))) return R("/ " + T(m[1], l).trim());
     if ((m = key.match(/^← All (.+)$/))) return R((ar ? "← كل " : "← تمام ") + tr(m[1]));
     if ((m = key.match(/^Quick view: (.+)$/))) return R(tr("Quick view") + ": " + T(m[1], l).trim());
-    if ((m = key.match(/^Choose size (\S+)$/))) return R((ar ? "اختر المقاس " : "سائز منتخب کریں ") + m[1]);
+    if ((m = key.match(/^Choose size (.+)$/))) return R((ar ? "اختر المقاس " : "سائز منتخب کریں ") + m[1]);
     if ((m = key.match(/^Sold out in (.+)$/))) return R(ar ? "نفدت الكمية باللون " + tr(m[1]) : tr(m[1]) + " میں ختم ہو گیا");
     if ((m = key.match(/^Photo (\d+)$/))) return R(tr("Photo") + " " + m[1]);
     if ((m = key.match(/^(\d+) colors?$/))) return R(m[1] + (ar ? (+m[1] > 2 && +m[1] < 11 ? " ألوان" : " لون") : " رنگ"));

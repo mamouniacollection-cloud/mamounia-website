@@ -327,66 +327,110 @@ var MM = {
     // Size finder: type your height, see where you stand on the size scale, and pick the size in one tap
     var fitBtn = pp.querySelector("[data-fit-open]");
     if (fitBtn) {
-      var chart = MM.FIT[store], LO = 56, HI = 82, fp = null, pickSize = null;
-      var yOf = function(inches){ return 300 - (Math.max(LO, Math.min(HI, inches)) - LO) / (HI - LO) * 270; };   // px inside the drawing
-      var ftin = function(n){ return Math.floor(n / 12) + "′" + (n % 12 ? (n % 12) + "″" : ""); };
-      var draw = function(inches, idx){
-        var bands = chart.map(function(r, i){
-          var lo = Math.max(LO, r[1]), hi = Math.min(HI, r[2]), y1 = yOf(hi), y2 = yOf(lo), on = i === idx;
-          return '<rect x="150" y="' + y1 + '" width="74" height="' + (y2 - y1) + '" class="fb' + (on ? " on" : "") + '"/><text x="187" y="' + ((y1 + y2) / 2 + 5) + '" text-anchor="middle" class="ft' + (on ? " on" : "") + '">' + r[0] + '</text>' +
-            (i ? '<text x="232" y="' + (y2 + 4) + '" class="fl">' + ftin(lo) + '</text>' : '');
+      var chart = MM.FIT[store], LO = 56, HI = 82, fp = null, fits = null, pick = null, cm = false, H = 0, B = 0, W = 0;   // H, B in inches, W in lb, whatever unit is on screen
+      var bw = store === "men" ? "Chest" : "Bust";
+      var yOf = function(inches){ var lo = fits ? 0 : LO; return 300 - (Math.max(lo, Math.min(HI, inches)) - lo) / (HI - lo) * 270; };   // px inside the drawing
+      var ftin = function(n){ n = Math.round(n); return cm ? Math.round(n * 2.54) + " cm" : Math.floor(n / 12) + "′" + (n % 12 ? (n % 12) + "″" : ""); };
+      var len = function(n){ return cm ? Math.round(n * 2.54) + " cm" : Math.round(n) + " in"; };
+      var rng = function(a, b){ return cm ? Math.round(a * 2.54) + "–" + Math.round(b * 2.54) + " cm" : a + "–" + b + " in"; };
+      var fesc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+      var draw = function(inches, on){
+        var bands = fits ? fits.map(function(f, i){   // measured piece: its own sizes, each with the bust (chest) it is best for
+          var h = Math.min(92, 250 / fits.length), y = 300 - h * (i + 1), x = window.mmFit.facts(f), sel = f.size === on;
+          return '<g class="fr' + (f.left > 0 ? "" : " out") + '" data-fsize="' + fesc(f.size) + '"><rect x="116" y="' + y + '" width="82" height="' + h + '" class="fb' + (sel ? " on" : "") + '"/><text x="157" y="' + (y + h / 2 + 5) + '" text-anchor="middle" class="ft' + (sel ? " on" : "") + '"' + (f.size.length > 11 ? ' textLength="74" lengthAdjust="spacingAndGlyphs"' : '') + '>' + fesc(f.size) + '</text><text x="204" y="' + (y + h / 2 + 4) + '" class="fl">' + rng(x.from, x.upTo) + '</text></g>';
+        }).join("") : chart.map(function(r, i){
+          var y1 = yOf(Math.min(HI, r[2])), y2 = yOf(Math.max(LO, r[1])), sel = r[0] === on;
+          return '<rect x="150" y="' + y1 + '" width="74" height="' + (y2 - y1) + '" class="fb' + (sel ? " on" : "") + '"/><text x="187" y="' + ((y1 + y2) / 2 + 5) + '" text-anchor="middle" class="ft' + (sel ? " on" : "") + '">' + r[0] + '</text>' +
+            (i ? '<text x="230" y="' + (y2 + 4) + '" class="fl">' + ftin(r[1]) + '</text>' : '');
         }).join("");
-        var fig = "";
+        var fig = "", cx = fits ? 60 : 78;
         if (inches) {
-          var top = yOf(inches), H = 300 - top, hr = H * 0.065, sh = top + hr * 2 + H * 0.03, hem = 300 - H * 0.05;
-          fig = '<g class="fig"><circle cx="78" cy="' + (top + hr) + '" r="' + hr + '"/>' +
-            '<path d="M' + (78 - H * 0.11) + ',' + sh + ' Q78,' + (sh - H * 0.03) + ' ' + (78 + H * 0.11) + ',' + sh + ' L' + (78 + H * 0.14) + ',' + hem + ' L' + (78 - H * 0.14) + ',' + hem + ' Z"/>' +
-            '<path class="fz" d="M78,' + (sh + 2) + ' V' + (sh + H * 0.3) + '"/>' +
-            '<rect x="' + (78 - H * 0.055) + '" y="' + hem + '" width="' + (H * 0.045) + '" height="' + (300 - hem) + '"/><rect x="' + (78 + H * 0.01) + '" y="' + hem + '" width="' + (H * 0.045) + '" height="' + (300 - hem) + '"/></g>' +
-            '<line class="fm" x1="30" x2="224" y1="' + top + '" y2="' + top + '"/><text class="fh" x="30" y="' + (top - 7) + '">' + ftin(inches) + '</text>';
+          var top = yOf(inches), T = 300 - top, hr = T * 0.065, sh = top + hr * 2 + T * 0.03, hem = 300 - T * 0.05;
+          fig = '<g class="fig"><circle cx="' + cx + '" cy="' + (top + hr) + '" r="' + hr + '"/>' +
+            '<path d="M' + (cx - T * 0.11) + ',' + sh + ' Q' + cx + ',' + (sh - T * 0.03) + ' ' + (cx + T * 0.11) + ',' + sh + ' L' + (cx + T * 0.14) + ',' + hem + ' L' + (cx - T * 0.14) + ',' + hem + ' Z"/>' +
+            '<path class="fz" d="M' + cx + ',' + (sh + 2) + ' V' + (sh + T * 0.3) + '"/>' +
+            '<rect x="' + (cx - T * 0.055) + '" y="' + hem + '" width="' + (T * 0.045) + '" height="' + (300 - hem) + '"/><rect x="' + (cx + T * 0.01) + '" y="' + hem + '" width="' + (T * 0.045) + '" height="' + (300 - hem) + '"/></g>' +
+            '<line class="fm" x1="16" x2="' + (fits ? 106 : 224) + '" y1="' + top + '" y2="' + top + '"/><text class="fh" x="16" y="' + (top - 7) + '">' + ftin(inches) + '</text>';
         }
-        return '<svg viewBox="0 0 270 316" role="img" aria-label="Size scale by height"><line class="fg" x1="20" x2="250" y1="300.5" y2="300.5"/>' + bands + fig + '</svg>';
+        return '<svg viewBox="0 0 270 316" role="img" aria-label="Size scale"><line class="fg" x1="14" x2="256" y1="300.5" y2="300.5"/>' + bands + fig + '</svg>';
+      };
+      var fld = function(name, ph, val, label, dec){ return '<input class="field" name="' + name + '" type="number" min="0" step="' + (dec ? "any" : "1") + '" inputmode="' + (dec ? "decimal" : "numeric") + '" placeholder="' + ph + '" aria-label="' + label + '" value="' + (val || (val === 0 ? 0 : "")) + '">'; };
+      var fields = function(){   // the boxes, in the unit on screen, keeping what was typed
+        var hi = Math.round(H);
+        fp.querySelector("[data-fflds]").innerHTML = '<div class="lbl"><span>Height</span>' +
+          (cm ? fld("hcm", "cm", H ? Math.round(H * 2.54) : "", "Height") : '<span class="mm-hw">' + fld("ft", "ft", H ? Math.floor(hi / 12) : "", "Feet") + fld("in", "in", H ? hi % 12 : "", "Inches") + '</span>') + '</div>' +
+          (fits ? '<div class="lbl"><span>' + bw + '</span>' + fld("bu", cm ? "cm" : "in", B ? (cm ? Math.round(B * 2.54) : Math.round(B)) : "", bw, true) + '</div>'
+                : '<div class="lbl"><span>Weight (optional)</span>' + fld("wt", cm ? "kg" : "lb", W ? Math.round(cm ? W / 2.2046 : W) : "", "Weight") + '</div>');
+        fp.querySelectorAll(".mm-unit button").forEach(function(b){ b.setAttribute("aria-pressed", String((b.dataset.u === "cm") === cm)); });
+      };
+      var read = function(){
+        var f = fp.querySelector("form").elements;
+        H = cm ? (+f.hcm.value || 0) / 2.54 : (+f.ft.value ? +f.ft.value * 12 + (+f["in"].value || 0) : 0);
+        if (fits) B = (+f.bu.value || 0) / (cm ? 2.54 : 1); else W = (+f.wt.value || 0) * (cm ? 2.2046 : 1);
+      };
+      var best = function(me){   // the size that sits closest to the customer, among those that fit and are in stock
+        var ok = fits.filter(function(f){ return f.left > 0 && window.mmFit.verdict(f, me).ok; });
+        var off = function(f){ return Math.abs(f.chest * 2 / 2.54 - me.b - 16) + Math.abs(me.h - window.mmFit.facts(f).floor - 1); };
+        return ok.sort(function(a, b){ return off(a) - off(b); }).map(function(f){ return f.size; });
+      };
+      var calc = function(look){   // look = a size tapped on the drawing
+        var out = fp.querySelector("[data-fout]"), use = fp.querySelector("[data-fuse]"), hOk = H >= 48 && H <= 90, html = "", dead = false; pick = null;
+        if (!fits) {
+          if (!hOk) html = '<span class="muted">Enter your height to see your size.</span>';
+          else {
+            var h = Math.round(H), idx = 0; chart.forEach(function(r, i){ if (h >= r[1] && h < r[2]) idx = i; });
+            var up = W > MM.HEAVY[store] && idx < chart.length - 1; if (up) idx++;
+            pick = chart[idx][0];
+            html = '<span class="fitp-lbl">Your size</span><b>' + pick + '</b>' + (up ? '<span class="muted small">One size up for comfort across the shoulders.</span>' : '');
+          }
+        } else {
+          var me = hOk && B >= 24 && B <= 71 ? {h: Math.round(H), b: Math.round(B)} : null, l = me ? best(me) : [];
+          pick = look || l[0] || null;
+          var f = pick && fits.filter(function(x){ return x.size === pick; })[0];
+          if (f) { var x = window.mmFit.facts(f), v = me && window.mmFit.verdict(f, me); dead = !(f.left > 0);
+            html = '<span class="fitp-lbl">' + (look && look !== l[0] ? "Size" : "Your size") + '</span><b>' + fesc(pick) + '</b>' + (v ? '<span class="mm-fit-v ' + (v.ok ? "ok" : "no") + '">' + v.text + '</span>' : '') +
+              '<dl class="fitp-m"><div><dt>Best for ' + bw.toLowerCase() + '</dt><dd>' + rng(x.from, x.upTo) + '</dd></div><div><dt>Length</dt><dd>' + len(x.len) + '</dd></div>' + (x.sleeve ? '<div><dt>Sleeve from the neck</dt><dd>' + len(x.sleeve) + '</dd></div>' : '') + '</dl>';
+          } else html = me ? '<span class="muted">No size in this color fits you well. Try another color, or have it made to measure.</span>' : '<span class="muted">Enter your height and ' + bw.toLowerCase() + ', or tap a size to see its real measurements.</span>';
+        }
+        out.innerHTML = html; use.disabled = !pick || dead; use.textContent = pick ? (dead ? "Out of stock" : "Choose size " + pick) : "Choose my size";
+        fp.querySelector("[data-fdraw]").innerHTML = draw(hOk ? H : 0, pick);
       };
       var openFit = function(){
         if (!fp) {
           fp = document.createElement("div"); fp.className = "fitp"; fp.setAttribute("role", "dialog"); fp.setAttribute("aria-modal", "true"); fp.setAttribute("aria-label", "Find my size");
           fp.innerHTML = '<div class="fitp-card"><button type="button" class="bag-x fitp-x" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-            '<div class="fitp-draw" data-fdraw></div><form class="fitp-form"><span class="eyebrow">Mamounia</span><h2>Find my size</h2>' +
-            '<label class="lbl">Height<span class="mm-hw"><input class="field" name="ft" type="number" inputmode="numeric" min="4" max="7" placeholder="ft" aria-label="Feet"><input class="field" name="in" type="number" inputmode="numeric" min="0" max="11" placeholder="in" aria-label="Inches"></span></label>' +
-            '<label class="lbl">Weight in lb (optional)<input class="field" name="lb" type="number" inputmode="numeric" min="60" max="400" placeholder="lb"></label>' +
-            '<div class="fitp-out" data-fout role="status"><span class="muted">Enter your height to see your size.</span></div>' +
-            '<button class="btn" type="submit" data-fuse disabled>Choose my size</button><p class="muted small">A starting guide based on height. Between two sizes or want an exact fit? <a href="custom.html">Have it made to measure</a>.</p></form></div>';
+            '<div class="fitp-draw" data-fdraw></div><form class="fitp-form" novalidate><span class="eyebrow">Mamounia</span><h2>Find my size</h2>' +
+            '<span class="mm-unit fitp-unit" role="group" aria-label="Units"><button type="button" data-u="in">in</button><button type="button" data-u="cm">cm</button></span>' +
+            '<div class="fitp-flds" data-fflds></div><div class="fitp-out" data-fout role="status"></div>' +
+            '<button class="btn" type="submit" data-fuse disabled>Choose my size</button><p class="muted small"><span data-fnote></span> <a href="custom.html">Have it made to measure</a>.</p></form></div>';
           document.body.appendChild(fp);
-          var f = fp.querySelector("form"), out = fp.querySelector("[data-fout]"), use = fp.querySelector("[data-fuse]"), dr = fp.querySelector("[data-fdraw]");
-          var calc = function(){
-            var inches = (+f.ft.value || 0) * 12 + (+f.in.value || 0), lb = +f.lb.value || 0;
-            if (!f.ft.value || inches < 48 || inches > 90) { pickSize = null; use.disabled = true; use.textContent = "Choose my size"; out.innerHTML = '<span class="muted">Enter your height to see your size.</span>'; dr.innerHTML = draw(0, -1); return; }
-            var idx = 0; chart.forEach(function(r, i){ if (inches >= r[1] && inches < r[2]) idx = i; });
-            var up = lb && lb > MM.HEAVY[store] && idx < chart.length - 1; if (up) idx++;
-            pickSize = chart[idx][0]; use.disabled = false; use.textContent = "Choose size " + pickSize;
-            out.innerHTML = '<span class="fitp-lbl">Your size</span><b>' + pickSize + '</b>' + (up ? '<span class="muted small">One size up for comfort across the shoulders.</span>' : '');
-            dr.innerHTML = draw(inches, idx);
-          };
-          f.addEventListener("input", calc);
-          f.addEventListener("submit", function(e){ e.preventDefault(); if (!pickSize) return;
-            var hit = null; pp.querySelectorAll(".sizes button").forEach(function(b){ if (b.textContent === pickSize) hit = b; });
+          var f = fp.querySelector("form");
+          f.addEventListener("input", function(){ read(); calc(); });
+          f.addEventListener("submit", function(e){ e.preventDefault(); if (!pick || fp.querySelector("[data-fuse]").disabled) return;
+            if (fits && H >= 48 && H <= 90 && B >= 24 && B <= 71) window.mmFit.set(Math.round(H), Math.round(B));   // remembered on this device for the "Fits you" marks
+            var hit = null; pp.querySelectorAll(".sizes button").forEach(function(b){ if (b.textContent === pick) hit = b; });
             var msgEl = pp.querySelector("[data-size-msg]");
-            if (hit && !hit.disabled) hit.click(); else if (hit) { if (msgEl) msgEl.textContent = "Size " + pickSize + " is sold out right now."; }
-            else if (msgEl) msgEl.textContent = "This piece doesn't come in " + pickSize + ". Pick the closest size, or have it made to measure.";
+            if (hit && !hit.disabled) hit.click(); else if (hit) { if (msgEl) msgEl.textContent = "Size " + pick + " is sold out right now."; }
+            else if (msgEl) msgEl.textContent = "This piece doesn't come in " + pick + ". Pick the closest size, or have it made to measure.";
             closeFit(); });
-          fp.addEventListener("click", function(e){ if (e.target === fp || e.target.closest(".fitp-x")) closeFit(); });
+          fp.addEventListener("click", function(e){
+            if (e.target === fp || e.target.closest(".fitp-x")) return closeFit();
+            var u = e.target.closest(".mm-unit button"), s = e.target.closest("[data-fsize]");
+            if (u && (u.dataset.u === "cm") !== cm) { var keep = pick; cm = !cm; fields(); calc(fits ? keep : null); }
+            if (s) calc(s.getAttribute("data-fsize"));
+          });
           document.addEventListener("keydown", function(e){ if (e.key === "Escape" && fp.classList.contains("open")) closeFit(); });
-          calc();
         }
+        fits = window.__mmFits ? window.__mmFits() : null; if (fits && !fits.length) fits = null;
+        try { cm = localStorage.getItem("mm-unit") === "cm"; } catch(e){}
+        var saved = fits && window.mmFit.me(); if (saved && !H) { H = saved.h; B = saved.b; }
+        fp.querySelector("[data-fnote]").textContent = fits ? "Every piece is measured by hand. Want an exact fit?" : "A starting guide based on height. Between two sizes or want an exact fit?";
+        fields(); calc();
         void fp.offsetWidth; fp.classList.add("open"); document.body.classList.add("fitp-open");
         setTimeout(function(){ fp.querySelector("input").focus({preventScroll: true}); }, 80);
       };
       var closeFit = function(){ fp.classList.remove("open"); document.body.classList.remove("fitp-open"); fitBtn.focus({preventScroll: true}); };
-      fitBtn.addEventListener("click", function(){   // measured pieces: "Find my size" opens the fit box (it stays closed until then)
-        if (!window.__mmFitOpen || !window.__mmFitOpen()) return openFit();
-        var mb = document.querySelector(".mm-fit"); mb.scrollIntoView({block: "center", behavior: "smooth"});
-        var fi = mb.querySelector("input"); if (fi) setTimeout(function(){ fi.focus({preventScroll: true}); }, 350);
-      });
+      fitBtn.addEventListener("click", openFit);
     }
   }
 

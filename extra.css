@@ -583,6 +583,11 @@ body.fitp-open{overflow:hidden}
 .fitp-out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:56px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .fitp-lbl{font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-ink)}
 .fitp-out b{font-family:var(--display);font-size:40px;line-height:1;color:var(--primary)}
+.fitp-unit{align-self:flex-start;margin:0;border-radius:0}.fitp-unit button{border-radius:0}
+.fitp-flds{display:flex;flex-direction:column;gap:14px}
+.fitp-m{flex-basis:100%;display:flex;flex-direction:column;gap:5px;margin:0;font-size:14px}
+.fitp-m div{display:flex;justify-content:space-between;gap:12px}.fitp-m dt{color:var(--muted)}.fitp-m dd{margin:0;font-weight:600}
+.fitp-draw .fr{cursor:pointer}.fitp-draw .fr .ft{font-size:11.5px;letter-spacing:.02em}.fitp-out .mm-fit-v{margin:0;border-radius:0}.fitp-draw .fr:hover .fb:not(.on){fill:var(--soft)}.fitp-draw .fr.out{opacity:.45}
 .fitp-form .btn:disabled{opacity:.45;cursor:not-allowed}
 .fitp-form .small{font-size:13px;margin:0}
 @media (max-width:640px){.fitp-card{grid-template-columns:1fr}.fitp-draw{padding:18px}.fitp-draw svg{max-width:210px}.fitp-form{padding:22px 20px}}
@@ -895,20 +900,9 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 /* Measured sizes: fit box on the product page, "Fits you" on cards */
 .sizes button.fits{box-shadow:inset 0 0 0 2px #2f6b3a}
 .sizes button.fits::after{content:" ✓";color:#2f6b3a;font-weight:700}
-.mm-fit{margin:10px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--field-radius,12px);background:var(--surface,#fff);font-size:14px;display:flex;flex-direction:column;gap:8px}
-.mm-fit[hidden]{display:none}
-.mm-fit-size ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
-.mm-fit-size ul b{color:var(--ink,inherit)}
-.mm-fit-v{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.mm-fit-v{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:0;font-size:12px;font-weight:600}
 .mm-fit-v.ok{background:#EEF4EE;color:#2f6b3a}
 .mm-fit-v.no{background:#FBEFE6;color:#9a4a12}
-.mm-fit-hint,.mm-fit-me{margin:0;color:var(--muted)}
-.mm-fit-me b{color:#2f6b3a}
-.mm-fit-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.mm-fit-q{font-weight:600;color:var(--primary);flex-basis:100%}
-.mm-fit-form input{width:58px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
-.mm-fit-err{color:#B3261E;font-size:13px;flex-basis:100%}
-.mm-fit-err:empty{display:none}
 .linkish{background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;cursor:pointer;font:inherit}
 .fit-tag{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;color:#2f6b3a}
 
@@ -974,8 +968,6 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
   .gallery{gap:10px}
   .gallery .thumbs img{height:auto;aspect-ratio:3/4}
   .gallery .thumbs .ph{height:auto;aspect-ratio:3/4}
-  .mm-fit{padding:10px 12px;font-size:13.5px}
-  .mm-fit-form input{width:52px}
   .sizes button{padding:9px 12px;font-size:13px}
   /* the 10% off tab becomes a small round button so it doesn't cover the clothes */
   .nl-tab{font-size:0!important;width:46px;height:46px;padding:0!important;border-radius:50%!important;justify-content:center;left:12px!important;bottom:12px!important}
@@ -985,8 +977,6 @@ html.mm-is-locked,html.mm-is-locked body{overflow:hidden!important}
 .mm-onesize{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .fit-open[hidden]{display:none}
 
-.mm-fit{position:relative}
-.mm-fit-x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:15px;color:var(--muted);cursor:pointer;padding:4px}
 
 .mm-tags{align-items:center}
 .mm-tags .mm-tag-badge{margin:0!important;align-self:center}
@@ -1527,7 +1517,6 @@ html.th .hero .btn:not(.light):not(.ghost){background:var(--th-gold)!important;b
 .mm-unit button[aria-pressed="true"]{background:var(--ink,#2a1f1a);color:var(--accent,#b8924a)}
 .mm-sg.u-is-in .u-cm,.mm-sg.u-is-cm .u-in{display:none}
 
-.mm-fit-unit{margin:0 6px 0 0;vertical-align:middle}
 
 /* ===== Collections (Ramadan, Eid...): the collection page top in its own colors ===== */
 html body[data-store] .coll-head.mm-occ.mm-occ{background:var(--oc-bg) var(--oc-pat) 0 0/80px 80px!important;border-bottom:3px solid var(--oc-gold)!important}
