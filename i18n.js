@@ -2,6 +2,20 @@
    Each row is [English, Arabic, Urdu]. To change wording, edit the row.
    Text that is not in this list stays in English. Legal pages stay in English (see note). */
 var MM_ROWS = [
+  ["off the jabador", "خصم على الجبادور", "جبادور پر رعایت"],
+  ["Because you're getting the Sha'ra djellaba.", "لأنك اخترت جلابة الشعرة.", "کیونکہ آپ شعرہ جلابہ لے رہے ہیں۔"],
+  ["When you get it with its Sha'ra djellaba.", "عند شرائه مع جلابة الشعرة التي تناسبه.", "جب آپ اسے اس کے شعرہ جلابہ کے ساتھ لیں۔"],
+  ["Your jabador", "جبادورك", "آپ کا جبادور"],
+  ["Jabador size", "مقاس الجبادور", "جبادور کا سائز"],
+  ["Djellaba size", "مقاس الجلابة", "جلابہ کا سائز"],
+  ["Add both to bag", "أضف القطعتين إلى السلّة", "دونوں بیگ میں ڈالیں"],
+  ["Add the jabador", "أضف الجبادور", "جبادور شامل کریں"],
+  ["Add the djellaba", "أضف الجلابة", "جلابہ شامل کریں"],
+  ["Choose your djellaba size above first.", "اختر مقاس الجلابة في الأعلى أولًا.", "پہلے اوپر جلابہ کا سائز منتخب کریں۔"],
+  ["Choose your jabador size above first.", "اختر مقاس الجبادور في الأعلى أولًا.", "پہلے اوپر جبادور کا سائز منتخب کریں۔"],
+  ["Choose the jabador size.", "اختر مقاس الجبادور.", "جبادور کا سائز منتخب کریں۔"],
+  ["Choose the djellaba size.", "اختر مقاس الجلابة.", "جلابہ کا سائز منتخب کریں۔"],
+  ["off with your djellaba", "خصم مع جلابتك", "رعایت آپ کے جلابہ کے ساتھ"],
   ["One size", "مقاس واحد", "ایک سائز"],
   ["Djellaba season in DFW. Ramadan begins in about", "موسم الجلابة في دالاس. يبدأ رمضان بعد حوالي", "ڈی ایف ڈبلیو میں جلابہ کا موسم۔ رمضان تقریباً"],
   ["days.", "يومًا.", "دن میں شروع ہو رہا ہے۔"],

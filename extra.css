@@ -1663,3 +1663,42 @@ html body[data-store] .coll-head.mm-head-photo.mm-head-photo .mm-ar{color:#E7C97
 .announce.has-strip .switch-store,html[dir="rtl"] .announce.has-strip .switch-store{position:static;flex:none;margin:4px 24px}
 @media (max-width:760px){.mm-ms::after{margin:0 18px}.mm-strip{padding:7px 0}}
 @media (prefers-reduced-motion:reduce){.mm-mq.go{animation:none}}
+
+/* ---------- Men's set offer: jabador with a Sha'ra djellaba ---------- */
+.mm-set{margin:18px 0 6px;border:1px solid var(--accent);background:linear-gradient(180deg,rgba(201,162,74,.13),rgba(201,162,74,.03));position:relative;padding:18px;color:var(--ink)}
+.mm-set::before{content:"";position:absolute;inset:4px;border:1px solid rgba(201,162,74,.35);pointer-events:none}
+.mm-set>*{position:relative}
+.mm-set p{margin:0}
+.mm-set-off{display:inline-flex;gap:7px;align-items:baseline;font-family:var(--display);font-size:25px;line-height:1.15;color:var(--primary)}
+.mm-set-off b{font-weight:600}
+.mm-set-h p{font-size:14.5px;color:var(--muted);margin-top:3px}
+.mm-set-b{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;margin:14px 0}
+.mm-set-ph{display:block;aspect-ratio:3/4;overflow:hidden;background:rgba(0,0,0,.05)}
+.mm-set-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.mm-set-t{display:grid;gap:5px;min-width:0}
+.mm-set-n{font-family:var(--display);font-size:20px;line-height:1.2;color:var(--ink);text-decoration:none}
+.mm-set-n:hover{text-decoration:underline;text-underline-offset:4px}
+.mm-set-t em{font-style:normal;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.mm-set-t em .sw{width:14px;height:14px;flex:none;pointer-events:none}
+.mm-set s.was,.bag-item s.was,.cart-item s.was{color:#8A7D72;font-weight:400;text-decoration-thickness:1px}
+.mm-set .now{font-weight:500;font-size:17px;color:var(--primary)}
+.mm-set-you{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0 2px;font-size:14.5px}
+.mm-set-z{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px;font-size:13.5px;color:var(--muted)}
+.mm-set-z span{margin-inline-end:4px}
+.mm-set-z button{min-width:46px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:400 14.5px Jost,sans-serif;letter-spacing:.05em;cursor:pointer;border-radius:0}
+.mm-set-z button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#FBF5EA}
+.mm-set-z button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.mm-set-go{width:100%}
+.mm-set .mm-set-msg{color:#B3261E;font-size:13.5px;margin-top:8px}
+.mm-set-msg:empty{display:none}
+.mm-set-note{display:block;font-size:13px;color:var(--primary);margin-top:3px}
+.mm-set-note b{font-weight:500}
+.bag .mm-set{margin:14px 0 0;padding:13px 14px}
+.bag .mm-set-off{font-size:21px}.bag .mm-set-h p{font-size:13.5px;margin-top:1px}
+.bag .mm-set-b{grid-template-columns:58px minmax(0,1fr);gap:12px;margin:10px 0}
+.bag .mm-set-n{font-size:17px}.bag .mm-set-t{gap:2px}
+.bag .mm-set-you{padding:7px 0 0}
+.bag .mm-set-f{display:flex;gap:8px;align-items:stretch}
+.bag .mm-set-z{margin:0;flex:none;gap:6px;flex-wrap:nowrap}.bag .mm-set-z>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bag .mm-set-z button{min-width:42px;padding:0 6px}
+.bag .mm-set-go{flex:1;width:auto;min-height:44px;padding:8px 10px;font-size:12.5px;letter-spacing:.06em}

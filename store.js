@@ -55,6 +55,66 @@
   function priceHtml(p, v){ var now = unitOf(p, v), was = wasOf(p, v); return was && now && was > now ? '<s class="was">' + money(was) + '</s> <span class="now">' + money(now) + '</span>' + dealTag() : money(now); }
   function unitFor(p, color){ return unitOf(p, vlist(p) ? vfind(p, color) : null); }
   window.mmUnitFor = unitFor;
+  /* ---------- Men's set: a jabador with a Sha'ra djellaba is $10 off (one jabador per djellaba) ----------
+     The amount is in the admin (Marketing > Codes); the server takes the same amount off at checkout. */
+  function setAmt(){ var a = (window.MM_SETTINGS || {}).bundle_jab; a = a === "" || a == null ? 10 : parseFloat(a); return store === "men" && a > 0 ? a : 0; }
+  function isSha(p){ return !!p && p.cat === "djellaba" && /^sha/i.test(p.fabric || ""); }
+  function isJab(p){ return !!p && p.cat === "jabador"; }
+  // off: total taken off; by[i]: how many pieces of bag line i get it; dj / jab: pieces still without their match
+  function setCalc(c){
+    var amt = setAmt(), r = {amt: amt, off: 0, by: {}, dj: [], jab: []}; if (!amt) return r;
+    var n = 0; c.forEach(function(it){ if (isSha(find(it.id))) n += it.qty; });
+    var used = 0;
+    c.forEach(function(it, i){ var p = find(it.id); if (!isJab(p) || !(unitFor(p, it.color) > amt)) return; var k = Math.min(it.qty, n - used); if (k > 0) { r.by[i] = k; used += k; r.off += k * amt; } if (it.qty > k) r.jab.push(it); });
+    var left = used; c.forEach(function(it){ if (!isSha(find(it.id))) return; var k = Math.min(it.qty, left); left -= k; if (it.qty > k) r.dj.push(it); });
+    r.off = Math.round(r.off * 100) / 100; return r;
+  }
+  window.mmSetOff = function(){ return setCalc(readCart()).off; };
+  function inStock(p, v){ return !!p && !p.hidden && !p.soldOut && !p.preorder && p.price && !(v && v.soldOut); }
+  // the other half of the set, in the matching color: jabador for a Sha'ra djellaba, Sha'ra djellaba for a jabador
+  function setMate(p, v){
+    if (!setAmt() || (!isSha(p) && !isJab(p))) return null; var hit = null, any = null;
+    if (isSha(p)) {
+      var o = overOf(v) || trimFor(p, v); if (o && isJab(o.p) && inStock(o.p, o.v)) return o;
+      items.forEach(function(q){ if (!hit && isJab(q) && !trimmed(q) && inStock(q, (vlist(q) || [])[0])) hit = {p: q, v: (vlist(q) || [])[0] || null}; }); return hit;
+    }
+    items.forEach(function(q){ if (!isSha(q)) return; (vlist(q) || [null]).forEach(function(w){ if (!inStock(q, w)) return; var h = w && (overOf(w) || trimFor(q, w)); if (!any && !(h && trimmed(h.p))) any = {p: q, v: w};
+      if (!hit && h && h.p.id === p.id && (!v || !h.v || h.v.name === v.name)) hit = {p: q, v: w}; }); });
+    return hit || any;
+  }
+  function setSizes(x){ var l = (x.v && x.v.sizesLeft) || x.p.sizesLeft, z = x.p.sizes || (l ? Object.keys(l) : ["S", "M", "L", "XL", "XXL"]); return z.map(function(s){ return {s: s, out: !!l && !(l[s] > 0)}; }); }
+  // The card. where: "page" (adds both pieces) or "bag" (adds the missing one)
+  function setCard(p, v, where){
+    var x = setMate(p, v); if (!x) return ""; var amt = setAmt(), jabIsMate = isJab(x.p), j = jabIsMate ? x : {p: p, v: v}, was = unitOf(j.p, j.v); if (!(was > amt)) return "";
+    var im = photo(x.p, 0, x.v), url = "product.html?id=" + encodeURIComponent(x.p.id) + (x.v ? "&color=" + encodeURIComponent(x.v.name) : "");
+    var jp = '<s class="was">' + money(was) + '</s> <b class="now">' + money(was - amt) + '</b>', sz = setSizes(x);
+    return '<section class="mm-set" data-set data-id="' + esc(x.p.id) + '" data-color="' + esc(x.v ? x.v.name : "") + '" data-where="' + where + '" aria-label="Set offer">' +
+      '<div class="mm-set-h"><span class="mm-set-off"><b>' + money(amt) + '</b> <span>off the jabador</span></span><p>' + (jabIsMate ? "Because you're getting the Sha'ra djellaba." : "When you get it with its Sha'ra djellaba.") + '</p></div>' +
+      '<div class="mm-set-b"><a class="mm-set-ph" href="' + url + '" tabindex="-1" aria-hidden="true">' + (im ? '<img src="' + im + '" alt="">' : "") + '</a><div class="mm-set-t"><a class="mm-set-n" href="' + url + '">' + esc(x.p.name) + '</a>' +
+      (x.v ? '<em><i class="sw" style="' + swStyle(x.v) + '"></i><span>' + esc(x.v.name) + '</span></em>' : "") +
+      (jabIsMate ? '<span class="mm-set-p">' + jp + '</span>' : '<span class="mm-set-p"><b class="now">' + money(unitOf(x.p, x.v)) + '</b></span>') + '</div></div>' +
+      (jabIsMate ? "" : '<p class="mm-set-you"><span>Your jabador</span> <span>' + jp + '</span></p>') +
+      '<div class="mm-set-f"><div class="mm-set-z" role="group" aria-label="Size"><span>' + (jabIsMate ? "Jabador size" : "Djellaba size") + '</span>' + sz.map(function(z){ return '<button type="button" data-sz="' + esc(z.s) + '" aria-pressed="' + (sz.length === 1 && !z.out) + '"' + (z.out ? ' disabled title="Out of stock"' : "") + '>' + esc(z.s) + '</button>'; }).join("") + '</div>' +
+      '<button type="button" class="btn mm-set-go" data-set-add>' + (where === "page" ? "Add both to bag" : jabIsMate ? "Add the jabador" : "Add the djellaba") + '</button></div><p class="mm-set-msg" role="alert"></p></section>';
+  }
+  function putIn(c, id, size, color){ var hit = null; c.forEach(function(it){ if (it.id === id && it.size === size && it.color === color) hit = it; }); if (hit) hit.qty++; else c.push({id: id, size: size, color: color, qty: 1}); }
+  document.addEventListener("click", function(e){
+    var box = e.target.closest && e.target.closest("[data-set]"); if (!box) return;
+    var z = e.target.closest("[data-sz]"), msg = box.querySelector(".mm-set-msg");
+    if (z) { box.querySelectorAll("[data-sz]").forEach(function(b){ b.setAttribute("aria-pressed", b === z ? "true" : "false"); }); msg.textContent = ""; return; }
+    if (!e.target.closest("[data-set-add]")) return;
+    var pick = box.querySelector('[data-sz][aria-pressed="true"]'), mateJab = isJab(find(box.getAttribute("data-id"))), page = box.getAttribute("data-where") === "page", main = page && window.__mmPick ? window.__mmPick() : null;
+    if (page && !(main && main.size)) { msg.textContent = mateJab ? "Choose your djellaba size above first." : "Choose your jabador size above first."; var ms = document.querySelector("[data-size-msg]"), sb = document.querySelector("[data-product] .sizes"); if (ms) ms.textContent = "Please choose a size."; if (sb) sb.scrollIntoView({block: "center", behavior: "smooth"}); return; }
+    if (!pick) { msg.textContent = mateJab ? "Choose the jabador size." : "Choose the djellaba size."; return; }
+    var c = readCart(), id = box.getAttribute("data-id"), col = box.getAttribute("data-color"), s = pick.getAttribute("data-sz");
+    if (main) putIn(c, main.id, main.size, main.color); putIn(c, id, s, col); writeCart(c);
+    if (cartBox) renderCart(); else window.mmOpenBag(id + "|" + s + "|" + col);
+  });
+  // one bag line's price, with the set price when it applies
+  function linePrice(it, i, sc, u){ if (u == null) return money(null); var k = sc.by[i]; return k ? '<s class="was">' + money(u * it.qty) + '</s> ' + money(u * it.qty - k * sc.amt) : money(u * it.qty); }
+  function lineNote(i, sc){ return sc.by[i] ? '<span class="mm-set-note"><b>' + money(sc.by[i] * sc.amt) + '</b> <span>off with your djellaba</span></span>' : ""; }
+  // what to offer in the bag: the piece missing from a set
+  function setForBag(c, sc){ var it = sc.dj[0] || sc.jab[0]; if (!it || !setAmt()) return ""; var p = find(it.id); return p ? setCard(p, vlist(p) ? vfind(p, it.color) : null, "bag") : ""; }
   window.mmPriceHtml = priceHtml;
   function money(n){ return n == null ? "Price on request" : "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
   function find(id){ for (var i=0;i<items.length;i++) if (items[i].id===id) return items[i]; return null; }
@@ -582,6 +642,15 @@
       if (window.mmOpenBag) window.mmOpenBag(p.id + "|" + size + "|" + color);
       else { var t = document.querySelector(".toast"); t.classList.add("show"); clearTimeout(window.__tt); window.__tt = setTimeout(function(){ t.classList.remove("show"); }, 3500); }
     });
+    // The set offer sits right under "Add to bag" and follows the chosen color
+    window.__mmPick = function(){ return {id: p.id, size: size, color: vsP ? curV.name : ((p.colors || []).length ? sel.value : "")}; };
+    function setBox(){
+      var old = pp.querySelector("[data-set]"), ab = pp.querySelector("[data-add]"), h = inStock(p, curV) ? setCard(p, curV, "page") : ""; if (old) old.remove();
+      if (h && ab) ab.insertAdjacentHTML("afterend", h); return h ? setMate(p, curV) : null;
+    }
+    // other parts of the page add their own buttons under "Add to bag" later: keep the offer first
+    function setFirst(){ var ab = pp.querySelector("[data-add]"), bx = pp.querySelector("[data-set]"); if (ab && bx && ab.nextElementSibling !== bx) ab.parentNode.insertBefore(bx, ab.nextSibling); }
+    [0, 400, 1200].forEach(function(t){ setTimeout(setFirst, t); });
     // "Wear it with": a small card under the photos. The match for the color on screen comes first, in its own color.
     function wearList(){
       var out = [], used = {}, add = function(q, v){ if (q && q.id !== p.id && !used[q.id] && !q.hidden && !q.soldOut && q.price && !(v && v.soldOut)) { used[q.id] = 1; out.push({p: q, v: v || (vlist(q) || [])[0] || null}); } };
@@ -602,13 +671,13 @@
       return out.slice(0, 3);
     }
     function wearBox(){
-      var gal = pp.querySelector(".gallery"), col = pp.querySelector(".pcol"), box = pp.querySelector("[data-wear]"), l = wearList();
+      var gal = pp.querySelector(".gallery"), col = pp.querySelector(".pcol"), box = pp.querySelector("[data-wear]"), l0 = wearList(), so = setBox(), l = so ? l0.filter(function(x){ return x.p.id !== so.p.id; }) : l0;
       if (gal && !col) { col = document.createElement("div"); col.className = "pcol"; gal.parentNode.insertBefore(col, gal); col.appendChild(gal); }
-      if (!l.length) { if (box) box.remove(); return l; }
+      if (!l.length) { if (box) box.remove(); return l0; }
       if (!box && col) { box = document.createElement("aside"); box.className = "mm-wear"; box.setAttribute("data-wear", ""); box.setAttribute("aria-label", "Wear it with"); col.appendChild(box); }
       if (box) box.innerHTML = '<div class="mm-wear-h"><span>Wear it with</span></div><div class="mm-wear-l">' + l.map(function(x){ var im = photo(x.p, 0, x.v);
         return '<a class="mm-wear-i" href="product.html?id=' + encodeURIComponent(x.p.id) + (x.v ? "&color=" + encodeURIComponent(x.v.name) : "") + '"><span class="mm-wear-ph">' + (im ? '<img src="' + im + '" alt="" loading="lazy">' : "") + '</span><span class="mm-wear-t"><b>' + esc(x.p.name) + '</b>' + (x.v ? '<em><i class="sw" style="' + swStyle(x.v) + '"></i><span>' + esc(x.v.name) + '</span></em>' : "") + '<span class="price">' + priceHtml(x.p, x.v) + '</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>'; }).join("") + '</div>';
-      return l;
+      return l0;
     }
     function overLine(){ var box = pp.querySelector("[data-over]"), o = overOf(curV); if (!o) { if (box) box.remove(); return; }
       if (!box) { box = document.createElement("p"); box.className = "mm-over"; box.setAttribute("data-over", ""); colBox.appendChild(box); }
@@ -642,16 +711,18 @@
     if (!c.length) {
       cartBox.innerHTML = '<div class="empty">Your bag is empty. <a href="shop.html">Start shopping</a></div>';
     } else {
+      var sc0 = setCalc(c);
       cartBox.innerHTML = c.map(function(it, i){
         var p = find(it.id) || {name:"Item", price:null};
         var cv = vlist(p) ? vfind(p, it.color) : undefined, cimg = photo(p, 0, cv);
-        return '<div class="cart-item">' + (cimg ? '<img class="pimg cart-img" src="' + cimg + '" alt="">' : '<div class="ph">Photo</div>') + '<div class="grow"><h3>' + esc(p.name) + '</h3><span class="muted">Size ' + esc(it.size) + (it.color ? ' · ' + esc(it.color) : '') + '</span><br><button class="remove" data-rm="' + i + '">Remove</button></div>' +
+        return '<div class="cart-item">' + (cimg ? '<img class="pimg cart-img" src="' + cimg + '" alt="">' : '<div class="ph">Photo</div>') + '<div class="grow"><h3>' + esc(p.name) + '</h3><span class="muted">Size ' + esc(it.size) + (it.color ? ' · ' + esc(it.color) : '') + '</span>' + lineNote(i, sc0) + '<br><button class="remove" data-rm="' + i + '">Remove</button></div>' +
           '<div class="qty"><button aria-label="Less" data-dec="' + i + '">−</button><span>' + it.qty + '</span><button aria-label="More" data-inc="' + i + '">+</button></div>' +
-          '<strong style="min-width:90px;text-align:right">' + money(unitFor(p, it.color) == null ? null : unitFor(p, it.color) * it.qty) + '</strong></div>';
-      }).join("");
+          '<strong style="min-width:90px;text-align:right">' + linePrice(it, i, sc0, unitFor(p, it.color)) + '</strong></div>';
+      }).join("") + setForBag(c, sc0);
     }
     var total = 0, known = true;
     c.forEach(function(it){ var p = find(it.id), u = p ? unitFor(p, it.color) : null; if (u == null) known = false; else total += u * it.qty; });
+    total = Math.round((total - setCalc(c).off) * 100) / 100;
     document.querySelector("[data-subtotal]").textContent = c.length ? (known ? money(total) : "—") : "$0";
     var sumEl = document.querySelector(".cart .summary"), fsEl = sumEl && sumEl.querySelector(".mm-fs-wrap");
     if (sumEl && !fsEl) { fsEl = document.createElement("div"); fsEl.className = "mm-fs-wrap"; sumEl.insertBefore(fsEl, sumEl.firstChild.nextSibling); }
@@ -759,7 +830,7 @@
       foot.innerHTML = ""; foot.hidden = true; return;
     }
     foot.hidden = false;
-    var total = 0, known = true;
+    var total = 0, known = true, sc = setCalc(c), offer = setForBag(c, sc);
     body.innerHTML = '<ul class="bag-list">' + c.map(function(it, i){
       var p = find(it.id) || {name: "Item", price: null};
       var cv = vlist(p) ? vfind(p, it.color) : undefined, img = photo(p, 0, cv);
@@ -767,17 +838,19 @@
       var key = it.id + "|" + it.size + "|" + it.color;
       return '<li class="bag-item' + (key === flashKey ? " new" : "") + '" data-row="' + i + '" style="--d:' + (i * 60) + 'ms">' +
         '<a class="bag-img" href="product.html?id=' + encodeURIComponent(p.id || it.id) + (it.color ? "&color=" + encodeURIComponent(it.color) : "") + '">' + (img ? '<img src="' + img + '" alt="">' : '<span class="ph"></span>') + '</a>' +
-        '<div class="bag-info"><h3>' + esc(p.name) + '</h3><span class="bag-meta">Size ' + esc(it.size) + (it.color ? ' · ' + esc(it.color) : '') + '</span>' +
+        '<div class="bag-info"><h3>' + esc(p.name) + '</h3><span class="bag-meta">Size ' + esc(it.size) + (it.color ? ' · ' + esc(it.color) : '') + '</span>' + lineNote(i, sc) +
         '<div class="bag-row"><div class="bag-qty"><button type="button" data-bdec="' + i + '" aria-label="One less">−</button><span aria-live="polite">' + it.qty + '</span><button type="button" data-binc="' + i + '" aria-label="One more">+</button></div>' +
-        '<strong>' + money(u == null ? null : u * it.qty) + '</strong></div>' +
+        '<strong>' + linePrice(it, i, sc, u) + '</strong></div>' +
         '<button type="button" class="bag-rm" data-brm="' + i + '">Remove</button></div></li>';
-    }).join("") + '</ul>';
+    }).join("") + '</ul>' + offer;
+    total = Math.round((total - sc.off) * 100) / 100;
     // complete the look: pieces not already in the bag
     var inBag = c.map(function(it){ return it.id; }), recs = [];
     c.forEach(function(it){ var bp = items.filter(function(q){ return q.id === it.id; })[0]; if (!bp) return; var bv = (vlist(bp) || []).filter(function(v){ return v.name === it.color; })[0], tm = bp.cat === "djellaba" ? trimFor(bp, bv) : null, l = lookFor(bp, 9).filter(function(x){ return !trimmed(x); });
       if (tm) l = [Object.assign({}, tm.p, {variants: [tm.v]})]; else if (bp.cat === "djellaba" && !l.some(function(x){ return x.cat === "jabador"; })) { var pj = items.filter(function(x){ return x.cat === "jabador" && !trimmed(x) && !x.hidden && !x.soldOut && x.price; })[0]; if (pj) l.unshift(pj); }
       l.forEach(function(x){ if (inBag.indexOf(x.id) < 0 && !recs.some(function(r){ return r.id === x.id; })) recs.push(x); }); });
     if (!recs.length) recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut && !trimmed(p); });
+    if (offer) { var oid = (offer.match(/data-id="([^"]+)"/) || [])[1]; recs = recs.filter(function(r){ return r.id !== oid; }); }
     recs = recs.slice(0, 2);
     if (recs.length) body.innerHTML += '<div class="bag-recs"><span class="bag-eyebrow">Complete the look</span><div class="bag-rec-row">' + recs.map(recCard).join("") + '</div></div>';
     foot.innerHTML = fsBar(known ? total : null) + '<div class="bag-sub"><span>Subtotal</span><strong>' + (known ? money(total) : "—") + '</strong></div>' +
