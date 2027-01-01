@@ -2,6 +2,7 @@
    Each row is [English, Arabic, Urdu]. To change wording, edit the row.
    Text that is not in this list stays in English. Legal pages stay in English (see note). */
 var MM_ROWS = [
+  ["Start with your height, then check your chest. Between two sizes, take the larger one.", "ابدأ بطولك، ثم راجع مقاس صدرك. وإن كنت بين مقاسين فاختر الأكبر.", "پہلے اپنا قد دیکھیں، پھر سینہ۔ اگر دو سائز کے درمیان ہوں تو بڑا لیں۔"],
   ["off the jabador", "خصم على الجبادور", "جبادور پر رعایت"],
   ["Because you're getting the Sha'ra djellaba.", "لأنك اخترت جلابة الشعرة.", "کیونکہ آپ شعرہ جلابہ لے رہے ہیں۔"],
   ["When you get it with its Sha'ra djellaba.", "عند شرائه مع جلابة الشعرة التي تناسبه.", "جب آپ اسے اس کے شعرہ جلابہ کے ساتھ لیں۔"],
