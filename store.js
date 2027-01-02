@@ -71,21 +71,27 @@
   }
   window.mmSetOff = function(){ return setCalc(readCart()).off; };
   function inStock(p, v){ return !!p && !p.hidden && !p.soldOut && !p.preorder && p.price && !(v && v.soldOut); }
-  // the other half of the set, in the matching color: jabador for a Sha'ra djellaba, Sha'ra djellaba for a jabador
-  function setMate(p, v){
-    if (!setAmt() || (!isSha(p) && !isJab(p))) return null; var hit = null, any = null;
+  // the other half of the set, in the matching color AND the same size: jabador for a Sha'ra djellaba, Sha'ra djellaba for a jabador.
+  // Before a size is picked it has to share at least one size with the piece. If its own color has no such size left, the plain jabador takes over.
+  function hasSize(x, s){ var l = (x.v && x.v.sizesLeft) || x.p.sizesLeft; return !l || l[s] > 0; }
+  function mateOf(p, v, size){
+    if (!isSha(p) && !isJab(p)) return null;
+    var l = (v && v.sizesLeft) || p.sizesLeft, want = size ? [size] : l ? Object.keys(l).filter(function(s){ return l[s] > 0; }) : [];
+    function fits(x){ return !want.length || want.some(function(s){ return hasSize(x, s); }); }
+    var hit = null, any = null, last = null;
     if (isSha(p)) {
-      var o = overOf(v) || trimFor(p, v); if (o && isJab(o.p) && inStock(o.p, o.v)) return o;
-      items.forEach(function(q){ if (!hit && isJab(q) && !trimmed(q) && inStock(q, (vlist(q) || [])[0])) hit = {p: q, v: (vlist(q) || [])[0] || null}; }); return hit;
+      var o = overOf(v) || trimFor(p, v); if (o && isJab(o.p) && inStock(o.p, o.v) && fits(o)) return o;
+      items.forEach(function(q){ if (!isJab(q) || trimmed(q)) return; (vlist(q) || [null]).forEach(function(w){ var x = {p: q, v: w}; if (!hit && inStock(q, w) && fits(x)) hit = x; }); }); return hit;
     }
-    items.forEach(function(q){ if (!isSha(q)) return; (vlist(q) || [null]).forEach(function(w){ if (!inStock(q, w)) return; var h = w && (overOf(w) || trimFor(q, w)); if (!any && !(h && trimmed(h.p))) any = {p: q, v: w};
-      if (!hit && h && h.p.id === p.id && (!v || !h.v || h.v.name === v.name)) hit = {p: q, v: w}; }); });
-    return hit || any;
+    items.forEach(function(q){ if (!isSha(q)) return; (vlist(q) || [null]).forEach(function(w){ var x = {p: q, v: w}; if (!inStock(q, w) || !fits(x)) return; if (!last) last = x; var h = w && (overOf(w) || trimFor(q, w)); if (!any && !(h && trimmed(h.p))) any = x;
+      if (!hit && h && h.p.id === p.id && (!v || !h.v || h.v.name === v.name)) hit = x; }); });
+    return hit || any || last;
   }
+  function setMate(p, v, size){ return setAmt() ? mateOf(p, v, size) : null; }
   function setSizes(x){ var l = (x.v && x.v.sizesLeft) || x.p.sizesLeft, z = x.p.sizes || (l ? Object.keys(l) : ["S", "M", "L", "XL", "XXL"]); return z.map(function(s){ return {s: s, out: !!l && !(l[s] > 0)}; }); }
   // The card. where: "page" (adds both pieces) or "bag" (adds the missing one)
-  function setCard(p, v, where){
-    var x = setMate(p, v); if (!x) return ""; var amt = setAmt(), jabIsMate = isJab(x.p), j = jabIsMate ? x : {p: p, v: v}, was = unitOf(j.p, j.v); if (!(was > amt)) return "";
+  function setCard(p, v, where, size){
+    var x = setMate(p, v, size); if (!x) return ""; var amt = setAmt(), jabIsMate = isJab(x.p), j = jabIsMate ? x : {p: p, v: v}, was = unitOf(j.p, j.v); if (!(was > amt)) return "";
     var im = photo(x.p, 0, x.v), url = "product.html?id=" + encodeURIComponent(x.p.id) + (x.v ? "&color=" + encodeURIComponent(x.v.name) : "");
     var jp = '<s class="was">' + money(was) + '</s> <b class="now">' + money(was - amt) + '</b>', sz = setSizes(x);
     return '<section class="mm-set" data-set data-id="' + esc(x.p.id) + '" data-color="' + esc(x.v ? x.v.name : "") + '" data-where="' + where + '" aria-label="Set offer">' +
@@ -94,7 +100,7 @@
       (x.v ? '<em><i class="sw" style="' + swStyle(x.v) + '"></i><span>' + esc(x.v.name) + '</span></em>' : "") +
       (jabIsMate ? '<span class="mm-set-p">' + jp + '</span>' : '<span class="mm-set-p"><b class="now">' + money(unitOf(x.p, x.v)) + '</b></span>') + '</div></div>' +
       (jabIsMate ? "" : '<p class="mm-set-you"><span>Your jabador</span> <span>' + jp + '</span></p>') +
-      '<div class="mm-set-f"><div class="mm-set-z" role="group" aria-label="Size"><span>' + (jabIsMate ? "Jabador size" : "Djellaba size") + '</span>' + sz.map(function(z){ return '<button type="button" data-sz="' + esc(z.s) + '" aria-pressed="' + (sz.length === 1 && !z.out) + '"' + (z.out ? ' disabled title="Out of stock"' : "") + '>' + esc(z.s) + '</button>'; }).join("") + '</div>' +
+      '<div class="mm-set-f"><div class="mm-set-z" role="group" aria-label="Size"><span>' + (jabIsMate ? "Jabador size" : "Djellaba size") + '</span>' + sz.map(function(z){ return '<button type="button" data-sz="' + esc(z.s) + '" aria-pressed="' + ((sz.length === 1 || z.s === size) && !z.out) + '"' + (z.out ? ' disabled title="Out of stock"' : "") + '>' + esc(z.s) + '</button>'; }).join("") + '</div>' +
       '<button type="button" class="btn mm-set-go" data-set-add>' + (where === "page" ? "Add both to bag" : jabIsMate ? "Add the jabador" : "Add the djellaba") + '</button></div><p class="mm-set-msg" role="alert"></p></section>';
   }
   function putIn(c, id, size, color){ var hit = null; c.forEach(function(it){ if (it.id === id && it.size === size && it.color === color) hit = it; }); if (hit) hit.qty++; else c.push({id: id, size: size, color: color, qty: 1}); }
@@ -114,7 +120,7 @@
   function linePrice(it, i, sc, u){ if (u == null) return money(null); var k = sc.by[i]; return k ? '<s class="was">' + money(u * it.qty) + '</s> ' + money(u * it.qty - k * sc.amt) : money(u * it.qty); }
   function lineNote(i, sc){ return sc.by[i] ? '<span class="mm-set-note"><b>' + money(sc.by[i] * sc.amt) + '</b> <span>off with your djellaba</span></span>' : ""; }
   // what to offer in the bag: the piece missing from a set
-  function setForBag(c, sc){ var it = sc.dj[0] || sc.jab[0]; if (!it || !setAmt()) return ""; var p = find(it.id); return p ? setCard(p, vlist(p) ? vfind(p, it.color) : null, "bag") : ""; }
+  function setForBag(c, sc){ var it = sc.dj[0] || sc.jab[0]; if (!it || !setAmt()) return ""; var p = find(it.id); return p ? setCard(p, vlist(p) ? vfind(p, it.color) : null, "bag", it.size) : ""; }
   window.mmPriceHtml = priceHtml;
   function money(n){ return n == null ? "Price on request" : "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
   function find(id){ for (var i=0;i<items.length;i++) if (items[i].id===id) return items[i]; return null; }
@@ -582,7 +588,7 @@
         curV = vsP[+b.getAttribute("data-i")];
         pp.querySelectorAll('[data-p="price"]').forEach(function(el){ el.innerHTML = priceHtml(p, curV); });
         colBox.querySelectorAll(".swp").forEach(function(x){ x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
-        colBox.querySelector("[data-cname]").textContent = curV.name; gallery(curV); if (window.__mmOver) window.__mmOver(); if (window.__mmStockUI) window.__mmStockUI();
+        colBox.querySelector("[data-cname]").textContent = curV.name; gallery(curV); if (window.__mmStockUI) window.__mmStockUI(); if (window.__mmOver) window.__mmOver();
         try { var u = new URL(location.href); u.searchParams.set("color", curV.name); history.replaceState(null, "", u); } catch(x){}
       });
       colBox.addEventListener("mouseover", function(e){ var b = e.target.closest(".swp"); if (b) colBox.querySelector("[data-cname]").textContent = vsP[+b.getAttribute("data-i")].name; });
@@ -630,6 +636,7 @@
         pp.querySelectorAll(".sizes button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
         b.setAttribute("aria-pressed", "true"); size = b.textContent;
         pp.querySelector("[data-size-msg]").textContent = ""; fitUI();
+        if ((isSha(p) || isJab(p)) && window.__mmOver) window.__mmOver();   // the set offer follows the size
       });
     });
     pp.querySelector("[data-add]").addEventListener("click", function(){
@@ -645,8 +652,8 @@
     // The set offer sits right under "Add to bag" and follows the chosen color
     window.__mmPick = function(){ return {id: p.id, size: size, color: vsP ? curV.name : ((p.colors || []).length ? sel.value : "")}; };
     function setBox(){
-      var old = pp.querySelector("[data-set]"), ab = pp.querySelector("[data-add]"), h = inStock(p, curV) ? setCard(p, curV, "page") : ""; if (old) old.remove();
-      if (h && ab) ab.insertAdjacentHTML("afterend", h); return h ? setMate(p, curV) : null;
+      var old = pp.querySelector("[data-set]"), ab = pp.querySelector("[data-add]"), h = inStock(p, curV) ? setCard(p, curV, "page", size) : ""; if (old) old.remove();
+      if (h && ab) ab.insertAdjacentHTML("afterend", h); return h ? setMate(p, curV, size) : null;
     }
     // other parts of the page add their own buttons under "Add to bag" later: keep the offer first
     function setFirst(){ var ab = pp.querySelector("[data-add]"), bx = pp.querySelector("[data-set]"); if (ab && bx && ab.nextElementSibling !== bx) ab.parentNode.insertBefore(bx, ab.nextSibling); }
@@ -654,7 +661,7 @@
     // "Wear it with": a small card under the photos. The match for the color on screen comes first, in its own color.
     function wearList(){
       var out = [], used = {}, add = function(q, v){ if (q && q.id !== p.id && !used[q.id] && !q.hidden && !q.soldOut && q.price && !(v && v.soldOut)) { used[q.id] = 1; out.push({p: q, v: v || (vlist(q) || [])[0] || null}); } };
-      var o = overOf(curV) || (p.cat === "djellaba" ? trimFor(p, curV) : null);
+      var o = isSha(p) ? mateOf(p, curV, size) : overOf(curV) || (p.cat === "djellaba" ? trimFor(p, curV) : null);
       if (p.cat === "djellaba") {
         if (o) { add(o.p, o.v); return out; }
         (p.pairs || []).forEach(function(id){ var q = items.filter(function(x){ return x.id === id; })[0]; if (q && !trimmed(q)) add(q); });
@@ -846,7 +853,7 @@
     total = Math.round((total - sc.off) * 100) / 100;
     // complete the look: pieces not already in the bag
     var inBag = c.map(function(it){ return it.id; }), recs = [];
-    c.forEach(function(it){ var bp = items.filter(function(q){ return q.id === it.id; })[0]; if (!bp) return; var bv = (vlist(bp) || []).filter(function(v){ return v.name === it.color; })[0], tm = bp.cat === "djellaba" ? trimFor(bp, bv) : null, l = lookFor(bp, 9).filter(function(x){ return !trimmed(x); });
+    c.forEach(function(it){ var bp = items.filter(function(q){ return q.id === it.id; })[0]; if (!bp) return; var bv = (vlist(bp) || []).filter(function(v){ return v.name === it.color; })[0], tm = isSha(bp) ? mateOf(bp, bv, it.size) : bp.cat === "djellaba" ? trimFor(bp, bv) : null, l = lookFor(bp, 9).filter(function(x){ return !trimmed(x); });
       if (tm) l = [Object.assign({}, tm.p, {variants: [tm.v]})]; else if (bp.cat === "djellaba" && !l.some(function(x){ return x.cat === "jabador"; })) { var pj = items.filter(function(x){ return x.cat === "jabador" && !trimmed(x) && !x.hidden && !x.soldOut && x.price; })[0]; if (pj) l.unshift(pj); }
       l.forEach(function(x){ if (inBag.indexOf(x.id) < 0 && !recs.some(function(r){ return r.id === x.id; })) recs.push(x); }); });
     if (!recs.length) recs = items.filter(function(p){ return inBag.indexOf(p.id) < 0 && !p.soldOut && !trimmed(p); });
